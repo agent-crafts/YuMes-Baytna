@@ -149,3 +149,10 @@ h2 { font-size:var(--font-size-section); font-weight:var(--weight-bold); line-he
  .sidebar .brand-mark { width:var(--size-desktop-brand-mark); height:var(--size-desktop-brand-mark); }
  .sidebar .brand-product { font-size:var(--font-size-desktop-brand-badge); }
 }
+
+.mobile-drawer-panel { padding:var(--space-mobile-drawer-padding); gap:var(--space-mobile-drawer-gap); }
+.mobile-drawer nav,.mobile-drawer .nav-group { gap:0; }
+.mobile-drawer .nav-group + .nav-group { margin-block-start:var(--space-mobile-drawer-group-gap); }
+.mobile-drawer nav a { padding:var(--space-1) var(--space-mobile-drawer-link-padding); gap:var(--space-mobile-drawer-gap); }
+.mobile-drawer .nav-group-label { padding-inline:var(--space-mobile-drawer-link-padding); }
+.mobile-drawer .nav-icon { width:var(--size-mobile-drawer-icon); height:var(--size-mobile-drawer-icon); }
