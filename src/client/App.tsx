@@ -15,11 +15,11 @@ export function App() {
  useEffect(() => {setExpanded(false);},[location.pathname]);
  useEffect(() => {const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setExpanded(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[]);
  const current=routes.find(route=>route.path===location.pathname);
- useEffect(()=>{document.title=(current?t[current.label]:t.notFound)+' | YuMes Baytna';},[current,t]);
+ useEffect(()=>{document.title=(current?t[current.label]:t.notFound)+' | YuMes '+(locale==='ar'?'بيتنا':'Baytna');},[current,t,locale]);
  return <div className="app">
  <a className="skip" href="#content">{t.skip}</a>
  <aside className={'sidebar'+(expanded?' expanded':'')} id="navigation">
- <Link to="/" className="brand-link" aria-label="YuMes Baytna"><Brand/></Link>
+ <Link to="/" className="brand-link" aria-label={locale === 'ar' ? 'YuMes بيتنا' : 'YuMes Baytna'}><Brand locale={locale}/></Link>
  <p className="workspace">{t.workspace}</p>
  <nav aria-label={t.navigation}>{routes.map(route=><NavLink key={route.path} to={route.path} end>{t[route.label]}</NavLink>)}</nav>
  <small className="sidebar-footer">v{VERSION}</small>

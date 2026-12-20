@@ -34,3 +34,5 @@ h2 { font-size:var(--font-size-section); }
 .panel p { color:var(--color-text-muted); }
 .metric-value { display:block; font-size:var(--font-size-heading); }
 @media(max-width:720px) { .app { display:flex; flex-direction:column; } .sidebar { display:none; } .sidebar.expanded { display:flex; } .menu-button { display:inline-block; } main { padding:var(--space-4); } .hero { padding:var(--space-5); } }
+
+.brand-product[lang=ar] { font-family:var(--font-body); }
