@@ -52,79 +52,84 @@
 }
 
 :root {
- --color-nav-text: #c0cec5;
- --color-header: #fbfcf9;
- --color-hero: #193b2a;
- --color-hero-text: #cfdfd0;
- --color-nav-active: var(--palette-lime);
- --color-nav-active-text: var(--palette-dark);
- --space-6: 32px;
- --size-sidebar: 248px;
- --size-sidebar-collapsed: 64px;
- --size-icon-nav: 20px;
- --size-icon-nav-stroke: 1.75;
- --color-nav-icon: var(--color-nav-text);
- --color-nav-icon-active: var(--color-nav-active-text);
- --color-nav-group: #93a99c;
- --color-nav-hover: var(--palette-button);
- --size-touch: 44px;
- --radius-control: 7px;
- --font-size-section: 18px;
+  --color-nav-text: #c0cec5;
+  --color-header: #fbfcf9;
+  --color-hero: #193b2a;
+  --color-hero-text: #cfdfd0;
+  --color-nav-active: var(--palette-lime);
+  --color-nav-active-text: var(--palette-dark);
+  --space-6: 32px;
+  --size-sidebar: 248px;
+  --size-sidebar-collapsed: 64px;
+  --size-icon-nav: 20px;
+  --size-icon-nav-stroke: 1.75;
+  --color-nav-icon: var(--color-nav-text);
+  --color-nav-icon-active: var(--color-nav-active-text);
+  --color-nav-group: #93a99c;
+  --color-nav-hover: var(--palette-button);
+  --size-touch: 44px;
+  --radius-control: 7px;
+  --font-size-section: 18px;
 }
 
 :root {
- --size-mobile-header: 64px;
- --size-mobile-drawer: 240px;
- --size-mobile-drawer-max: 72vw;
- --color-drawer-overlay: rgb(19 35 29 / 55%);
- --z-mobile-header: 10;
- --duration-drawer: 180ms;
- --size-icon-mobile: 24px;
- --drawer-slide-offset: 100%;
+  --size-mobile-header: 64px;
+  --size-mobile-drawer: 240px;
+  --size-mobile-drawer-max: 72vw;
+  --color-drawer-overlay: rgb(19 35 29 / 55%);
+  --z-mobile-header: 10;
+  --duration-drawer: 180ms;
+  --size-icon-mobile: 24px;
+  --drawer-slide-offset: 100%;
 }
 
 :root {
- --size-bottom-nav: 76px;
- --size-bottom-icon: 22px;
- --size-bottom-add: 44px;
- --size-bottom-active: 44px;
- --z-bottom-nav: 10;
- --safe-area-bottom: env(safe-area-inset-bottom, 0px);
- --safe-area-top: env(safe-area-inset-top, 0px);
- --duration-sheet: 180ms;
- --size-sheet-max: 85dvh;
- --color-bottom-active: var(--palette-lime);
- --color-bottom-inactive: var(--color-text-muted);
+  --size-bottom-nav: 76px;
+  --size-bottom-icon: 22px;
+  --size-bottom-add: 44px;
+  --size-bottom-active: 44px;
+  --z-bottom-nav: 10;
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --duration-sheet: 180ms;
+  --size-sheet-max: 85dvh;
+  --color-bottom-active: var(--palette-lime);
+  --color-bottom-inactive: var(--color-text-muted);
 }
 
 :root {
- --color-bottom-glass: color-mix(in srgb, var(--color-surface) 78%, transparent);
- --color-bottom-glass-border: color-mix(in srgb, var(--color-border) 80%, transparent);
- --blur-bottom-nav: 20px;
- --saturation-bottom-nav: 150%;
- --radius-bottom-nav: 24px;
- --offset-bottom-nav: var(--space-3);
- --shadow-bottom-nav: 0 8px 28px rgb(19 35 29 / 14%);
+  --color-bottom-glass: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  --color-bottom-glass-border: color-mix(in srgb, var(--color-border) 80%, transparent);
+  --blur-bottom-nav: 20px;
+  --saturation-bottom-nav: 150%;
+  --radius-bottom-nav: 24px;
+  --offset-bottom-nav: var(--space-3);
+  --shadow-bottom-nav: 0 8px 28px rgb(19 35 29 / 14%);
 }
 
 @media(min-width:721px) {
- :root { --font-size-heading: 26px; --font-size-section: 20px; --font-size-metric: 32px; --space-page-title: var(--space-4); }
+  :root {
+    --font-size-heading: 26px;
+    --font-size-section: 20px;
+    --font-size-metric: 32px;
+    --space-page-title: var(--space-4);
+  }
 }
 
 :root {
- --size-desktop-brand-header: 36px;
- --size-desktop-brand-mark: 33px;
- --font-size-desktop-brand: 27px;
- --font-size-desktop-brand-badge: 12px;
- --space-desktop-brand-gap: var(--space-1);
- --space-desktop-sidebar-gap: var(--space-2);
- --space-desktop-sidebar-top: var(--space-2);
+  --size-desktop-brand-header: 36px;
+  --size-desktop-brand-mark: 33px;
+  --font-size-desktop-brand: 27px;
+  --font-size-desktop-brand-badge: 12px;
+  --space-desktop-brand-gap: var(--space-1);
+  --space-desktop-sidebar-gap: var(--space-2);
+  --space-desktop-sidebar-top: var(--space-2);
 }
 
 :root {
- --space-mobile-drawer-padding: var(--space-3);
- --space-mobile-drawer-gap: var(--space-2);
- --space-mobile-drawer-group-gap: var(--space-1);
- --space-mobile-drawer-link-padding: var(--space-2);
- --size-mobile-drawer-icon: 18px;
+  --space-mobile-drawer-padding: var(--space-3);
+  --space-mobile-drawer-gap: var(--space-2);
+  --space-mobile-drawer-group-gap: var(--space-1);
+  --space-mobile-drawer-link-padding: var(--space-2);
+  --size-mobile-drawer-icon: 18px;
 }
