@@ -144,8 +144,8 @@ h2 { font-size:var(--font-size-section); font-weight:var(--weight-bold); line-he
 .panel small,.quick-add-grid small { font-size:var(--font-size-small); }
 
 @media(min-width:721px) {
- .sidebar { gap:var(--space-desktop-sidebar-gap); }
- .sidebar .brand { font-size:var(--font-size-desktop-brand); gap:var(--space-desktop-brand-gap); }
+ .sidebar { gap:var(--space-desktop-sidebar-gap); padding-block-start:var(--space-desktop-sidebar-top); }
+ .sidebar .brand { font-size:var(--font-size-desktop-brand); gap:var(--space-desktop-brand-gap); line-height:var(--line-height-heading); }
  .sidebar .brand-mark { width:var(--size-desktop-brand-mark); height:var(--size-desktop-brand-mark); }
  .sidebar .brand-product { font-size:var(--font-size-desktop-brand-badge); }
 }

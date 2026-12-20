@@ -112,12 +112,13 @@
 }
 
 :root {
- --size-desktop-brand-header: 44px;
- --size-desktop-brand-mark: 26px;
- --font-size-desktop-brand: 22px;
- --font-size-desktop-brand-badge: 11px;
+ --size-desktop-brand-header: 36px;
+ --size-desktop-brand-mark: 33px;
+ --font-size-desktop-brand: 27px;
+ --font-size-desktop-brand-badge: 12px;
  --space-desktop-brand-gap: var(--space-1);
- --space-desktop-sidebar-gap: var(--space-3);
+ --space-desktop-sidebar-gap: var(--space-2);
+ --space-desktop-sidebar-top: var(--space-2);
 }
 
 :root {

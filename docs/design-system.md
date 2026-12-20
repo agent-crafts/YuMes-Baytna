@@ -23,6 +23,6 @@ The mobile bottom bar floats above the safe area with tokenized frosted glass, b
 ## Compact responsive typography
 Page titles use 22px mobile / 26px desktop, sections 18px / 20px, card titles 16px, body 14px, secondary 12px, navigation 14px, bottom labels 11px and metric values 28px / 32px. All sizes, weights, heading line height and title spacing are centralized in tokens.css. The mobile brand retains its independent 19px token. Tajawal and navigation geometry remain unchanged.
 
-Desktop branding uses a compact 44px header, 26px mark, 22px wordmark and 11px product badge, with independent tokens. Mobile branding is unchanged.
+Desktop branding uses a compact 36px header, 33px mark, 27px wordmark and 12px product badge, with independent tokens. Mobile branding is unchanged.
 
 The compact mobile drawer is capped at 240px and 72vw, with reduced internal spacing and 18px navigation icons. The 44px minimum touch target is preserved.
