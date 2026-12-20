@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Route, Routes, Link, useLocation } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileHeader } from './components/MobileHeader';
 import { initialLocale, messages, type Locale } from './i18n';
 import { routes } from './routes';
@@ -27,5 +28,5 @@ export function App() {
  <Route path="/" element={<><p className="kicker">{t.workspace}</p><h1>{t.overview}</h1><section className="hero"><h2>{t.welcome}</h2><p>{t.description}</p></section><div className="metrics">{[t.requests,t.expenses,t.payments,t.balance].map(label=><Metric key={label} label={label}/>)}</div><EmptyState title={t.activity} description={t.activityDescription}/></>}/>
  {routes.filter(route=>route.path!=='/').map(route=><Route key={route.path} path={route.path} element={<><h1>{t[route.label]}</h1><EmptyState title={t.pending} description={t.empty}/></>}/>)}
  <Route path="*" element={<><h1>{t.notFound}</h1><Link to="/">{t.home}</Link></>}/>
- </Routes></main></div></div>;
+ </Routes></main><MobileBottomNav locale={locale}/></div></div>;
 }

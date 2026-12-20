@@ -72,3 +72,17 @@
  --size-icon-mobile: 24px;
  --drawer-slide-offset: 100%;
 }
+
+:root {
+ --size-bottom-nav: 76px;
+ --size-bottom-icon: 22px;
+ --size-bottom-add: 44px;
+ --size-bottom-active: 44px;
+ --z-bottom-nav: 10;
+ --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+ --safe-area-top: env(safe-area-inset-top, 0px);
+ --duration-sheet: 180ms;
+ --size-sheet-max: 85dvh;
+ --color-bottom-active: var(--palette-lime);
+ --color-bottom-inactive: var(--color-text-muted);
+}

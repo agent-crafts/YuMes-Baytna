@@ -14,3 +14,6 @@ At 720px and below the desktop sidebar and toolbar are replaced by a sticky bran
 
 ## Typography
 Tajawal is the shared Arabic and Latin UI font, self-hosted through @fontsource/tajawal (400, 500, 700). The body font is defined in --font-body; monospace remains available for technical text and the English brand badge. Vite bundles font assets for Cloudflare delivery without a runtime Google Fonts request.
+
+## Mobile bottom navigation
+The mobile shell adds fixed Home, Requests, Add, Finances and Calendar navigation. Routes and quick-action destinations are centralized in routes.ts. The native modal quick-add sheet links to existing module placeholders only; no financial mutations are implemented. Safe-area insets and content padding protect the fixed bar. Desktop remains unchanged. Verify RTL/LTR, focus, resizing, safe areas and narrow screens before merge.

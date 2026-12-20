@@ -14,3 +14,8 @@ export const routes: readonly NavRoute[] = [
  {path:'/settings',label:'settings',icon:Settings,group:'systemGroup'}
 ];
 export const navGroups = [null,'needsGroup','financeGroup','planningGroup','systemGroup'] as const;
+
+export const mobileTabs = ['/', '/requests', '/finances', '/calendar'].map(path=>routes.find(route=>route.path===path)!);
+export const quickActions = [
+ {label:'newRequest',path:'/requests'}, {label:'newExpense',path:'/finances'}, {label:'newIncome',path:'/finances'}, {label:'newInstallment',path:'/installments'}, {label:'newGamEya',path:'/gam-eyat'}, {label:'newCommitment',path:'/calendar'}
+] as const satisfies readonly {label:MessageKey;path:string}[];
