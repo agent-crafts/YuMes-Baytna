@@ -64,8 +64,8 @@
 
 :root {
  --size-mobile-header: 64px;
- --size-mobile-drawer: 320px;
- --size-mobile-drawer-max: 85vw;
+ --size-mobile-drawer: 280px;
+ --size-mobile-drawer-max: 78vw;
  --color-drawer-overlay: rgb(19 35 29 / 55%);
  --z-mobile-header: 10;
  --duration-drawer: 180ms;
