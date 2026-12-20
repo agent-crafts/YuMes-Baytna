@@ -1,17 +1,20 @@
 {
   "name": "yumes-baytna",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "hono": "^4.7.0",
+    "react-router-dom": "^7.6.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.0.0",
