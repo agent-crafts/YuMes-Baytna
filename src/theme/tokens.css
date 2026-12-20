@@ -86,3 +86,13 @@
  --color-bottom-active: var(--palette-lime);
  --color-bottom-inactive: var(--color-text-muted);
 }
+
+:root {
+ --color-bottom-glass: color-mix(in srgb, var(--color-surface) 78%, transparent);
+ --color-bottom-glass-border: color-mix(in srgb, var(--color-border) 80%, transparent);
+ --blur-bottom-nav: 20px;
+ --saturation-bottom-nav: 150%;
+ --radius-bottom-nav: 24px;
+ --offset-bottom-nav: var(--space-3);
+ --shadow-bottom-nav: 0 8px 28px rgb(19 35 29 / 14%);
+}

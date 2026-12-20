@@ -17,3 +17,5 @@ Tajawal is the shared Arabic and Latin UI font, self-hosted through @fontsource/
 
 ## Mobile bottom navigation
 The mobile shell adds fixed Home, Requests, Add, Finances and Calendar navigation. Routes and quick-action destinations are centralized in routes.ts. The native modal quick-add sheet links to existing module placeholders only; no financial mutations are implemented. Safe-area insets and content padding protect the fixed bar. Desktop remains unchanged. Verify RTL/LTR, focus, resizing, safe areas and narrow screens before merge.
+
+The mobile bottom bar floats above the safe area with tokenized frosted glass, blur, radius and shadow. Unsupported backdrop filters and reduced-transparency preferences use an opaque surface.
