@@ -1,0 +1,6 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f5f7f5; color: #134e4a; }
+main { min-height: 100dvh; display: grid; place-content: center; text-align: center; padding: 24px; }
+h1 { font-size: 4rem; margin: 12px 0; }
+p { margin: 0 0 24px; }
+small, span { color: #526963; }

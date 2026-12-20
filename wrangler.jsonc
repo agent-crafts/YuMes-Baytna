@@ -1,0 +1,8 @@
+{
+  "name": "yumes-baytna",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-05-01",
+  "assets": {
+    "not_found_handling": "single-page-application"
+  }
+}
