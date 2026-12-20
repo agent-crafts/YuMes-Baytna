@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light;
+  /* YuMes reference palette */
+  --palette-ink: #192923;
+  --palette-muted: #61726b;
+  --palette-line: #dce3dc;
+  --palette-green: #256e4b;
+  --palette-lime: #ceef90;
+  --palette-paper: #f5f7f2;
+  --palette-dark: #13231d;
+  --palette-white: #ffffff;
+  --palette-button: #214c36;
+  --palette-focus: #dfab36;
+  /* Semantic tokens */
+  --color-background: var(--palette-paper);
+  --color-surface: var(--palette-white);
+  --color-text: var(--palette-ink);
+  --color-text-muted: var(--palette-muted);
+  --color-border: var(--palette-line);
+  --color-primary: var(--palette-green);
+  --color-action: var(--palette-button);
+  --color-brand-background: var(--palette-dark);
+  --color-brand-mark: var(--palette-lime);
+  --color-on-brand: var(--palette-white);
+  --color-focus: var(--palette-focus);
+  --font-body: 'Segoe UI', Arial, sans-serif;
+  --font-mono: Consolas, 'Courier New', monospace;
+  --font-size-body: 14px;
+  --font-size-small: 12px;
+  --font-size-brand: 27px;
+  --font-size-heading: clamp(29px, 3vw, 42px);
+  --line-height-body: 1.5;
+  --weight-bold: 700;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 10px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --radius-panel: 11px;
+  --radius-brand: 4px;
+  --size-brand-mark: 33px;
+}
