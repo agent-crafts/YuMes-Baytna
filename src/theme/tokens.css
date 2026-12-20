@@ -49,7 +49,14 @@
  --color-nav-active: var(--palette-lime);
  --color-nav-active-text: var(--palette-dark);
  --space-6: 32px;
- --size-sidebar: 232px;
+ --size-sidebar: 248px;
+ --size-sidebar-collapsed: 64px;
+ --size-icon-nav: 20px;
+ --size-icon-nav-stroke: 1.75;
+ --color-nav-icon: var(--color-nav-text);
+ --color-nav-icon-active: var(--color-nav-active-text);
+ --color-nav-group: #93a99c;
+ --color-nav-hover: var(--palette-button);
  --size-touch: 44px;
  --radius-control: 7px;
  --font-size-section: 19px;

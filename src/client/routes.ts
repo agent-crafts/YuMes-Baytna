@@ -1,4 +1,16 @@
+import { LayoutDashboard, ClipboardList, ShoppingCart, Wallet, CreditCard, HandCoins, CalendarDays, ChartNoAxesCombined, Settings, type LucideIcon } from 'lucide-react';
 import type { MessageKey } from './i18n';
-export const routes = [
- {path:'/',label:'overview'}, {path:'/requests',label:'requests'}, {path:'/shopping',label:'shopping'}, {path:'/finances',label:'finances'}, {path:'/installments',label:'installments'}, {path:'/gam-eyat',label:'gamEyat'}, {path:'/calendar',label:'calendar'}, {path:'/reports',label:'reports'}, {path:'/settings',label:'settings'}
-] as const satisfies readonly {path:string;label:MessageKey}[];
+type NavGroup = 'needsGroup' | 'financeGroup' | 'planningGroup' | 'systemGroup';
+type NavRoute = {path:string;label:MessageKey;icon:LucideIcon;group:NavGroup|null};
+export const routes: readonly NavRoute[] = [
+ {path:'/',label:'overview',icon:LayoutDashboard,group:null},
+ {path:'/requests',label:'requests',icon:ClipboardList,group:'needsGroup'},
+ {path:'/shopping',label:'shopping',icon:ShoppingCart,group:'needsGroup'},
+ {path:'/finances',label:'finances',icon:Wallet,group:'financeGroup'},
+ {path:'/installments',label:'installments',icon:CreditCard,group:'financeGroup'},
+ {path:'/gam-eyat',label:'gamEyat',icon:HandCoins,group:'financeGroup'},
+ {path:'/calendar',label:'calendar',icon:CalendarDays,group:'planningGroup'},
+ {path:'/reports',label:'reports',icon:ChartNoAxesCombined,group:'planningGroup'},
+ {path:'/settings',label:'settings',icon:Settings,group:'systemGroup'}
+];
+export const navGroups = [null,'needsGroup','financeGroup','planningGroup','systemGroup'] as const;

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Route, Routes, Link, useLocation } from 'react-router-dom';
-import { Brand } from '../components/Brand';
-import { VERSION } from '../shared/version';
+import { Route, Routes, Link, useLocation } from 'react-router-dom';
+import { Sidebar } from './components/Sidebar';
 import { initialLocale, messages, type Locale } from './i18n';
 import { routes } from './routes';
 import { EmptyState, Metric } from './components/ui';
@@ -9,6 +8,8 @@ import { EmptyState, Metric } from './components/ui';
 export function App() {
  const [locale,setLocale] = useState<Locale>(initialLocale);
  const [expanded,setExpanded] = useState(false);
+ const [collapsed,setCollapsed] = useState(()=>{try{return localStorage.getItem('baytna.sidebar.collapsed')==='true';}catch{return false;}});
+ useEffect(()=>{try{localStorage.setItem('baytna.sidebar.collapsed',String(collapsed));}catch{}},[collapsed]);
  const location = useLocation();
  const t = messages[locale];
  useEffect(() => { document.documentElement.lang=locale; document.documentElement.dir=locale==='ar'?'rtl':'ltr'; try {localStorage.setItem('baytna.locale',locale);} catch {} },[locale]);
@@ -16,14 +17,9 @@ export function App() {
  useEffect(() => {const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setExpanded(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[]);
  const current=routes.find(route=>route.path===location.pathname);
  useEffect(()=>{document.title=(current?t[current.label]:t.notFound)+' | YuMes '+(locale==='ar'?'بيتنا':'Baytna');},[current,t,locale]);
- return <div className="app">
+ return <div className={'app'+(collapsed?' sidebar-collapsed':'')}>
  <a className="skip" href="#content">{t.skip}</a>
- <aside className={'sidebar'+(expanded?' expanded':'')} id="navigation">
- <Link to="/" className="brand-link" aria-label={locale === 'ar' ? 'YuMes بيتنا' : 'YuMes Baytna'}><Brand locale={locale}/></Link>
- <p className="workspace">{t.workspace}</p>
- <nav aria-label={t.navigation}>{routes.map(route=><NavLink key={route.path} to={route.path} end>{t[route.label]}</NavLink>)}</nav>
- <small className="sidebar-footer">v{VERSION}</small>
- </aside>
+ <Sidebar locale={locale} expanded={expanded} collapsed={collapsed} onToggle={()=>setCollapsed(value=>!value)} onNavigate={()=>setExpanded(false)}/>
  <div className="shell">
  <header className="topbar"><button className="menu-button" type="button" aria-controls="navigation" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?t.close:t.menu}</button><span className="breadcrumb">{current?t[current.label]:t.notFound}</span><label className="language">{t.language}<select value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="ar" lang="ar">العربية</option><option value="en" lang="en">English</option></select></label></header>
  <main id="content" tabIndex={-1}><Routes>
