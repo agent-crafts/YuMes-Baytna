@@ -1,14 +1,14 @@
 # YuMes-Baytna | بيتنا
 
-Cloudflare-native household management app.
+Cloudflare-native household management application. v0.2.0 adds a bilingual responsive shell and Hono API foundation. Business modules are placeholders.
 
-Requires Node.js 22+ and npm.
+Node.js 22+ recommended.
 
 ```sh
 npm install
 npm run dev
+npm run build
+npm run deploy
 ```
 
-Run `npm run build` to type-check and build. Run `npm run deploy` after authenticating with Wrangler. Health endpoint: `/api/health`.
-
-Version 0.1.0 is initialization only. No financial data, authentication, or business features are implemented.
+See [architecture](docs/architecture.md), [design system](docs/design-system.md) and [engineering instructions](AGENTS.md). Health endpoint: /api/health.

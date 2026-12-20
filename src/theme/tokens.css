@@ -23,12 +23,22 @@
   --color-brand-mark: var(--palette-lime);
   --color-on-brand: var(--palette-white);
   --color-focus: var(--palette-focus);
-  --font-body: 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Tajawal', 'Segoe UI', Arial, sans-serif;
   --font-mono: Consolas, 'Courier New', monospace;
   --font-size-body: 14px;
   --font-size-small: 12px;
   --font-size-brand: 27px;
-  --font-size-heading: clamp(29px, 3vw, 42px);
+  --font-size-heading: 22px;
+  --font-size-card: 16px;
+  --font-size-nav: 14px;
+  --font-size-bottom-label: 11px;
+  --font-size-metric: 28px;
+  --font-size-mobile-brand: 19px;
+  --line-height-heading: 1.25;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --space-page-title: var(--space-3);
+  --space-page-kicker: var(--space-1);
   --line-height-body: 1.5;
   --weight-bold: 700;
   --space-1: 4px;
@@ -39,4 +49,87 @@
   --radius-panel: 11px;
   --radius-brand: 4px;
   --size-brand-mark: 33px;
+}
+
+:root {
+  --color-nav-text: #c0cec5;
+  --color-header: #fbfcf9;
+  --color-hero: #193b2a;
+  --color-hero-text: #cfdfd0;
+  --color-nav-active: var(--palette-lime);
+  --color-nav-active-text: var(--palette-dark);
+  --space-6: 32px;
+  --size-sidebar: 248px;
+  --size-sidebar-collapsed: 64px;
+  --size-icon-nav: 20px;
+  --size-icon-nav-stroke: 1.75;
+  --color-nav-icon: var(--color-nav-text);
+  --color-nav-icon-active: var(--color-nav-active-text);
+  --color-nav-group: #93a99c;
+  --color-nav-hover: var(--palette-button);
+  --size-touch: 44px;
+  --radius-control: 7px;
+  --font-size-section: 18px;
+}
+
+:root {
+  --size-mobile-header: 64px;
+  --size-mobile-drawer: 240px;
+  --size-mobile-drawer-max: 72vw;
+  --color-drawer-overlay: rgb(19 35 29 / 55%);
+  --z-mobile-header: 10;
+  --duration-drawer: 180ms;
+  --size-icon-mobile: 24px;
+  --drawer-slide-offset: 100%;
+}
+
+:root {
+  --size-bottom-nav: 76px;
+  --size-bottom-icon: 22px;
+  --size-bottom-add: 44px;
+  --size-bottom-active: 44px;
+  --z-bottom-nav: 10;
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --duration-sheet: 180ms;
+  --size-sheet-max: 85dvh;
+  --color-bottom-active: var(--palette-lime);
+  --color-bottom-inactive: var(--color-text-muted);
+}
+
+:root {
+  --color-bottom-glass: rgb(255 255 255 / 18%);
+  --color-bottom-glass-border: rgb(255 255 255 / 55%);
+  --blur-bottom-nav: 12px;
+  --saturation-bottom-nav: 110%;
+  --radius-bottom-nav: 24px;
+  --offset-bottom-nav: var(--space-3);
+  --shadow-bottom-nav: 0 4px 16px rgb(19 35 29 / 5%);
+}
+
+@media(min-width:721px) {
+  :root {
+    --font-size-heading: 26px;
+    --font-size-section: 20px;
+    --font-size-metric: 32px;
+    --space-page-title: var(--space-4);
+  }
+}
+
+:root {
+  --size-desktop-brand-header: 36px;
+  --size-desktop-brand-mark: 33px;
+  --font-size-desktop-brand: 27px;
+  --font-size-desktop-brand-badge: 12px;
+  --space-desktop-brand-gap: var(--space-1);
+  --space-desktop-sidebar-gap: var(--space-2);
+  --space-desktop-sidebar-top: var(--space-2);
+}
+
+:root {
+  --space-mobile-drawer-padding: var(--space-3);
+  --space-mobile-drawer-gap: var(--space-2);
+  --space-mobile-drawer-group-gap: var(--space-1);
+  --space-mobile-drawer-link-padding: var(--space-2);
+  --size-mobile-drawer-icon: 18px;
 }
