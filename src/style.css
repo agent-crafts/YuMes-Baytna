@@ -97,7 +97,7 @@ h2 { font-size:var(--font-size-section); font-weight:var(--weight-bold); line-he
 }
 
 @media(min-width:721px) {
- .sidebar > .brand-link { align-self:stretch; width:100%; min-height:var(--size-mobile-header); display:grid; place-items:center; }
+ .sidebar > .brand-link { align-self:stretch; width:100%; min-height:var(--size-desktop-brand-header); display:grid; place-items:center; }
  .sidebar > .brand-link .brand { width:max-content; max-width:100%; justify-content:center; }
 }
 
@@ -142,3 +142,10 @@ h2 { font-size:var(--font-size-section); font-weight:var(--weight-bold); line-he
 .panel h2 { font-size:var(--font-size-card); font-weight:var(--weight-medium); }
 .metric-label { font-size:var(--font-size-card); font-weight:var(--weight-medium); }
 .panel small,.quick-add-grid small { font-size:var(--font-size-small); }
+
+@media(min-width:721px) {
+ .sidebar { gap:var(--space-desktop-sidebar-gap); }
+ .sidebar .brand { font-size:var(--font-size-desktop-brand); gap:var(--space-desktop-brand-gap); }
+ .sidebar .brand-mark { width:var(--size-desktop-brand-mark); height:var(--size-desktop-brand-mark); }
+ .sidebar .brand-product { font-size:var(--font-size-desktop-brand-badge); }
+}

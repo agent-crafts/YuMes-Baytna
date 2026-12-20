@@ -110,3 +110,12 @@
 @media(min-width:721px) {
  :root { --font-size-heading: 26px; --font-size-section: 20px; --font-size-metric: 32px; --space-page-title: var(--space-4); }
 }
+
+:root {
+ --size-desktop-brand-header: 44px;
+ --size-desktop-brand-mark: 26px;
+ --font-size-desktop-brand: 22px;
+ --font-size-desktop-brand-badge: 11px;
+ --space-desktop-brand-gap: var(--space-1);
+ --space-desktop-sidebar-gap: var(--space-3);
+}
