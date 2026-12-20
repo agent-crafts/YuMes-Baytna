@@ -84,3 +84,14 @@ h2 { font-size:var(--font-size-section); }
  .mobile-brand .brand-mark { width:var(--size-icon-mobile); height:var(--size-icon-mobile); }
 }
 @media(prefers-reduced-motion:reduce) { .mobile-drawer-panel { animation:none; } }
+
+/* Center the complete brand lockup independently of locale. */
+.sidebar .brand-link { display:flex; justify-content:center; }
+.sidebar .brand { justify-content:center; }
+@media(max-width:720px) {
+ .mobile-header { grid-template-columns:minmax(var(--size-touch),1fr) auto minmax(var(--size-touch),1fr); }
+ .mobile-header > :first-child { justify-self:start; }
+ .mobile-header > :last-child { justify-self:end; }
+ .mobile-brand { justify-self:center; }
+ .mobile-brand .brand { justify-content:center; }
+}
