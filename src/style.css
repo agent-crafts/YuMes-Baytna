@@ -95,3 +95,8 @@ h2 { font-size:var(--font-size-section); }
  .mobile-brand { justify-self:center; }
  .mobile-brand .brand { justify-content:center; }
 }
+
+@media(min-width:721px) {
+ .sidebar > .brand-link { align-self:stretch; width:100%; min-height:var(--size-mobile-header); display:grid; place-items:center; }
+ .sidebar > .brand-link .brand { width:max-content; max-width:100%; justify-content:center; }
+}
