@@ -8,3 +8,6 @@ This is a local token source, not yet a shared cross-repository package. No dark
 
 ## Navigation
 Lucide icons are defined with routes in src/client/routes.ts. Sidebar groups and controls are localized. Icon size, stroke, colors and sidebar widths use tokens. Desktop collapse preference persists locally; mobile navigation remains expanded when opened regardless of desktop preference. Icon-only links retain accessible names and native title tooltips.
+
+## Mobile navigation
+At 720px and below the desktop sidebar and toolbar are replaced by a sticky branded header and native modal dialog drawer. The drawer opens at inline start, shares Navigation with desktop, locks body scrolling, restores trigger focus, closes on backdrop, Escape, navigation or desktop resize, and respects reduced motion. Verify on mobile browsers and keyboard before merge.
