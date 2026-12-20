@@ -28,7 +28,17 @@
   --font-size-body: 14px;
   --font-size-small: 12px;
   --font-size-brand: 27px;
-  --font-size-heading: clamp(29px, 3vw, 42px);
+  --font-size-heading: 22px;
+  --font-size-card: 16px;
+  --font-size-nav: 14px;
+  --font-size-bottom-label: 11px;
+  --font-size-metric: 28px;
+  --font-size-mobile-brand: 19px;
+  --line-height-heading: 1.25;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --space-page-title: var(--space-3);
+  --space-page-kicker: var(--space-1);
   --line-height-body: 1.5;
   --weight-bold: 700;
   --space-1: 4px;
@@ -59,7 +69,7 @@
  --color-nav-hover: var(--palette-button);
  --size-touch: 44px;
  --radius-control: 7px;
- --font-size-section: 19px;
+ --font-size-section: 18px;
 }
 
 :root {
@@ -95,4 +105,8 @@
  --radius-bottom-nav: 24px;
  --offset-bottom-nav: var(--space-3);
  --shadow-bottom-nav: 0 8px 28px rgb(19 35 29 / 14%);
+}
+
+@media(min-width:721px) {
+ :root { --font-size-heading: 26px; --font-size-section: 20px; --font-size-metric: 32px; --space-page-title: var(--space-4); }
 }
