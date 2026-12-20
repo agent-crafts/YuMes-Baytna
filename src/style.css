@@ -697,19 +697,20 @@ h2 {
     border: 1px solid var(--color-bottom-glass-border);
     border-radius: var(--radius-bottom-nav);
     box-shadow: var(--shadow-bottom-nav);
-    background: var(--color-surface);
+    background: var(--color-bottom-glass);
+    -webkit-backdrop-filter: blur(var(--blur-bottom-nav)) saturate(var(--saturation-bottom-nav));
+    backdrop-filter: blur(var(--blur-bottom-nav)) saturate(var(--saturation-bottom-nav));
   }
+
   .shell main {
     padding-block-end: calc(var(--size-bottom-nav) + var(--safe-area-bottom) + var(--offset-bottom-nav) + var(--space-4));
   }
   .bottom-tab:hover,.bottom-tab:focus-visible {
     text-decoration: none;
   }
-  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .mobile-bottom-nav {
-      background: var(--color-bottom-glass);
-      -webkit-backdrop-filter: blur(var(--blur-bottom-nav)) saturate(var(--saturation-bottom-nav));
-      backdrop-filter: blur(var(--blur-bottom-nav)) saturate(var(--saturation-bottom-nav));
+      background: var(--color-surface);
     }
   }
 }

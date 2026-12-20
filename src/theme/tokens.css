@@ -98,9 +98,9 @@
 }
 
 :root {
-  --color-bottom-glass: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  --color-bottom-glass: rgb(255 255 255 / 42%);
   --color-bottom-glass-border: color-mix(in srgb, var(--color-border) 80%, transparent);
-  --blur-bottom-nav: 20px;
+  --blur-bottom-nav: 24px;
   --saturation-bottom-nav: 150%;
   --radius-bottom-nav: 24px;
   --offset-bottom-nav: var(--space-3);
