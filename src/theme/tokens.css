@@ -98,13 +98,13 @@
 }
 
 :root {
-  --color-bottom-glass: rgb(255 255 255 / 64%);
-  --color-bottom-glass-border: color-mix(in srgb, var(--color-border) 80%, transparent);
-  --blur-bottom-nav: 24px;
+  --color-bottom-glass: rgb(255 255 255 / 18%);
+  --color-bottom-glass-border: rgb(255 255 255 / 55%);
+  --blur-bottom-nav: 12px;
   --saturation-bottom-nav: 110%;
   --radius-bottom-nav: 24px;
   --offset-bottom-nav: var(--space-3);
-  --shadow-bottom-nav: 0 8px 28px rgb(19 35 29 / 8%);
+  --shadow-bottom-nav: 0 4px 16px rgb(19 35 29 / 5%);
 }
 
 @media(min-width:721px) {
