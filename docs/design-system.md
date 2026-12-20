@@ -11,3 +11,6 @@ Lucide icons are defined with routes in src/client/routes.ts. Sidebar groups and
 
 ## Mobile navigation
 At 720px and below the desktop sidebar and toolbar are replaced by a sticky branded header and native modal dialog drawer. The drawer opens at inline start, shares Navigation with desktop, locks body scrolling, restores trigger focus, closes on backdrop, Escape, navigation or desktop resize, and respects reduced motion. Verify on mobile browsers and keyboard before merge.
+
+## Typography
+Tajawal is the shared Arabic and Latin UI font, self-hosted through @fontsource/tajawal (400, 500, 700). The body font is defined in --font-body; monospace remains available for technical text and the English brand badge. Vite bundles font assets for Cloudflare delivery without a runtime Google Fonts request.
