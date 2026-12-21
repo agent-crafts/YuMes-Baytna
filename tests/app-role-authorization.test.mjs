@@ -7,7 +7,8 @@ import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from '../src/server/modules/users/
 test('role writes require a current admin, reject self changes, and record changes', () => {
   const db = new DatabaseSync(':memory:');
   try {
-    db.exec(`CREATE TABLE "user" (id TEXT PRIMARY KEY, updated_at INTEGER, is_active INTEGER NOT NULL DEFAULT 1);
+    db.exec(`CREATE TABLE "user" (id TEXT PRIMARY KEY, updated_at INTEGER);
+      CREATE TABLE "session" (id TEXT PRIMARY KEY, user_id TEXT);
       INSERT INTO "user" (id) VALUES ('a'), ('b'), ('c');`);
     db.exec(readFileSync(new URL('../migrations/0003_app_roles.sql', import.meta.url), 'utf8'));
     db.exec(`UPDATE "user" SET app_role = 'admin' WHERE id = 'a'`);

@@ -11,7 +11,7 @@ test('inactive accounts cannot create sessions or administer users', () => {
     db.exec(`CREATE TABLE "user" (id TEXT PRIMARY KEY, updated_at INTEGER);
       CREATE TABLE "session" (id TEXT PRIMARY KEY, user_id TEXT);
       INSERT INTO "user" (id) VALUES ('admin'), ('member'), ('other');`);
-    for (const migration of ['0003_app_roles.sql', '0004_user_active.sql']) {
+    for (const migration of ['0003_app_roles.sql']) {
       db.exec(readFileSync(new URL('../migrations/' + migration, import.meta.url), 'utf8'));
     }
     db.exec(`UPDATE "user" SET app_role = 'admin' WHERE id = 'admin';

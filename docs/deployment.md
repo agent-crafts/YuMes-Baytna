@@ -101,7 +101,7 @@ when inspecting these records.
 
 ## Account activation
 
-Migration `0004_user_active.sql` defaults existing and new accounts to active.
+The same migration, `0003_app_roles.sql`, defaults existing and new accounts to active.
 Admin-only `PATCH /api/admin/users/:id/active` accepts `{"isActive":false}`
 or `{"isActive":true}`. Administrators cannot change their own status.
 Deactivation revokes existing sessions; activation allows a fresh sign-in.
