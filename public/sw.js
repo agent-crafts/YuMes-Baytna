@@ -1,5 +1,5 @@
 /* Only public, non-personal assets are cached. Bump the version when changing them. */
-const CACHE = 'yumes-baytna-offline-v1';
+const CACHE = 'yumes-baytna-offline-v2';
 const PUBLIC_ASSETS = [
   '/offline.html',
   '/icons/icon-192.png',
