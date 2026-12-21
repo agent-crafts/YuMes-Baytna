@@ -1,0 +1,30 @@
+# Family management
+
+Family membership is independent of application administration. Each family has
+one or more parents and any number of members. An account can belong to multiple
+families. Application admins receive no implicit family access.
+
+All endpoints require an active signed-in account. Family-specific endpoints
+check membership using the family ID and the current user's ID.
+
+| Method | Endpoint                                | Access           | JSON body            |
+| ------ | --------------------------------------- | ---------------- | -------------------- |
+| GET    | /api/families                           | Signed in        |                      |
+| POST   | /api/families                           | Signed in        | name                 |
+| PATCH  | /api/families/:familyId                 | Parent           | name                 |
+| GET    | /api/families/:familyId/members         | Member or parent |                      |
+| POST   | /api/families/:familyId/members         | Parent           | email, optional role |
+| PATCH  | /api/families/:familyId/members/:userId | Parent           | role                 |
+| DELETE | /api/families/:familyId/members/:userId | Parent           |                      |
+
+Create assigns the creator the parent role in a single D1 batch. Adding an
+existing account requires a verified email and an active user. The default
+role is member. Only parent and member are valid roles. Parents cannot remove
+or demote the last parent. Mutation statements recheck active membership
+inside the database operation. Conflicting changes return HTTP 409.
+
+The existing family and family_member tables from migration 0002 are used.
+No new migration or production data changes are required for these endpoints.
+Family selection and management screens are planned separately. Future
+family-owned resources must use requireAuth and requireTenant and scope every
+query by the resulting familyId.

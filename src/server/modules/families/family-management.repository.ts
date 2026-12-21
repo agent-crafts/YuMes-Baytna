@@ -1,0 +1,80 @@
+import type { Env } from "../../env";
+import {
+  ADD_MEMBER,
+  CHANGE_MEMBER_ROLE,
+  CREATE_FAMILY,
+  CREATE_PARENT,
+  REMOVE_MEMBER,
+  RENAME_FAMILY,
+} from "./family.sql";
+
+export type FamilyRole = "parent" | "member";
+
+export async function createFamily(env: Env, userId: string, name: string) {
+  const id = crypto.randomUUID();
+  const results = await env.DB.batch([
+    env.DB.prepare(CREATE_FAMILY).bind(id, name, userId),
+    env.DB.prepare(CREATE_PARENT).bind(crypto.randomUUID(), userId, id),
+  ]);
+  return results[0].meta.changes === 1
+    ? { id, name, role: "parent" as const }
+    : null;
+}
+
+export async function renameFamily(
+  env: Env,
+  familyId: string,
+  actorId: string,
+  name: string,
+) {
+  const result = await env.DB.prepare(RENAME_FAMILY)
+    .bind(name, familyId, familyId, actorId)
+    .run();
+  return result.meta.changes === 1;
+}
+
+export async function addFamilyMember(
+  env: Env,
+  familyId: string,
+  actorId: string,
+  email: string,
+  role: FamilyRole,
+) {
+  const result = await env.DB.prepare(ADD_MEMBER)
+    .bind(
+      crypto.randomUUID(),
+      familyId,
+      role,
+      email,
+      familyId,
+      actorId,
+      familyId,
+    )
+    .run();
+  return result.meta.changes === 1;
+}
+
+export async function changeFamilyRole(
+  env: Env,
+  familyId: string,
+  actorId: string,
+  userId: string,
+  role: FamilyRole,
+) {
+  const result = await env.DB.prepare(CHANGE_MEMBER_ROLE)
+    .bind(role, familyId, userId, role, familyId, actorId, familyId)
+    .run();
+  return result.meta.changes === 1;
+}
+
+export async function removeFamilyMember(
+  env: Env,
+  familyId: string,
+  actorId: string,
+  userId: string,
+) {
+  const result = await env.DB.prepare(REMOVE_MEMBER)
+    .bind(familyId, userId, familyId, actorId, familyId)
+    .run();
+  return result.meta.changes === 1;
+}

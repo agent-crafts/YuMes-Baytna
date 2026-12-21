@@ -1,18 +1,161 @@
-import { Hono } from 'hono';
-import type { AppEnv } from '../../env';
-import { requireAuth } from '../../core/middleware/require-auth';
-import { requireTenant } from '../../core/middleware/require-tenant';
-import { listUserFamilies } from './family.repository';
-import { listMembers } from '../memberships/membership.repository';
+import { Hono } from "hono";
+import { createMiddleware } from "hono/factory";
+import type { AppEnv } from "../../env";
+import { requireAuth } from "../../core/middleware/require-auth";
+import { requireTenant } from "../../core/middleware/require-tenant";
+import { requireRole } from "../../core/middleware/require-role";
+import { listUserFamilies } from "./family.repository";
+import { listMembers } from "../memberships/membership.repository";
+import {
+  addFamilyMember,
+  changeFamilyRole,
+  createFamily,
+  removeFamilyMember,
+  renameFamily,
+  type FamilyRole,
+} from "./family-management.repository";
 
 export const familyRoutes = new Hono<AppEnv>();
 
-familyRoutes.get('/', requireAuth, async (c) => {
-  const families = await listUserFamilies(c.env, c.get('user').id);
-  return c.json({ families });
+// Browser mutations must originate from this application. JSON also prevents
+// simple cross-site form submissions to the POST and PATCH endpoints.
+const requireWriteRequest = createMiddleware<AppEnv>(async (c, next) => {
+  const origin = c.req.header("Origin");
+  if (origin && origin !== new URL(c.req.url).origin)
+    return c.json({ error: "forbidden" }, 403);
+  if (
+    c.req.method !== "DELETE" &&
+    c.req.header("Content-Type")?.split(";")[0].trim().toLowerCase() !==
+      "application/json"
+  ) {
+    return c.json({ error: "json_required" }, 415);
+  }
+  await next();
 });
 
-familyRoutes.get('/:familyId/members', requireAuth, requireTenant, async (c) => {
-  const members = await listMembers(c.env, c.get('tenant').familyId);
-  return c.json({ members });
+function field(body: unknown, key: string): unknown {
+  return body && typeof body === "object" && !Array.isArray(body) && key in body
+    ? (body as Record<string, unknown>)[key]
+    : undefined;
+}
+
+function familyName(value: unknown) {
+  if (typeof value !== "string") return null;
+  const name = value.trim();
+  return name.length >= 2 && name.length <= 80 ? name : null;
+}
+
+function isFamilyRole(value: unknown): value is FamilyRole {
+  return value === "parent" || value === "member";
+}
+
+familyRoutes.use("*", requireAuth);
+
+familyRoutes.get("/", async (c) => {
+  return c.json({ families: await listUserFamilies(c.env, c.get("user").id) });
 });
+
+familyRoutes.post("/", requireWriteRequest, async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const name = familyName(field(body, "name"));
+  if (!name) return c.json({ error: "invalid_family_name" }, 400);
+  const family = await createFamily(c.env, c.get("user").id, name);
+  if (!family) return c.json({ error: "forbidden" }, 403);
+  return c.json({ family }, 201);
+});
+
+familyRoutes.get("/:familyId/members", requireTenant, async (c) => {
+  return c.json({
+    members: await listMembers(c.env, c.get("tenant").familyId),
+  });
+});
+
+familyRoutes.patch(
+  "/:familyId",
+  requireWriteRequest,
+  requireTenant,
+  requireRole("parent"),
+  async (c) => {
+    const body: unknown = await c.req.json().catch(() => null);
+    const name = familyName(field(body, "name"));
+    if (!name) return c.json({ error: "invalid_family_name" }, 400);
+    const { familyId } = c.get("tenant");
+    if (!(await renameFamily(c.env, familyId, c.get("user").id, name))) {
+      return c.json({ error: "family_change_conflict" }, 409);
+    }
+    return c.json({ family: { id: familyId, name } });
+  },
+);
+
+familyRoutes.post(
+  "/:familyId/members",
+  requireWriteRequest,
+  requireTenant,
+  requireRole("parent"),
+  async (c) => {
+    const body: unknown = await c.req.json().catch(() => null);
+    const rawEmail = field(body, "email");
+    const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+    const role = field(body, "role") ?? "member";
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return c.json({ error: "invalid_email" }, 400);
+    }
+    if (!isFamilyRole(role)) return c.json({ error: "invalid_role" }, 400);
+    if (
+      !(await addFamilyMember(
+        c.env,
+        c.get("tenant").familyId,
+        c.get("user").id,
+        email,
+        role,
+      ))
+    ) {
+      return c.json({ error: "member_add_conflict" }, 409);
+    }
+    return c.json({ added: true }, 201);
+  },
+);
+
+familyRoutes.patch(
+  "/:familyId/members/:userId",
+  requireWriteRequest,
+  requireTenant,
+  requireRole("parent"),
+  async (c) => {
+    const body: unknown = await c.req.json().catch(() => null);
+    const role = field(body, "role");
+    if (!isFamilyRole(role)) return c.json({ error: "invalid_role" }, 400);
+    if (
+      !(await changeFamilyRole(
+        c.env,
+        c.get("tenant").familyId,
+        c.get("user").id,
+        c.req.param("userId"),
+        role,
+      ))
+    ) {
+      return c.json({ error: "member_change_conflict" }, 409);
+    }
+    return c.json({ updated: true });
+  },
+);
+
+familyRoutes.delete(
+  "/:familyId/members/:userId",
+  requireWriteRequest,
+  requireTenant,
+  requireRole("parent"),
+  async (c) => {
+    if (
+      !(await removeFamilyMember(
+        c.env,
+        c.get("tenant").familyId,
+        c.get("user").id,
+        c.req.param("userId"),
+      ))
+    ) {
+      return c.json({ error: "member_remove_conflict" }, 409);
+    }
+    return c.json({ removed: true });
+  },
+);
