@@ -12,7 +12,7 @@ export interface Env {
 export type AppEnv = {
   Bindings: Env;
   Variables: {
-    user: { id: string; name: string; email: string; appRole: AppRole };
+    user: { id: string; name: string; email: string; appRole: AppRole; isActive: boolean };
     tenant: { familyId: string; role: 'parent' | 'member' };
   };
 };

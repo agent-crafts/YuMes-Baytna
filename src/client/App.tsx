@@ -10,6 +10,8 @@ import { MobileHeader } from './components/MobileHeader';
 import { messages, type Locale } from './i18n';
 import { routes } from './routes';
 import { EmptyState, Metric } from './components/ui';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { isAppRole, type AppRole } from '../shared/app-role';
 
 export function App({ locale, setLocale, onSignOut, user }: {
   locale: Locale;
@@ -17,6 +19,23 @@ export function App({ locale, setLocale, onSignOut, user }: {
   setLocale: (locale: Locale) => void;
   onSignOut: () => Promise<void>;
 }) {
+  const [viewer, setViewer] = useState<{ id: string; appRole: AppRole } | null | undefined>(undefined);
+  useEffect(() => {
+    const controller = new AbortController();
+    setViewer(undefined);
+    fetch('/api/users/me', { credentials: 'same-origin', signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to load account');
+        return response.json() as Promise<{ user: { id: string; appRole: unknown } }>;
+      })
+      .then(({ user: account }) => {
+        if (!isAppRole(account.appRole)) throw new Error('Invalid app role');
+        if (!controller.signal.aborted) setViewer({ id: account.id, appRole: account.appRole });
+      })
+      .catch(() => { if (!controller.signal.aborted) setViewer(null); });
+    return () => controller.abort();
+  }, [user.email]);
+
   const [expanded, setExpanded] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -34,7 +53,9 @@ export function App({ locale, setLocale, onSignOut, user }: {
 
   const location = useLocation();
   const t = messages[locale];
-  const accountLabel = location.pathname === '/profile'
+  const accountLabel = location.pathname === '/admin/users'
+    ? (locale === 'ar' ? 'إدارة المستخدمين' : 'User management')
+    : location.pathname === '/profile'
     ? (locale === 'ar' ? 'الملف الشخصي' : 'Profile')
     : location.pathname === '/family'
       ? (locale === 'ar' ? 'العائلة' : 'Family')
@@ -78,18 +99,23 @@ export function App({ locale, setLocale, onSignOut, user }: {
       <div className="shell">
         <MobileHeader
           locale={locale}
-          accountMenu={<AvatarMenu user={user} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />}
+          accountMenu={<AvatarMenu user={user} isAppAdmin={viewer?.appRole === 'admin'} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />}
           open={expanded}
           onOpenChange={setExpanded}
         />
 
         <header className="topbar">
           <span className="breadcrumb">{accountLabel ?? (current ? t[current.label] : t.notFound)}</span>
-          <AvatarMenu user={user} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />
+          <AvatarMenu user={user} isAppAdmin={viewer?.appRole === 'admin'} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />
         </header>
 
         <main id="content" tabIndex={-1}>
           <Routes>
+            <Route path="/admin/users" element={
+              viewer === undefined ? <p role="status">{locale === 'ar' ? 'جاري التحميل…' : 'Loading…'}</p>
+                : viewer?.appRole === 'admin' ? <AdminUsersPage locale={locale} currentUserId={viewer.id} />
+                : <p role="alert">{locale === 'ar' ? 'غير مصرح بالوصول.' : 'Access denied.'}</p>
+            } />
             <Route path="/settings" element={<SettingsPage locale={locale} setLocale={setLocale} onSignOut={onSignOut} />} />
             <Route path="/profile" element={<ProfilePage user={user} locale={locale} />} />
             <Route path="/family" element={<><h1>{locale === 'ar' ? 'العائلة' : 'Family'}</h1><EmptyState title={locale === 'ar' ? 'بدون عائلة' : 'No Family'} description={t.empty} /></>} />

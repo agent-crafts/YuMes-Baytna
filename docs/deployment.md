@@ -98,3 +98,13 @@ Admin-only endpoints are `GET /api/admin/users` (cursor `after`),
 Administrators cannot change their own role. Role changes are audited in the
 same D1 batch as the update. Never expose session tokens or OAuth credentials
 when inspecting these records.
+
+## Account activation
+
+Migration `0004_user_active.sql` defaults existing and new accounts to active.
+Admin-only `PATCH /api/admin/users/:id/active` accepts `{"isActive":false}`
+or `{"isActive":true}`. Administrators cannot change their own status.
+Deactivation revokes existing sessions; activation allows a fresh sign-in.
+Changes are recorded in `user_status_audit` and can be read through
+`GET /api/admin/status-audit`. The database also rejects new sessions for
+inactive users and revokes sessions on direct deactivation.

@@ -1,0 +1,44 @@
+.admin-users-page {
+  width: min(100%, 760px);
+  display: grid;
+  gap: var(--space-4);
+}
+.admin-users-page h1, .admin-users-page p { margin: 0; }
+.admin-users-list {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.admin-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.admin-user-row + .admin-user-row { border-block-start: 1px solid var(--color-border); }
+.admin-user-info { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.admin-user-info span, .admin-user-info small { color: var(--color-text-muted); }
+.admin-users-page button {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.admin-users-page button:disabled { opacity: .55; cursor: not-allowed; }
+.admin-status-dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.admin-status-dialog[open] { display: grid; gap: 12px; }
+.admin-status-dialog::backdrop { background: rgb(19 35 29 / 50%); }
+.admin-status-dialog h2 { margin: 0; }
+.admin-status-actions { display: flex; gap: 8px; }
+.admin-users-page .admin-status-primary { background: var(--color-action); color: var(--color-on-brand); }

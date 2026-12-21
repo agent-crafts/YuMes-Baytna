@@ -3,6 +3,7 @@ import { isAppRole } from '../../../shared/app-role';
 import type { AppEnv } from '../../env';
 import { requireAuth } from '../../core/middleware/require-auth';
 import { requireAppAdmin } from '../../core/middleware/require-app-admin';
+import { changeUserStatus, listStatusAudit } from './user-status.repository';
 import { changeAppRole, findAppUser, listAppUsers, listRoleAudit } from './app-role.repository';
 
 export const appAdminRoutes = new Hono<AppEnv>();
@@ -39,3 +40,26 @@ appAdminRoutes.patch('/users/:id/role', async (c) => {
 });
 
 appAdminRoutes.get('/role-audit', async (c) => c.json({ entries: await listRoleAudit(c.env) }));
+
+appAdminRoutes.patch('/users/:id/active', async (c) => {
+  const origin = c.req.header('Origin');
+  if (origin && origin !== new URL(c.req.url).origin) return c.json({ error: 'forbidden' }, 403);
+  if (!c.req.header('Content-Type')?.toLowerCase().startsWith('application/json')) {
+    return c.json({ error: 'json_required' }, 415);
+  }
+  const body: unknown = await c.req.json().catch(() => null);
+  const isActive = body && typeof body === 'object' && 'isActive' in body ? body.isActive : undefined;
+  if (typeof isActive !== 'boolean') return c.json({ error: 'invalid_status' }, 400);
+  const id = c.req.param('id');
+  const actorId = c.get('user').id;
+  if (id === actorId) return c.json({ error: 'cannot_change_own_status' }, 403);
+  const target = await findAppUser(c.env, id);
+  if (!target) return c.json({ error: 'user_not_found' }, 404);
+  if (target.isActive === isActive) return c.json({ error: 'status_unchanged' }, 409);
+  if (!await changeUserStatus(c.env, actorId, id, isActive)) {
+    return c.json({ error: 'status_change_conflict' }, 409);
+  }
+  return c.json({ id, isActive });
+});
+
+appAdminRoutes.get('/status-audit', async (c) => c.json({ entries: await listStatusAudit(c.env) }));

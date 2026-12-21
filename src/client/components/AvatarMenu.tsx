@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LogOut, Settings, UserRound } from 'lucide-react';
+import { LogOut, Settings, Shield, UserRound } from 'lucide-react';
 
 import type { Locale } from '../i18n';
 import { Avatar, type AccountProfile } from './AccountAvatar';
@@ -9,8 +9,9 @@ import './avatar-menu.css';
 
 export type { AccountProfile } from './AccountAvatar';
 
-export function AvatarMenu({ user, locale, onSignOut }: {
+export function AvatarMenu({ user, locale, onSignOut, isAppAdmin }: {
   user: AccountProfile;
+  isAppAdmin: boolean;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
   onSignOut: () => Promise<void>;
@@ -83,6 +84,7 @@ export function AvatarMenu({ user, locale, onSignOut }: {
 
           <div className="account-actions">
             <Link to="/profile" onClick={() => setOpen(false)}><UserRound />{ar ? 'الملف الشخصي' : 'Profile'}</Link>
+            {isAppAdmin && <Link to="/admin/users" onClick={() => setOpen(false)}><Shield />{ar ? 'إدارة المستخدمين' : 'User management'}</Link>}
             <Link to="/settings" onClick={() => setOpen(false)}><Settings />{ar ? 'الإعدادات' : 'Settings'}</Link>
           </div>
 

@@ -4,7 +4,7 @@ export const INSERT_ROLE_AUDIT = `
         (id, actor_user_id, target_user_id, previous_role, new_role, created_at)
       SELECT ?, actor.id, target.id, target.app_role, ?, ?
       FROM "user" AS actor JOIN "user" AS target ON target.id = ?
-      WHERE actor.id = ? AND actor.app_role = 'admin'
+      WHERE actor.id = ? AND actor.app_role = 'admin' AND actor.is_active = 1
         AND actor.id <> target.id AND target.app_role <> ?
     `;
 

@@ -7,13 +7,13 @@ import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from './app-role.sql';
 
 export function listAppUsers(env: Env, after?: string) {
   const query = createDb(env).select({
-    id: user.id, name: user.name, email: user.email, appRole: user.appRole,
+    id: user.id, name: user.name, email: user.email, appRole: user.appRole, isActive: user.isActive,
   }).from(user).orderBy(asc(user.id)).limit(101);
   return after ? query.where(gt(user.id, after)) : query;
 }
 
 export async function findAppUser(env: Env, id: string) {
-  const [record] = await createDb(env).select({ id: user.id, appRole: user.appRole })
+  const [record] = await createDb(env).select({ id: user.id, appRole: user.appRole, isActive: user.isActive })
     .from(user).where(eq(user.id, id)).limit(1);
   return record;
 }
