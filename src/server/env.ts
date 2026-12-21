@@ -1,3 +1,4 @@
+import type { AppRole } from '../shared/app-role';
 import type { D1Database } from '@cloudflare/workers-types';
 
 export interface Env {
@@ -11,7 +12,7 @@ export interface Env {
 export type AppEnv = {
   Bindings: Env;
   Variables: {
-    user: { id: string; name: string; email: string };
+    user: { id: string; name: string; email: string; appRole: AppRole; isActive: boolean };
     tenant: { familyId: string; role: 'parent' | 'member' };
   };
 };

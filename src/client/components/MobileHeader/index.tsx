@@ -2,19 +2,21 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
-import { Brand } from '../../components/Brand';
-import { VERSION } from '../../shared/version';
-import { messages, type Locale } from '../i18n';
-import { Navigation } from './Sidebar';
+import { Brand } from '../../../components/Brand';
+import { VERSION } from '../../../shared/version';
+import { messages, type Locale } from '../../i18n';
+import { Navigation } from '../Sidebar';
 
 export function MobileHeader({
   locale,
   accountMenu,
+  isAppAdmin,
   open,
   onOpenChange,
 }: {
   locale: Locale;
   accountMenu: ReactNode;
+  isAppAdmin: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -105,7 +107,7 @@ export function MobileHeader({
             </button>
           </div>
 
-          <Navigation locale={locale} onNavigate={() => onOpenChange(false)} />
+          <Navigation locale={locale} isAppAdmin={isAppAdmin} onNavigate={() => onOpenChange(false)} />
           <small className="mobile-drawer-version">v{VERSION}</small>
         </div>
       </dialog>

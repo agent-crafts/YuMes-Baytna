@@ -1,0 +1,121 @@
+.account-menu {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+.account-trigger {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+
+
+.account-dropdown {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: 30;
+  width: min(248px, calc(100vw - 24px));
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-auth-shell);
+}
+
+.account-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 12px;
+}
+
+.account-summary .account-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.account-details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.account-email,
+.account-role,
+.account-locale {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.account-role {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.account-actions {
+  display: grid;
+  padding: var(--space-1);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.account-actions a,
+.account-actions button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  width: 100%;
+  padding: 5px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.account-actions a:hover,
+.account-actions button:hover {
+  background: var(--color-background);
+}
+
+.account-actions svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.account-locale {
+  margin-inline-start: auto;
+}
+
+.account-exit {
+  color: var(--color-account-danger);
+}
+
+@media (max-width: 720px) {
+  .mobile-header .account-menu {
+    justify-self: end;
+  }
+}
+
+@media (pointer: coarse) {
+  .account-actions a,
+  .account-actions button {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+}

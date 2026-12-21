@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Avatar, type AccountProfile } from '../../components/AccountAvatar';
 import type { Locale } from '../../i18n';
+import { isAppRole, type AppRole } from '../../../shared/app-role';
 import './profile.css';
 
 export function ProfilePage({ user, locale }: { user: AccountProfile; locale: Locale }) {
@@ -24,6 +25,7 @@ export function ProfilePage({ user, locale }: { user: AccountProfile; locale: Lo
           <div className="profile-name">
             <h2><bdi>{user.name}</bdi></h2>
             <p><bdi>{user.email}</bdi></p>
+            <AppRoleLabel key={user.email} locale={locale} />
           </div>
         </div>
       </section>
@@ -45,6 +47,34 @@ export function ProfilePage({ user, locale }: { user: AccountProfile; locale: Lo
       </section>
     </div>
   );
+}
+
+function AppRoleLabel({ locale }: { locale: Locale }) {
+  const [role, setRole] = useState<AppRole | null>(null);
+  const [failed, setFailed] = useState(false);
+  const ar = locale === 'ar';
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/users/me', { credentials: 'same-origin', signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to load role');
+        return response.json() as Promise<{ user: { appRole: unknown } }>;
+      })
+      .then(({ user }) => {
+        if (!isAppRole(user.appRole)) throw new Error('Invalid role');
+        if (!controller.signal.aborted) setRole(user.appRole);
+      })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, []);
+
+  if (failed) return <small>{ar ? 'تعذر تحميل صلاحية التطبيق' : 'App role unavailable'}</small>;
+  if (!role) return null;
+  const label = role === 'admin'
+    ? (ar ? 'مدير التطبيق' : 'App admin')
+    : (ar ? 'مستخدم' : 'User');
+  return <span className="profile-status">{ar ? 'صلاحية التطبيق' : 'App role'} · {label}</span>;
 }
 
 type FamilyMembership = { id: string; name: string; role: 'parent' | 'member' };

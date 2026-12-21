@@ -1,4 +1,4 @@
-import type { Locale } from '../client/i18n';
+import type { Locale } from '../../client/i18n';
 
 export function Brand({ locale = 'ar' }: { locale?: Locale }) {
   return (

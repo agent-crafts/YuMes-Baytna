@@ -3,11 +3,39 @@ import { createAuthClient } from 'better-auth/react';
 import { Globe, ArrowRight } from 'lucide-react';
 
 import { App } from '../App';
+import { LoadingIndicator } from '../components/LoadingIndicator';
 import { initialLocale, type Locale } from '../i18n';
 import { Brand } from '../../components/Brand';
 import './auth.css';
 
 const auth = createAuthClient();
+
+function returnUrl(withError: boolean) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('authError');
+  if (withError) url.searchParams.set('authError', '1');
+  return url.pathname + url.search + url.hash;
+}
+
+function SessionLoading({ locale }: { locale: Locale }) {
+  return (
+    <main className="session-loading-page" lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+      {/* Only neutral placeholders are shown until the session is verified. */}
+      <div className="session-loading-preview" aria-hidden="true">
+        <div className="session-preview-header"><Brand locale={locale} /><span /></div>
+        <div className="session-preview-content">
+          <div className="session-preview-title" />
+          <div className="session-preview-subtitle" />
+          <div className="session-preview-cards"><div /><div /></div>
+          <div className="session-preview-list"><span /><span /><span /></div>
+        </div>
+      </div>
+      <div className="session-loading-backdrop">
+        <LoadingIndicator locale={locale} />
+      </div>
+    </main>
+  );
+}
 
 export function AuthGate() {
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -32,8 +60,8 @@ export function AuthGate() {
     try {
       const result = await auth.signIn.social({
         provider: 'google',
-        callbackURL: '/',
-        errorCallbackURL: '/?authError=1',
+        callbackURL: returnUrl(false),
+        errorCallbackURL: returnUrl(true),
       });
 
       if (result.error) setFailed(true);
@@ -55,6 +83,22 @@ export function AuthGate() {
       <>
         <App user={data.user} locale={locale} setLocale={setLocale} onSignOut={signOut} />
       </>
+    );
+  }
+
+  if (isPending && !error) return <SessionLoading locale={locale} />;
+
+  if (error) {
+    return (
+      <main className="auth-session-page" lang={locale} dir={ar ? 'rtl' : 'ltr'}>
+        <div className="auth-session-status">
+          <Brand locale={locale} />
+          <p role="alert">{ar ? 'تعذر التحقق من الجلسة.' : 'Unable to check your session.'}</p>
+          <button type="button" className="auth-session-retry" onClick={() => refetch()}>
+            {ar ? 'إعادة المحاولة' : 'Retry connection'}
+          </button>
+        </div>
+      </main>
     );
   }
 
@@ -116,14 +160,7 @@ export function AuthGate() {
                 : 'Use your Google account to sign in.'}
             </p>
 
-            {isPending ? (
-              <p className="auth-status" role="status">{ar ? 'جاري التحميل…' : 'Loading…'}</p>
-            ) : error ? (
-              <button className="auth-google" type="button" onClick={() => refetch()}>
-                {ar ? 'إعادة المحاولة' : 'Retry connection'}
-              </button>
-            ) : (
-              <button className="auth-google" type="button" disabled={busy} onClick={signIn}>
+            <button className="auth-google" type="button" disabled={busy} onClick={signIn}>
                 <svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true" focusable="false" className="auth-google-mark">
                   <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z" />
                   <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5a12.2 12.2 0 0 1-18.2-6.4H6v5.2A20 20 0 0 0 24 44Z" />
@@ -137,9 +174,8 @@ export function AuthGate() {
                 </span>
                 <ArrowRight className="directional-icon" size={18} aria-hidden="true" />
               </button>
-            )}
 
-            {(failed || error || new URLSearchParams(location.search).has('authError')) && (
+            {(failed || new URLSearchParams(location.search).has('authError')) && (
               <p className="auth-error" role="alert">
                 {ar ? 'تعذر تسجيل الدخول. حاول مرة أخرى.' : 'Unable to sign in. Please try again.'}
               </p>

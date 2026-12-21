@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type RefObject } from 'react';
 import { LogOut } from 'lucide-react';
-import type { Locale } from '../i18n';
-import './avatar-menu.css';
+import type { Locale } from '../../i18n';
+import './sign-out-dialog.css';
 
 export function SignOutDialog({ dialogRef, locale, onSignOut, onClose }: {
   dialogRef: RefObject<HTMLDialogElement | null>;

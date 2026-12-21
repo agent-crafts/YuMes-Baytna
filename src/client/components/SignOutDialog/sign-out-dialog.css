@@ -1,0 +1,97 @@
+.account-confirmation {
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-auth-shell);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-auth-shell);
+  text-align: start;
+}
+
+.account-confirmation::backdrop {
+  background: rgb(19 35 29 / 48%);
+  backdrop-filter: blur(3px);
+}
+
+.account-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-account-danger) 9%, var(--color-surface));
+  color: var(--color-account-danger);
+}
+
+.account-confirm-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.account-confirmation h2 {
+  margin: 0;
+}
+
+.account-confirmation p {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.account-confirm-actions {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-5);
+}
+
+.account-confirm-actions button {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: var(--font-size-small);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.account-confirm-actions button:hover {
+  background: var(--color-background);
+}
+
+.account-confirm-actions .account-confirm-danger {
+  background: var(--color-account-danger);
+  color: var(--color-on-brand);
+  border-color: transparent;
+}
+
+.account-confirm-actions .account-confirm-danger:hover {
+  background: color-mix(in srgb, var(--color-account-danger) 85%, black);
+}
+
+
+@media (pointer: coarse) {
+  .account-confirm-actions button {
+    min-height: 44px;
+  }
+}
+
+.account-confirm-actions button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.account-confirm-actions .account-confirm-danger:disabled:hover {
+  background: var(--color-account-danger);
+}
+
+.account-confirmation .account-confirm-error {
+  color: var(--color-account-danger);
+  margin-block-start: var(--space-2);
+  font-size: var(--font-size-small);
+}

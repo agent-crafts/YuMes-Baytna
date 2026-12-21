@@ -292,14 +292,6 @@ button.settings-row {
 .settings-group .settings-hint {
   margin-block: 0;
 }
-@media (pointer: coarse) {
-  .settings-group .settings-row,
-  .settings-group .settings-action,
-  .settings-group .settings-row > button,
-  .settings-group .settings-select-trigger {
-    min-height: 44px;
-  }
-}
 
 .settings-group {
   gap: 0;
@@ -316,7 +308,7 @@ button.settings-row {
   border-radius: 7px;
 }
 .settings-select-options {
-  padding: 3px;
+  padding: 8px;
   border-radius: 8px;
 }
 .settings-select-options button {
@@ -353,19 +345,26 @@ button.settings-row {
   width: 16px;
   height: 11px;
 }
-@media (pointer: coarse) {
-  .settings-page .settings-select-trigger,
-  .settings-page .settings-select-options button {
-    min-height: 44px;
-  }
-}
 
-.settings-page .settings-select-trigger,
-.settings-page .settings-select-options button {
-  padding-block: 1px;
+.settings-page .settings-select-trigger {
+  padding: 1px 6px;
   min-height: 24px;
 }
-@media (pointer: coarse) {
-  .settings-page .settings-select-trigger,
-  .settings-page .settings-select-options button { min-height: 44px; }
+
+/* Keep the trigger compact while making the open options easier to read. */
+.settings-page .settings-select-options {
+  min-width: max(100%, 160px);
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+}
+.settings-page .settings-select-options button {
+  min-height: 36px;
+  padding: 8px 10px;
+  gap: 8px;
+  font-size: var(--font-size-body);
+  line-height: 1.4;
+}
+
+@media (min-width: 721px) {
+  .settings-page { max-width: none; }
 }

@@ -1,9 +1,12 @@
 import { integer, sqliteTable, text, index } from 'drizzle-orm/sqlite-core';
+import { APP_ROLES } from '../../../shared/app-role';
 
 export const user = sqliteTable('user', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  appRole: text('app_role', { enum: APP_ROLES }).notNull().default('user'),
   emailVerified: integer('email_verified', { mode: 'boolean' }).notNull(),
   image: text('image'),
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),

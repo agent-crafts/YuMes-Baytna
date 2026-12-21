@@ -2,12 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LogOut, Settings, UserRound } from 'lucide-react';
 
-import type { Locale } from '../i18n';
-import { Avatar, type AccountProfile } from './AccountAvatar';
-import { SignOutDialog } from './SignOutDialog';
+import type { Locale } from '../../i18n';
+import { Avatar, type AccountProfile } from '../AccountAvatar';
+import { SignOutDialog } from '../SignOutDialog';
 import './avatar-menu.css';
 
-export type { AccountProfile } from './AccountAvatar';
+export type { AccountProfile } from '../AccountAvatar';
 
 export function AvatarMenu({ user, locale, onSignOut }: {
   user: AccountProfile;

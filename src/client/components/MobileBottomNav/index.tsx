@@ -12,8 +12,8 @@ import {
   CalendarPlus,
 } from 'lucide-react';
 
-import { mobileTabs, quickActions } from '../routes';
-import { messages, type Locale } from '../i18n';
+import { mobileTabs, quickActions } from '../../routes';
+import { messages, type Locale } from '../../i18n';
 
 const actionIcons = [ClipboardPlus, Receipt, Wallet, CreditCard, HandCoins, CalendarPlus] as const;
 
