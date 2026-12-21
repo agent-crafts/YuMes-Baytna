@@ -364,3 +364,7 @@ button.settings-row {
   font-size: var(--font-size-body);
   line-height: 1.4;
 }
+
+@media (min-width: 721px) {
+  .settings-page { max-width: none; }
+}

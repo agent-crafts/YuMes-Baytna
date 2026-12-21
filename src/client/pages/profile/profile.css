@@ -122,3 +122,7 @@
   border-block-start: 1px solid var(--color-border);
   overflow-wrap: anywhere;
 }
+
+@media (min-width: 721px) {
+  .profile-page { max-width: none; }
+}

@@ -887,3 +887,10 @@ h2 {
     line-height: 0;
   }
 }
+
+@media (min-width: 721px) {
+  .shell main:has(> .settings-page, > .profile-page) {
+    width: 100%;
+    max-width: none;
+  }
+}
