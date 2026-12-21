@@ -1,0 +1,39 @@
+import { asc, eq, gt } from 'drizzle-orm';
+import type { AppRole } from '../../../shared/app-role';
+import type { Env } from '../../env';
+import { createDb } from '../../core/db/client';
+import { user } from '../../core/db/auth.schema';
+import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from './app-role.sql';
+
+export function listAppUsers(env: Env, after?: string) {
+  const query = createDb(env).select({
+    id: user.id, name: user.name, email: user.email, appRole: user.appRole,
+  }).from(user).orderBy(asc(user.id)).limit(101);
+  return after ? query.where(gt(user.id, after)) : query;
+}
+
+export async function findAppUser(env: Env, id: string) {
+  const [record] = await createDb(env).select({ id: user.id, appRole: user.appRole })
+    .from(user).where(eq(user.id, id)).limit(1);
+  return record;
+}
+
+export async function changeAppRole(env: Env, actorId: string, targetId: string, role: AppRole) {
+  const auditId = crypto.randomUUID();
+  const now = Date.now();
+  // D1 batch runs transactionally. Recheck the actor's role in the write itself.
+  const results = await env.DB.batch([
+    env.DB.prepare(INSERT_ROLE_AUDIT).bind(auditId, role, now, targetId, actorId, role),
+    env.DB.prepare(UPDATE_APP_ROLE).bind(role, now, targetId, auditId),
+  ]);
+  return results[1].meta.changes === 1;
+}
+
+export async function listRoleAudit(env: Env) {
+  const result = await env.DB.prepare(`
+    SELECT id, actor_user_id AS actorUserId, target_user_id AS targetUserId,
+      previous_role AS previousRole, new_role AS newRole, created_at AS createdAt
+    FROM app_role_audit ORDER BY created_at DESC, id DESC LIMIT 100
+  `).all();
+  return result.results;
+}

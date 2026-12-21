@@ -5,6 +5,7 @@ import { createAuth } from './core/auth/auth';
 import { requireAuth } from './core/middleware/require-auth';
 import { familyRoutes } from './modules/families/family.routes';
 import { userRoutes } from './modules/users/user.routes';
+import { appAdminRoutes } from './modules/users/app-admin.routes';
 import { listUserFamilies } from './modules/families/family.repository';
 
 export const app = new Hono<AppEnv>();
@@ -17,6 +18,7 @@ app.on(['GET', 'POST'], '/api/auth/*', (c) => {
 });
 
 app.route('/api/users', userRoutes);
+app.route('/api/admin', appAdminRoutes);
 app.route('/api/families', familyRoutes);
 
 // Keep the existing profile endpoint available to the current client.

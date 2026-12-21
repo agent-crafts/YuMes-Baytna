@@ -60,3 +60,41 @@ The service worker caches only the public offline page and app icons.
 Authenticated pages, API responses and OAuth requests are never cached.
 Offline navigation displays the reconnect page. Bump the cache version in
 public/sw.js when changing its precached assets or offline page.
+
+
+## Application roles
+
+The `user.app_role` column defaults to `user` for new and existing accounts.
+Application roles (`admin`, `user`) are independent of family membership roles.
+An app admin has no automatic access to family data.
+
+Deploy migration `0003_app_roles.sql` before the new Worker. The production
+migration command above does this when the build configuration is followed.
+
+The first admin must be provisioned by a trusted operator after verifying the
+account identity. Replace the email in the following SQL and run it against
+the intended D1 database using Wrangler. It only bootstraps when no admin exists.
+
+```sql
+INSERT INTO app_role_audit
+  (id, actor_user_id, target_user_id, previous_role, new_role, created_at)
+SELECT 'bootstrap-first-admin', 'operator:bootstrap', id, app_role, 'admin', unixepoch() * 1000
+FROM "user"
+WHERE email = 'REPLACE_WITH_VERIFIED_EMAIL' AND app_role = 'user'
+  AND NOT EXISTS (SELECT 1 FROM "user" WHERE app_role = 'admin');
+
+UPDATE "user" SET app_role = 'admin', updated_at = unixepoch() * 1000
+WHERE email = 'REPLACE_WITH_VERIFIED_EMAIL'
+  AND EXISTS (SELECT 1 FROM app_role_audit
+    WHERE id = 'bootstrap-first-admin' AND target_user_id = "user".id);
+```
+
+Use `npx wrangler d1 execute DB --remote --file <reviewed-sql-file>` for an
+authorized production bootstrap. Review the target database and email first.
+
+Admin-only endpoints are `GET /api/admin/users` (cursor `after`),
+`PATCH /api/admin/users/:id/role` with JSON `{"role":"admin"}` or
+`{"role":"user"}`, and `GET /api/admin/role-audit` (latest 100 entries).
+Administrators cannot change their own role. Role changes are audited in the
+same D1 batch as the update. Never expose session tokens or OAuth credentials
+when inspecting these records.
