@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
 const root = 'dist/client';
@@ -15,24 +15,34 @@ for (const file of await files(root)) {
   hash.update(relative(root, file)).update('\0').update(await readFile(file)).update('\0');
 }
 const revision = hash.digest('hex').slice(0, 16);
+
+// Give installed-app metadata real, content-addressed paths. Keep the original
+// files available for older installed versions.
+const icons = new Map();
+for (const name of ['icon-192', 'icon-512', 'apple-touch-icon']) {
+  const path = '/icons/' + name + '.png';
+  const bytes = await readFile(join(root, path));
+  const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  const versioned = '/icons/' + name + '.' + digest + '.png';
+  await copyFile(join(root, path), join(root, versioned));
+  icons.set(path, versioned);
+}
+
 const swPath = join(root, 'sw.js');
-const sw = await readFile(swPath, 'utf8');
+let sw = await readFile(swPath, 'utf8');
 if (!sw.includes('__BUILD_REVISION__')) throw new Error('Missing service worker revision marker');
-await writeFile(swPath, sw.replaceAll('__BUILD_REVISION__', revision));
+sw = sw.replaceAll('__BUILD_REVISION__', revision);
+for (const [path, versioned] of icons) sw = sw.replaceAll(path, versioned);
+await writeFile(swPath, sw);
 
 const manifestPath = join(root, 'manifest.webmanifest');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-for (const icon of manifest.icons) {
-  const bytes = await readFile(join(root, icon.src));
-  const iconHash = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
-  icon.src += '?v=' + iconHash;
-}
+for (const icon of manifest.icons) icon.src = icons.get(icon.src) || icon.src;
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-const applePath = join(root, 'icons/apple-touch-icon.png');
-const appleHash = createHash('sha256').update(await readFile(applePath)).digest('hex').slice(0, 12);
+
 const htmlPath = join(root, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
 await writeFile(htmlPath, html
-  .replace('/icons/apple-touch-icon.png', '/icons/apple-touch-icon.png?v=' + appleHash)
+  .replace('/icons/apple-touch-icon.png', icons.get('/icons/apple-touch-icon.png'))
   .replace('</head>', `<meta name="baytna-build" content="${revision}">\n  </head>`));
 await writeFile(join(root, 'pwa-version.json'), JSON.stringify({ revision }) + '\n');

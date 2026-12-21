@@ -18,6 +18,7 @@ test('build publishes matching release, worker and icon revisions', async () => 
       writeFile(join(root, 'index.html'), '<head><link href="/icons/apple-touch-icon.png"></head>'),
       writeFile(join(root, 'manifest.webmanifest'), JSON.stringify({ icons: [{ src: '/icons/icon-192.png' }] })),
       writeFile(join(root, 'icons/icon-192.png'), 'icon'),
+      writeFile(join(root, 'icons/icon-512.png'), 'large'),
       writeFile(join(root, 'icons/apple-touch-icon.png'), 'apple'),
     ]);
     await run(process.execPath, [script], { cwd: dir });
@@ -26,7 +27,9 @@ test('build publishes matching release, worker and icon revisions', async () => 
     assert.ok((await readFile(join(root, 'sw.js'), 'utf8')).includes(revision));
     assert.ok((await readFile(join(root, 'index.html'), 'utf8')).includes(revision));
     const manifest = JSON.parse(await readFile(join(root, 'manifest.webmanifest'), 'utf8'));
-    assert.match(manifest.icons[0].src, /\?v=[a-f0-9]{12}$/);
+    assert.match(manifest.icons[0].src, /icon-192\.[a-f0-9]{12}\.png$/);
+    assert.equal(await readFile(join(root, manifest.icons[0].src), 'utf8'), 'icon');
+    assert.match(await readFile(join(root, 'index.html'), 'utf8'), /apple-touch-icon\.[a-f0-9]{12}\.png/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
