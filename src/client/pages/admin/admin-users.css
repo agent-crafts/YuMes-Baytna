@@ -189,7 +189,7 @@
 .admin-pagination {
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 4px 12px;
   border-block-start: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-text-muted) 7%, var(--color-surface));
   color: var(--color-text-muted);
@@ -198,14 +198,16 @@
 }
 .admin-pagination .admin-page-buttons, .admin-pagination .admin-page-size { gap: 6px; }
 .admin-pagination .admin-page-buttons button {
-  height: 30px;
-  padding: 0 9px;
+  height: 26px;
+  min-height: 0;
+  padding: 0 8px;
   border-radius: 8px;
   font-size: inherit;
 }
 .admin-page-size select {
   box-sizing: border-box;
-  height: 30px;
+  height: 26px;
+  min-height: 0;
   padding: 0 8px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -277,7 +279,7 @@
 
 @media (max-width: 720px) {
   .admin-user-table .admin-pagination {
-    padding: 10px;
+    padding: 4px 10px;
     border: 1px solid var(--color-border);
     border-radius: 12px;
     margin-block-start: 10px;
