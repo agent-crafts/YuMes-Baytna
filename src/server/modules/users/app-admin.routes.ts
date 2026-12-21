@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { parsePagination } from '../../../shared/pagination';
 import { isAppRole } from '../../../shared/app-role';
 import type { AppEnv } from '../../env';
 import { requireAuth } from '../../core/middleware/require-auth';
@@ -10,20 +11,19 @@ export const appAdminRoutes = new Hono<AppEnv>();
 appAdminRoutes.use('*', requireAuth, requireAppAdmin);
 
 appAdminRoutes.get('/users', async (c) => {
-  const after = c.req.query('after');
-  if (after && after.length > 200) return c.json({ error: 'invalid_cursor' }, 400);
+  const pagination = parsePagination(c.req.query('page'), c.req.query('pageSize'));
+  if (!pagination || c.req.query('after') !== undefined) return c.json({ error: 'invalid_pagination' }, 400);
   const search = c.req.query('search')?.trim();
   const role = c.req.query('role');
   const active = c.req.query('active');
   if ((search && search.length > 200) || (role && !isAppRole(role)) ||
       (active && active !== 'true' && active !== 'false')) return c.json({ error: 'invalid_filter' }, 400);
-  const rows = await listAppUsers(c.env, after, {
+  const result = await listAppUsers(c.env, pagination, {
     search, role: isAppRole(role) ? role : undefined,
     active: active ? active === 'true' : undefined,
   });
-  const users = rows.slice(0, 100);
   const summary = await getUserSummary(c.env);
-  return c.json({ users, summary, nextCursor: rows.length > 100 ? users[99].id : null });
+  return c.json({ ...result, summary });
 });
 
 appAdminRoutes.patch('/users/:id/role', async (c) => {

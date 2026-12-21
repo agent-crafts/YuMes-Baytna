@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MoreVertical, Search, Shield, UserCheck, UsersRound, UserRound, LockKeyhole, UnlockKeyhole } from 'lucide-react';
+import { PAGE_SIZES, type PageSize } from '../../../shared/pagination';
 import type { AppRole } from '../../../shared/app-role';
 import type { Locale } from '../../i18n';
 import { Avatar } from '../../components/AccountAvatar';
@@ -7,12 +8,13 @@ import './admin-users.css';
 
 type AppUser = { id: string; name: string; email: string; image: string | null; appRole: AppRole; isActive: boolean };
 type Summary = { total: number; active: number; admins: number };
-type UserPage = { users: AppUser[]; nextCursor: string | null; summary: Summary };
+type UserPage = { users: AppUser[]; pagination: { page: number; pageSize: PageSize; totalItems: number; totalPages: number }; summary: Summary };
 type Action = 'menu' | 'role' | 'status';
 
-async function fetchUsers(filters: { search: string; role: string; status: string }, after?: string, signal?: AbortSignal): Promise<UserPage> {
+async function fetchUsers(filters: { search: string; role: string; status: string }, page: number, pageSize: PageSize, signal?: AbortSignal): Promise<UserPage> {
   const params = new URLSearchParams();
-  if (after) params.set('after', after);
+  params.set('page', String(page));
+  params.set('pageSize', String(pageSize));
   if (filters.search.trim()) params.set('search', filters.search.trim());
   if (filters.role !== 'all') params.set('role', filters.role);
   if (filters.status !== 'all') params.set('active', filters.status);
@@ -25,7 +27,9 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
   const ar = locale === 'ar';
   const [users, setUsers] = useState<AppUser[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSize>(10);
+  const [pagination, setPagination] = useState<UserPage['pagination'] | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -37,19 +41,20 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
   const [busy, setBusy] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const loadMoreController = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    loadMoreController.current?.abort();
     setLoading(true);
     setFailed(false);
-    const timer = window.setTimeout(() => fetchUsers({ search, role: roleFilter, status: statusFilter }, undefined, controller.signal).then(page => {
-      if (!controller.signal.aborted) { setUsers(page.users); setCursor(page.nextCursor); setSummary(page.summary); }
+    const timer = window.setTimeout(() => fetchUsers({ search, role: roleFilter, status: statusFilter }, page, pageSize, controller.signal).then(result => {
+      if (!controller.signal.aborted) {
+        setUsers(result.users); setPagination(result.pagination); setSummary(result.summary);
+        if (result.pagination.page !== page) setPage(result.pagination.page);
+      }
     }).catch(() => { if (!controller.signal.aborted) setFailed(true); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); }), 200);
-    return () => { window.clearTimeout(timer); controller.abort(); loadMoreController.current?.abort(); };
-  }, [attempt, search, roleFilter, statusFilter]);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [attempt, search, roleFilter, statusFilter, page, pageSize]);
 
   useEffect(() => {
     const node = dialog.current;
@@ -57,23 +62,6 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
     if (target && !node.open) node.showModal();
     if (!target && node.open) node.close();
   }, [target]);
-
-  async function loadMore() {
-    if (!cursor || loading) return;
-    const controller = new AbortController();
-    loadMoreController.current = controller;
-    setLoading(true);
-    setFailed(false);
-    try {
-      const page = await fetchUsers({ search, role: roleFilter, status: statusFilter }, cursor, controller.signal);
-      if (!controller.signal.aborted) {
-        setUsers(previous => [...previous, ...page.users]);
-        setCursor(page.nextCursor);
-        setSummary(page.summary);
-      }
-    } catch { if (!controller.signal.aborted) setFailed(true); }
-    finally { if (!controller.signal.aborted) setLoading(false); }
-  }
 
   function openMenu(user: AppUser) {
     setAction('menu');
@@ -124,14 +112,14 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
 
       <div className="admin-user-filters">
         <label className="admin-user-search"><Search aria-hidden="true" />
-          <input value={search} onChange={event => setSearch(event.target.value)} placeholder={ar ? 'ابحث بالاسم أو البريد' : 'Search name or email'} maxLength={200} aria-label={ar ? 'البحث عن المستخدمين' : 'Search users'} />
+          <input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder={ar ? 'ابحث بالاسم أو البريد' : 'Search name or email'} maxLength={200} aria-label={ar ? 'البحث عن المستخدمين' : 'Search users'} />
         </label>
-        <select value={roleFilter} onChange={event => setRoleFilter(event.target.value)} aria-label={ar ? 'تصفية الدور' : 'Filter role'}>
+        <select value={roleFilter} onChange={event => { setRoleFilter(event.target.value); setPage(1); }} aria-label={ar ? 'تصفية الدور' : 'Filter role'}>
           <option value="all">{ar ? 'كل الأدوار' : 'All roles'}</option>
           <option value="admin">{roleLabel('admin')}</option>
           <option value="user">{roleLabel('user')}</option>
         </select>
-        <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label={ar ? 'تصفية الحالة' : 'Filter status'}>
+        <select value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setPage(1); }} aria-label={ar ? 'تصفية الحالة' : 'Filter status'}>
           <option value="all">{ar ? 'كل الحالات' : 'All statuses'}</option>
           <option value="true">{statusLabel(true)}</option>
           <option value="false">{statusLabel(false)}</option>
@@ -165,7 +153,23 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
           </li>)}
         </ul>
       </div>}
-      {cursor && !loading && !failed && <button type="button" className="admin-load-more" onClick={() => void loadMore()}>{ar ? 'تحميل المزيد' : 'Load more'}</button>}
+      {pagination && !failed && <nav className="admin-pagination" aria-label={ar ? 'صفحات المستخدمين' : 'User pages'}>
+        <span className="admin-pagination-range">
+          {pagination.totalItems === 0 ? (ar ? 'لا نتائج' : 'No results') : ar
+            ? `عرض ${new Intl.NumberFormat(locale).format((pagination.page - 1) * pagination.pageSize + 1)}–${new Intl.NumberFormat(locale).format(Math.min(pagination.page * pagination.pageSize, pagination.totalItems))} من ${new Intl.NumberFormat(locale).format(pagination.totalItems)}`
+            : `Showing ${(pagination.page - 1) * pagination.pageSize + 1}–${Math.min(pagination.page * pagination.pageSize, pagination.totalItems)} of ${pagination.totalItems}`}
+        </span>
+        <label className="admin-page-size">{ar ? 'لكل صفحة' : 'Per page'}
+          <select value={pageSize} disabled={loading} onChange={event => { setPageSize(Number(event.target.value) as PageSize); setPage(1); }}>
+            {PAGE_SIZES.map(size => <option key={size} value={size}>{new Intl.NumberFormat(locale).format(size)}</option>)}
+          </select>
+        </label>
+        <div className="admin-page-buttons">
+          <button type="button" disabled={loading || pagination.page <= 1} onClick={() => setPage(p => p - 1)}>{ar ? 'السابق' : 'Previous'}</button>
+          <span aria-current="page">{ar ? `صفحة ${new Intl.NumberFormat(locale).format(pagination.page)} من ${new Intl.NumberFormat(locale).format(Math.max(1, pagination.totalPages))}` : `Page ${pagination.page} of ${Math.max(1, pagination.totalPages)}`}</span>
+          <button type="button" disabled={loading || pagination.page >= pagination.totalPages} onClick={() => setPage(p => p + 1)}>{ar ? 'التالي' : 'Next'}</button>
+        </div>
+      </nav>}
 
       <dialog ref={dialog} className="admin-user-dialog" aria-labelledby="admin-dialog-title"
         onCancel={event => { event.preventDefault(); if (!busy) setTarget(null); }}

@@ -1,24 +1,33 @@
-import { asc, eq, gt, and, or, sql } from 'drizzle-orm';
+import { asc, eq, and, or, sql, count } from 'drizzle-orm';
+import { resolvePagination, type Pagination } from '../../../shared/pagination';
 import type { AppRole } from '../../../shared/app-role';
 import type { Env } from '../../env';
 import { createDb } from '../../core/db/client';
 import { user } from '../../core/db/auth.schema';
 import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from './app-role.sql';
 
-export function listAppUsers(env: Env, after?: string, filters: { search?: string; role?: AppRole; active?: boolean } = {}) {
-  const query = createDb(env).select({
-    id: user.id, name: user.name, email: user.email, image: user.image, appRole: user.appRole, isActive: user.isActive,
-  }).from(user).orderBy(asc(user.id)).limit(101);
-  const conditions = [
-    after ? gt(user.id, after) : undefined,
+export type UserFilters = { search?: string; role?: AppRole; active?: boolean };
+
+function userFilterConditions(filters: UserFilters) {
+  return and(
     filters.search ? or(
       sql`instr(lower(${user.name}), lower(${filters.search})) > 0`,
       sql`instr(lower(${user.email}), lower(${filters.search})) > 0`,
     ) : undefined,
     filters.role ? eq(user.appRole, filters.role) : undefined,
     filters.active !== undefined ? eq(user.isActive, filters.active) : undefined,
-  ];
-  return query.where(and(...conditions));
+  );
+}
+
+export async function listAppUsers(env: Env, request: Pagination, filters: UserFilters = {}) {
+  const db = createDb(env);
+  const conditions = userFilterConditions(filters);
+  const [countRow] = await db.select({ total: count() }).from(user).where(conditions);
+  const { offset, ...pagination } = resolvePagination(request, countRow.total);
+  const users = await db.select({
+    id: user.id, name: user.name, email: user.email, image: user.image, appRole: user.appRole, isActive: user.isActive,
+  }).from(user).where(conditions).orderBy(asc(user.id)).limit(pagination.pageSize).offset(offset);
+  return { users, pagination };
 }
 
 export async function findAppUser(env: Env, id: string) {

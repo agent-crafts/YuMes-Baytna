@@ -188,3 +188,23 @@
   .admin-user-item .status-active, .admin-user-item .status-inactive { grid-area: status; }
   .admin-user-more { grid-area: more; }
 }
+
+.admin-pagination, .admin-page-buttons, .admin-page-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.admin-pagination { justify-content: space-between; color: var(--color-text-muted); font-size: .9rem; }
+.admin-page-size select {
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.admin-page-buttons span { white-space: nowrap; }
+@media (max-width: 720px) {
+  .admin-page-buttons { width: 100%; justify-content: space-between; }
+}

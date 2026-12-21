@@ -92,7 +92,7 @@ WHERE email = 'REPLACE_WITH_VERIFIED_EMAIL'
 Use `npx wrangler d1 execute DB --remote --file <reviewed-sql-file>` for an
 authorized production bootstrap. Review the target database and email first.
 
-Admin-only endpoints are `GET /api/admin/users` (cursor `after`),
+Admin-only endpoints include `GET /api/admin/users` (see pagination below),
 `PATCH /api/admin/users/:id/role` with JSON `{"role":"admin"}` or
 `{"role":"user"}`, and `GET /api/admin/role-audit` (latest 100 entries).
 Administrators cannot change their own role. Role changes are audited in the
@@ -108,3 +108,15 @@ Deactivation revokes existing sessions; activation allows a fresh sign-in.
 Changes are recorded in `user_status_audit` and can be read through
 `GET /api/admin/status-audit`. The database also rejects new sessions for
 inactive users and revokes sessions on direct deactivation.
+
+## User list pagination
+
+`GET /api/admin/users` accepts `page` (1-based, default 1) and
+`pageSize` (10, 20 or 50, default 10). Optional filters are `search` (name or
+email), `role` (admin or user), and `active` (true or false). Invalid values
+return HTTP 400. The previous `after` cursor is no longer accepted.
+
+The response includes `users`, global `summary`, and `pagination` with
+`page`, `pageSize`, `totalItems` and `totalPages`. Counts reflect the
+filters. Pages beyond the last page are clamped to the last page. An empty
+result has page 1 and zero total pages. Results are ordered by user ID.
