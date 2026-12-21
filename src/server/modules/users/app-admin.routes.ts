@@ -4,7 +4,7 @@ import type { AppEnv } from '../../env';
 import { requireAuth } from '../../core/middleware/require-auth';
 import { requireAppAdmin } from '../../core/middleware/require-app-admin';
 import { changeUserStatus, listStatusAudit } from './user-status.repository';
-import { changeAppRole, findAppUser, listAppUsers, listRoleAudit } from './app-role.repository';
+import { changeAppRole, findAppUser, listAppUsers, listRoleAudit, getUserSummary } from './app-role.repository';
 
 export const appAdminRoutes = new Hono<AppEnv>();
 appAdminRoutes.use('*', requireAuth, requireAppAdmin);
@@ -22,7 +22,8 @@ appAdminRoutes.get('/users', async (c) => {
     active: active ? active === 'true' : undefined,
   });
   const users = rows.slice(0, 100);
-  return c.json({ users, nextCursor: rows.length > 100 ? users[99].id : null });
+  const summary = await getUserSummary(c.env);
+  return c.json({ users, summary, nextCursor: rows.length > 100 ? users[99].id : null });
 });
 
 appAdminRoutes.patch('/users/:id/role', async (c) => {

@@ -7,7 +7,7 @@ import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from './app-role.sql';
 
 export function listAppUsers(env: Env, after?: string, filters: { search?: string; role?: AppRole; active?: boolean } = {}) {
   const query = createDb(env).select({
-    id: user.id, name: user.name, email: user.email, appRole: user.appRole, isActive: user.isActive,
+    id: user.id, name: user.name, email: user.email, image: user.image, appRole: user.appRole, isActive: user.isActive,
   }).from(user).orderBy(asc(user.id)).limit(101);
   const conditions = [
     after ? gt(user.id, after) : undefined,
@@ -45,4 +45,14 @@ export async function listRoleAudit(env: Env) {
     FROM app_role_audit ORDER BY created_at DESC, id DESC LIMIT 100
   `).all();
   return result.results;
+}
+
+export async function getUserSummary(env: Env) {
+  const row = await env.DB.prepare(`
+    SELECT count(*) AS total,
+      count(CASE WHEN is_active = 1 THEN 1 END) AS active,
+      count(CASE WHEN app_role = 'admin' THEN 1 END) AS admins
+    FROM "user"
+  `).first<{ total: number; active: number; admins: number }>();
+  return row ?? { total: 0, active: 0, admins: 0 };
 }
