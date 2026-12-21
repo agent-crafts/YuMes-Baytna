@@ -362,7 +362,7 @@ button.settings-row {
 
 .settings-page .settings-select-trigger,
 .settings-page .settings-select-options button {
-  padding-block: 1px;
+  padding: 1px 6px;
   min-height: 24px;
 }
 @media (pointer: coarse) {
