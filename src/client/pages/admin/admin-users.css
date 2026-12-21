@@ -181,6 +181,7 @@
     border-radius: 0;
     background: transparent;
   }
+  .admin-user-stat.active .admin-stat-icon, .admin-user-stat.admins .admin-stat-icon { background: transparent; }
   .admin-stat-icon svg { width: 18px; height: 18px; }
   .admin-user-stat div span { font-size: .72rem; line-height: 1.35; }
   .admin-user-stat strong { font-size: 1.25rem; line-height: 1.3; }
