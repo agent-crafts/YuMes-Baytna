@@ -806,7 +806,6 @@ h2 {
 
 .brand .brand-name {
   display: block;
-  line-height: 1;
   letter-spacing: -.035em;
 }
 
@@ -846,7 +845,6 @@ h2 {
 .brand .brand-name {
   font-weight: var(--weight-bold);
   letter-spacing: -.025em;
-  line-height: 1;
 }
 .brand .brand-product {
   display: inline-flex;
