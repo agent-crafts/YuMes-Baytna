@@ -40,7 +40,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || request.mode !== 'navigate') return;
 
   // Never cache application pages, authentication or personal data.
-  event.respondWith(fetch(request).catch(async () => {
+  event.respondWith(fetch(request, { cache: 'no-cache' }).catch(async () => {
     const offline = await caches.match('/offline.html', { cacheName: CACHE });
     return offline || new Response('Offline', { status: 503 });
   }));

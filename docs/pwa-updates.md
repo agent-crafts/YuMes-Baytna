@@ -16,3 +16,9 @@ The first deployment of this feature requires a page reload to load the new
 update UI. Browsers control installed home-screen icons. If an iPhone still
 shows the old icon after deployment, remove the home-screen app and add it
 again from Safari.
+
+The generated `pwa-version.json` and HTML build marker also let resumed mobile
+sessions compare their loaded version with the deployed version. The app checks
+on page restore and reconnection. Accepting an update navigates with a temporary
+revision query parameter to bypass stale HTML, then removes the parameter from
+the address bar. This cannot change an operating-system home-screen icon.

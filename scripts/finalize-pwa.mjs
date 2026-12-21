@@ -32,4 +32,7 @@ const applePath = join(root, 'icons/apple-touch-icon.png');
 const appleHash = createHash('sha256').update(await readFile(applePath)).digest('hex').slice(0, 12);
 const htmlPath = join(root, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
-await writeFile(htmlPath, html.replace('/icons/apple-touch-icon.png', '/icons/apple-touch-icon.png?v=' + appleHash));
+await writeFile(htmlPath, html
+  .replace('/icons/apple-touch-icon.png', '/icons/apple-touch-icon.png?v=' + appleHash)
+  .replace('</head>', `<meta name="baytna-build" content="${revision}">\n  </head>`));
+await writeFile(join(root, 'pwa-version.json'), JSON.stringify({ revision }) + '\n');
