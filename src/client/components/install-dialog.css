@@ -1,0 +1,169 @@
+.install-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(620px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 20px 60px rgb(19 35 29 / 24%);
+}
+
+.install-dialog::backdrop {
+  background: rgb(19 35 29 / 52%);
+}
+
+.install-dialog-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+
+.install-dialog-close {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.install-dialog-art {
+  display: grid;
+  place-items: center;
+  min-height: 270px;
+  overflow: hidden;
+  background-color: var(--color-hero);
+  background-image: radial-gradient(var(--color-auth-dot) 1px, transparent 1px);
+  background-size: 13px 13px;
+}
+
+.install-dialog-art svg {
+  display: block;
+  width: 100%;
+  max-width: 270px;
+  height: auto;
+}
+
+.install-dialog-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: 28px;
+}
+
+.install-dialog-kicker {
+  color: var(--color-primary);
+  font-size: var(--font-size-small);
+  font-weight: var(--weight-bold);
+}
+
+.install-dialog-content h2 {
+  font-size: var(--font-size-heading);
+  color: var(--color-text);
+}
+
+.install-dialog-content p {
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+.install-dialog-benefits {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+
+.install-dialog-benefits li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.install-dialog-benefits span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-background);
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+  flex: none;
+}
+
+.install-dialog-actions {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.install-dialog-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--color-action);
+  color: var(--color-on-brand);
+  border: 0;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.install-dialog-later {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.install-dialog-help {
+  padding: var(--space-3);
+  background: var(--color-background);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-small);
+}
+
+.install-dialog-help ol {
+  margin-block: var(--space-2) 0;
+  padding-inline-start: var(--space-4);
+}
+
+@media (max-width: 540px) {
+  .install-dialog-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .install-dialog-art {
+    min-height: 0;
+    height: 132px;
+  }
+
+  .install-dialog-art svg {
+    width: auto;
+    height: 155px;
+    max-width: 100%;
+  }
+
+  .install-dialog-content {
+    padding: var(--space-4);
+    gap: var(--space-2);
+  }
+}

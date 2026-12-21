@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "YuMes - Baytna",
+  "short_name": "YuMes - Baytna",
+  "description": "إدارة البيت والعائلة مع YuMes",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#13231d",
+  "theme_color": "#13231d",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

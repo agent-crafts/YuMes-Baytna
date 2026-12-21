@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Route, Routes, Link, useLocation } from 'react-router-dom';
 
+import { AvatarMenu, type AccountProfile } from './components/AvatarMenu';
+import { SettingsPage } from './pages/settings/SettingsPage';
+import { ProfilePage } from './pages/profile/ProfilePage';
 import { Sidebar } from './components/Sidebar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileHeader } from './components/MobileHeader';
-import { initialLocale, messages, type Locale } from './i18n';
+import { messages, type Locale } from './i18n';
 import { routes } from './routes';
 import { EmptyState, Metric } from './components/ui';
 
-export function App() {
-  const [locale, setLocale] = useState<Locale>(initialLocale);
+export function App({ locale, setLocale, onSignOut, user }: {
+  locale: Locale;
+  user: AccountProfile;
+  setLocale: (locale: Locale) => void;
+  onSignOut: () => Promise<void>;
+}) {
   const [expanded, setExpanded] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -27,6 +34,11 @@ export function App() {
 
   const location = useLocation();
   const t = messages[locale];
+  const accountLabel = location.pathname === '/profile'
+    ? (locale === 'ar' ? 'الملف الشخصي' : 'Profile')
+    : location.pathname === '/family'
+      ? (locale === 'ar' ? 'العائلة' : 'Family')
+      : undefined;
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -45,10 +57,10 @@ export function App() {
 
   useEffect(() => {
     document.title =
-      (current ? t[current.label] : t.notFound) +
+      (accountLabel ?? (current ? t[current.label] : t.notFound)) +
       ' | YuMes ' +
       (locale === 'ar' ? 'بيتنا' : 'Baytna');
-  }, [current, t, locale]);
+  }, [current, t, locale, accountLabel]);
 
   return (
     <div className={'app' + (collapsed ? ' sidebar-collapsed' : '')}>
@@ -66,24 +78,21 @@ export function App() {
       <div className="shell">
         <MobileHeader
           locale={locale}
-          onLocaleChange={setLocale}
+          accountMenu={<AvatarMenu user={user} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />}
           open={expanded}
           onOpenChange={setExpanded}
         />
 
         <header className="topbar">
-          <span className="breadcrumb">{current ? t[current.label] : t.notFound}</span>
-          <label className="language">
-            {t.language}
-            <select value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
-              <option value="ar" lang="ar">العربية</option>
-              <option value="en" lang="en">English</option>
-            </select>
-          </label>
+          <span className="breadcrumb">{accountLabel ?? (current ? t[current.label] : t.notFound)}</span>
+          <AvatarMenu user={user} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />
         </header>
 
         <main id="content" tabIndex={-1}>
           <Routes>
+            <Route path="/settings" element={<SettingsPage locale={locale} setLocale={setLocale} onSignOut={onSignOut} />} />
+            <Route path="/profile" element={<ProfilePage user={user} locale={locale} />} />
+            <Route path="/family" element={<><h1>{locale === 'ar' ? 'العائلة' : 'Family'}</h1><EmptyState title={locale === 'ar' ? 'بدون عائلة' : 'No Family'} description={t.empty} /></>} />
             <Route
               path="/"
               element={
@@ -107,7 +116,7 @@ export function App() {
               }
             />
 
-            {routes.filter((route) => route.path !== '/').map((route) => (
+            {routes.filter((route) => route.path !== '/' && route.path !== '/settings').map((route) => (
               <Route
                 key={route.path}
                 path={route.path}

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, Languages } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 import { Brand } from '../../components/Brand';
 import { VERSION } from '../../shared/version';
@@ -9,12 +9,12 @@ import { Navigation } from './Sidebar';
 
 export function MobileHeader({
   locale,
-  onLocaleChange,
+  accountMenu,
   open,
   onOpenChange,
 }: {
   locale: Locale;
-  onLocaleChange: (locale: Locale) => void;
+  accountMenu: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -75,14 +75,7 @@ export function MobileHeader({
           <Brand locale={locale} />
         </Link>
 
-        <button
-          type="button"
-          className="mobile-icon-button"
-          aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
-          onClick={() => onLocaleChange(locale === 'ar' ? 'en' : 'ar')}
-        >
-          <Languages aria-hidden="true" />
-        </button>
+        {accountMenu}
       </header>
 
       <dialog

@@ -1,0 +1,235 @@
+.account-menu {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+.account-trigger {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-brand-mark);
+  color: var(--color-action);
+  font-weight: var(--weight-bold);
+}
+
+.account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.account-dropdown {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: 30;
+  width: min(248px, calc(100vw - 24px));
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-auth-shell);
+}
+
+.account-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 12px;
+}
+
+.account-summary .account-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.account-details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.account-email,
+.account-role,
+.account-locale {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.account-role {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.account-actions {
+  display: grid;
+  padding: var(--space-1);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.account-actions a,
+.account-actions button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  width: 100%;
+  padding: 5px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.account-actions a:hover,
+.account-actions button:hover {
+  background: var(--color-background);
+}
+
+.account-actions svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.account-locale {
+  margin-inline-start: auto;
+}
+
+.account-exit {
+  color: var(--color-account-danger);
+}
+
+@media (max-width: 720px) {
+  .mobile-header .account-menu {
+    justify-self: end;
+  }
+}
+
+.account-confirmation {
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-auth-shell);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-auth-shell);
+  text-align: start;
+}
+
+.account-confirmation::backdrop {
+  background: rgb(19 35 29 / 48%);
+  backdrop-filter: blur(3px);
+}
+
+.account-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-account-danger) 9%, var(--color-surface));
+  color: var(--color-account-danger);
+}
+
+.account-confirm-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.account-confirmation h2 {
+  margin: 0;
+}
+
+.account-confirmation p {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.account-confirm-actions {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-5);
+}
+
+.account-confirm-actions button {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: var(--font-size-small);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.account-confirm-actions button:hover {
+  background: var(--color-background);
+}
+
+.account-confirm-actions .account-confirm-danger {
+  background: var(--color-account-danger);
+  color: var(--color-on-brand);
+  border-color: transparent;
+}
+
+.account-confirm-actions .account-confirm-danger:hover {
+  background: color-mix(in srgb, var(--color-account-danger) 85%, black);
+}
+
+@media (pointer: coarse) {
+  .account-actions a,
+  .account-actions button {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+}
+
+@media (pointer: coarse) {
+  .account-confirm-actions button {
+    min-height: 44px;
+  }
+}
+
+.account-confirm-actions button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.account-confirm-actions .account-confirm-danger:disabled:hover {
+  background: var(--color-account-danger);
+}
+
+.account-confirmation .account-confirm-error {
+  color: var(--color-account-danger);
+  margin-block-start: var(--space-2);
+  font-size: var(--font-size-small);
+}

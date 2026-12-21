@@ -8,5 +8,13 @@
       "/api/*"
     ]
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yumes-baytna",
+      "database_id": "11b43634-d674-41c2-9b51-2daf84f24d4a",
+      "migrations_dir": "migrations"
+    }
+  ],
   "keep_vars": true
 }
