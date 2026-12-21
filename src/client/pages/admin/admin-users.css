@@ -188,3 +188,8 @@
 }
 .admin-user-edit-form p { color: var(--color-text-muted); font-size: .9rem; }
 .admin-user-edit-form [role="alert"] { color: var(--color-text); }
+
+.admin-user-dialog button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
