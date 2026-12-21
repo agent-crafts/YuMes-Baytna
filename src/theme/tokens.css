@@ -59,9 +59,11 @@
   --color-nav-active: var(--palette-lime);
   --color-nav-active-text: var(--palette-dark);
   --space-6: 32px;
-  --size-sidebar: 248px;
-  --size-sidebar-collapsed: 64px;
-  --size-icon-nav: 20px;
+  --size-sidebar: 220px;
+  --size-sidebar-collapsed: 56px;
+  --size-sidebar-item: 36px;
+  --radius-sidebar-item: 6px;
+  --size-icon-nav: 18px;
   --size-icon-nav-stroke: 1.75;
   --color-nav-icon: var(--color-nav-text);
   --color-nav-icon-active: var(--color-nav-active-text);
@@ -104,7 +106,7 @@
   --saturation-bottom-nav: 110%;
   --radius-bottom-nav: 24px;
   --offset-bottom-nav: var(--space-3);
-  --shadow-bottom-nav: 0 4px 16px rgb(19 35 29 / 5%);
+  --shadow-bottom-nav: 0 -3px 16px rgb(19 35 29 / 8%), 0 4px 12px rgb(19 35 29 / 6%);
 }
 
 @media(min-width:721px) {
@@ -132,4 +134,32 @@
   --space-mobile-drawer-group-gap: var(--space-1);
   --space-mobile-drawer-link-padding: var(--space-2);
   --size-mobile-drawer-icon: 18px;
+}
+
+:root {
+  --size-auth-shell: 1000px;
+  --size-auth-height: 574px;
+  --radius-auth-shell: 20px;
+  --color-auth-dot: rgb(206 239 144 / 18%);
+  --shadow-auth-shell: 0 18px 48px rgb(19 35 29 / 5%);
+}
+
+:root {
+  --color-account-danger: #b42318;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #17241e;
+  --color-surface: #213129;
+  --color-text: #eef4ec;
+  --color-text-muted: #b2c3b7;
+  --color-border: #3b5043;
+  --color-primary: #a9d78b;
+  --color-action: #315c42;
+  --color-header: #1c2c23;
+  --color-hero: #193b2a;
+  --color-hero-text: #cfdfd0;
+  --color-bottom-glass: rgb(33 49 41 / 85%);
+  --color-bottom-glass-border: #3b5043;
 }

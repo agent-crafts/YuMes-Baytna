@@ -5,12 +5,16 @@ import '@fontsource/tajawal/700.css';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
-import { App } from './client/App';
+import './client/pwa';
+import './client/theme';
+import { InstallDialog } from './client/components/InstallDialog';
+import { AuthGate } from './client/auth/AuthGate';
 import './theme/tokens.css';
 import './style.css';
 
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
-    <App />
+    <AuthGate />
+    <InstallDialog />
   </BrowserRouter>,
 );

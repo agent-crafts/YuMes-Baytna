@@ -1,0 +1,124 @@
+.profile-page {
+  width: 100%;
+  max-width: 760px;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.profile-page h1 {
+  margin-block-end: 0;
+}
+
+.profile-panel {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.profile-cover {
+  height: clamp(110px, 20vw, 168px);
+  overflow: hidden;
+  position: relative;
+  color: var(--color-brand-mark);
+  background-color: var(--color-hero);
+  background-image: radial-gradient(var(--color-auth-dot) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.profile-cover svg {
+  position: absolute;
+  inset-inline-end: var(--space-5);
+  inset-block-end: -16px;
+  width: min(42%, 280px);
+  opacity: .32;
+}
+
+.profile-identity {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: -38px;
+  padding: 0 var(--space-4) var(--space-5);
+  text-align: center;
+}
+
+.profile-identity .account-avatar {
+  width: 76px;
+  height: 76px;
+  border: 4px solid var(--color-surface);
+  font-size: 24px;
+  flex: none;
+}
+
+.profile-name {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.profile-name h2 {
+  font-size: var(--font-size-section);
+  font-weight: var(--weight-bold);
+}
+
+.profile-name p {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
+}
+
+.profile-page .profile-section-heading h2 {
+  font-size: var(--font-size-card);
+  font-weight: var(--weight-bold);
+}
+
+.profile-provider,
+.profile-families {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.profile-provider-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.profile-provider p {
+  font-size: var(--font-size-small);
+}
+
+.profile-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  border-radius: 20px;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-small);
+}
+
+.profile-family-empty {
+  padding: var(--space-3);
+  background: var(--color-background);
+  border-radius: var(--radius-control);
+}
+
+.profile-family-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.profile-family-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
