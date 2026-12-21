@@ -1,6 +1,6 @@
 import type { CSSProperties, Key, ReactNode } from 'react';
-import type { Locale } from '../i18n';
-import { LoadingIndicator } from './LoadingIndicator';
+import type { Locale } from '../../i18n';
+import { LoadingIndicator } from '../LoadingIndicator';
 import './responsive-table.css';
 
 export type TableColumn<T> = {

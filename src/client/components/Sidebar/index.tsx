@@ -1,10 +1,10 @@
 import { NavLink, Link } from 'react-router-dom';
 import { PanelLeftClose, PanelLeftOpen, UsersRound } from 'lucide-react';
 
-import { Brand } from '../../components/Brand';
-import { VERSION } from '../../shared/version';
-import { messages, type Locale } from '../i18n';
-import { routes, navGroups } from '../routes';
+import { Brand } from '../../../components/Brand';
+import { VERSION } from '../../../shared/version';
+import { messages, type Locale } from '../../i18n';
+import { routes, navGroups } from '../../routes';
 
 export function Sidebar({
   locale,

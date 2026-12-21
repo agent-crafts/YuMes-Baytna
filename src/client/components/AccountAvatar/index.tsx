@@ -1,3 +1,4 @@
+import './account-avatar.css';
 import { useEffect, useState } from 'react';
 import { UserRound } from 'lucide-react';
 
@@ -27,4 +28,5 @@ export function Avatar({ user }: { user: AccountProfile }) {
     </span>
   );
 }
+
 

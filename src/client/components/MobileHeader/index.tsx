@@ -2,10 +2,10 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
-import { Brand } from '../../components/Brand';
-import { VERSION } from '../../shared/version';
-import { messages, type Locale } from '../i18n';
-import { Navigation } from './Sidebar';
+import { Brand } from '../../../components/Brand';
+import { VERSION } from '../../../shared/version';
+import { messages, type Locale } from '../../i18n';
+import { Navigation } from '../Sidebar';
 
 export function MobileHeader({
   locale,

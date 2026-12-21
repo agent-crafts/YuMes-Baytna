@@ -1,4 +1,4 @@
-import type { Locale } from '../i18n';
+import type { Locale } from '../../i18n';
 import './loading-indicator.css';
 
 export function LoadingIndicator({ locale }: { locale: Locale }) {

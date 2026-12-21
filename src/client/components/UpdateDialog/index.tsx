@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { initialLocale } from '../i18n';
-import { applyPwaUpdate, usePwaUpdate } from '../pwa-update';
+import { initialLocale } from '../../i18n';
+import { applyPwaUpdate, usePwaUpdate } from '../../pwa-update';
 import './update-dialog.css';
 
 export function UpdateDialog() {
