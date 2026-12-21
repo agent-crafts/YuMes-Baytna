@@ -1,0 +1,18 @@
+# PWA updates
+
+Run `npm run build` for every deployment. The build fingerprints the client
+assets in `dist/client/sw.js` and versions manifest and Apple touch icon URLs
+when their contents change. Deploy the complete build together using the
+existing Wrangler deployment workflow.
+
+The app checks for worker updates on startup, when the tab becomes visible,
+and hourly while visible. An installed waiting worker triggers the update
+dialog. Choosing Update now activates it and reloads the page. Later dismisses
+the dialog for the current page session. Other open tabs can accept their reload
+separately. Activation removes only old YuMes offline caches. Cookies, local
+preferences and server data remain untouched.
+
+The first deployment of this feature requires a page reload to load the new
+update UI. Browsers control installed home-screen icons. If an iPhone still
+shows the old icon after deployment, remove the home-screen app and add it
+again from Safari.
