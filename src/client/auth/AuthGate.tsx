@@ -78,7 +78,10 @@ export function AuthGate() {
               </button>
             </>
           ) : (
-            <p role="status">{ar ? 'جاري تحميل بيتنا…' : 'Loading Baytna…'}</p>
+            <div className="auth-session-loading">
+              <span className="auth-session-spinner" aria-hidden="true" />
+              <p role="status">{ar ? 'جاري تحميل بيتنا…' : 'Loading Baytna…'}</p>
+            </div>
           )}
         </div>
       </main>
