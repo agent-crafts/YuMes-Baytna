@@ -3,6 +3,7 @@ import { createAuthClient } from 'better-auth/react';
 import { Globe, ArrowRight } from 'lucide-react';
 
 import { App } from '../App';
+import { LoadingIndicator } from '../components/LoadingIndicator';
 import { initialLocale, type Locale } from '../i18n';
 import { Brand } from '../../components/Brand';
 import './auth.css';
@@ -30,10 +31,7 @@ function SessionLoading({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div className="session-loading-backdrop">
-        <div className="session-loading-pill" role="status"
-          aria-label={locale === 'ar' ? 'جاري التحميل' : 'Loading'}>
-          <span className="auth-session-spinner" aria-hidden="true" />
-        </div>
+        <LoadingIndicator locale={locale} />
       </div>
     </main>
   );

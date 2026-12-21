@@ -1,0 +1,21 @@
+.app-loading-indicator {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-brand-background);
+  box-shadow: 0 8px 24px rgb(19 35 29 / 25%);
+}
+.app-loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgb(206 239 144 / 25%);
+  border-block-start-color: var(--color-brand-mark);
+  border-radius: 50%;
+  animation: app-loading-spin 800ms linear infinite;
+}
+@keyframes app-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .app-loading-spinner { animation: none; }
+}

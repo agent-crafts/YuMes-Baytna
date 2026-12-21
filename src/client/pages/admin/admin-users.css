@@ -283,3 +283,16 @@
     margin-block-start: 10px;
   }
 }
+
+.admin-table-content { position: relative; }
+.admin-table-content:has(.admin-table-loading) { min-height: 120px; }
+.admin-table-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: rgb(19 35 29 / 25%);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}

@@ -3,6 +3,7 @@ import { MoreVertical, Search, Shield, UserCheck, UsersRound, UserRound, LockKey
 import { PAGE_SIZES, type PageSize } from '../../../shared/pagination';
 import type { AppRole } from '../../../shared/app-role';
 import type { Locale } from '../../i18n';
+import { LoadingIndicator } from '../../components/LoadingIndicator';
 import { Avatar } from '../../components/AccountAvatar';
 import './admin-users.css';
 
@@ -114,8 +115,7 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
         <p>{ar ? 'تعذر تحميل المستخدمين.' : 'Unable to load users.'}</p>
         <button type="button" onClick={() => setAttempt(n => n + 1)}>{ar ? 'إعادة المحاولة' : 'Retry'}</button>
       </div>}
-      {loading && <p role="status">{ar ? 'جاري التحميل…' : 'Loading…'}</p>}
-      <div className="admin-user-table">
+      <div className="admin-user-table" aria-busy={loading}>
         <div className="admin-table-head">
           <label className="admin-column-filter">
             <span>{ar ? 'المستخدم' : 'User'}</span>
@@ -141,6 +141,7 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
           </label>
           <span aria-hidden="true" />
         </div>
+        <div className="admin-table-content">
         <ul className="admin-user-list">
           {users.map(user => <li className="admin-user-item" key={user.id}>
             <div className="admin-user-identity">
@@ -175,6 +176,8 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
             <button type="button" disabled={loading || pagination.page >= pagination.totalPages} onClick={() => setPage(p => p + 1)}>{ar ? 'التالي' : 'Next'}</button>
           </div>
         </nav>}
+        {loading && <div className="admin-table-loading"><LoadingIndicator locale={locale} /></div>}
+        </div>
       </div>
 
 

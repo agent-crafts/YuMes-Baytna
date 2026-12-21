@@ -286,19 +286,6 @@
   align-items: center;
   gap: 8px;
 }
-.auth-session-spinner {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  border: 2px solid var(--color-border);
-  border-block-start-color: var(--color-primary);
-  border-radius: 50%;
-  animation: auth-session-spin 800ms linear infinite;
-}
-@keyframes auth-session-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .auth-session-spinner { animation: none; }
-}
 
 /* Frosted overlay over a non-personal page skeleton during session verification. */
 .session-loading-page {
@@ -356,19 +343,4 @@
   background: rgb(19 35 29 / 25%);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
-}
-.session-loading-pill {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--color-brand-background);
-  box-shadow: 0 8px 24px rgb(19 35 29 / 25%);
-}
-.session-loading-pill .auth-session-spinner {
-  width: 24px;
-  height: 24px;
-  border-color: rgb(206 239 144 / 25%);
-  border-block-start-color: var(--color-brand-mark);
 }
