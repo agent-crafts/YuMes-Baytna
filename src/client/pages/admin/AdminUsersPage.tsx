@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MoreVertical, Search, Shield, UserCheck, UsersRound, UserRound, LockKeyhole, UnlockKeyhole } from 'lucide-react';
+import { MoreVertical, Search, Shield, UserCheck, UsersRound } from 'lucide-react';
 import { PAGE_SIZES, type PageSize } from '../../../shared/pagination';
 import type { AppRole } from '../../../shared/app-role';
 import type { Locale } from '../../i18n';
@@ -10,7 +10,6 @@ import './admin-users.css';
 type AppUser = { id: string; name: string; email: string; image: string | null; appRole: AppRole; isActive: boolean };
 type Summary = { total: number; active: number; admins: number };
 type UserPage = { users: AppUser[]; pagination: { page: number; pageSize: PageSize; totalItems: number; totalPages: number }; summary: Summary };
-type Action = 'menu' | 'role' | 'status';
 
 async function fetchUsers(filters: { search: string; role: string; status: string }, page: number, pageSize: PageSize, signal?: AbortSignal): Promise<UserPage> {
   const params = new URLSearchParams();
@@ -35,7 +34,8 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [target, setTarget] = useState<AppUser | null>(null);
-  const [action, setAction] = useState<Action>('menu');
+  const [draftRole, setDraftRole] = useState<AppRole>('user');
+  const [draftActive, setDraftActive] = useState(true);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -64,28 +64,45 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
     if (!target && node.open) node.close();
   }, [target]);
 
-  function openMenu(user: AppUser) {
-    setAction('menu');
+  function openEditor(user: AppUser) {
+    setDraftRole(user.appRole);
+    setDraftActive(user.isActive);
     setActionFailed(false);
     setTarget(user);
   }
 
-  async function confirmAction() {
-    if (!target || busy || action === 'menu') return;
+  async function saveUser() {
+    if (!target || busy || target.id === currentUserId) return;
     setBusy(true);
     setActionFailed(false);
-    const isActive = !target.isActive;
-    const role: AppRole = target.appRole === 'admin' ? 'user' : 'admin';
+    let saved = target;
+    let changed = false;
     try {
-      const response = await fetch('/api/admin/users/' + encodeURIComponent(target.id) + (action === 'status' ? '/active' : '/role'), {
-        method: 'PATCH', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(action === 'status' ? { isActive } : { role }),
-      });
-      if (!response.ok) throw new Error('Unable to save change');
-      setAttempt(value => value + 1);
+      async function patch(path: string, body: object) {
+        const response = await fetch('/api/admin/users/' + encodeURIComponent(saved.id) + path, {
+          method: 'PATCH', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        });
+        if (!response.ok) throw new Error('Unable to save change');
+      }
+      if (draftRole !== saved.appRole) {
+        await patch('/role', { role: draftRole });
+        saved = { ...saved, appRole: draftRole };
+        changed = true;
+        setTarget(saved);
+      }
+      if (draftActive !== saved.isActive) {
+        await patch('/active', { isActive: draftActive });
+        saved = { ...saved, isActive: draftActive };
+        changed = true;
+        setTarget(saved);
+      }
       setTarget(null);
     } catch { setActionFailed(true); }
-    finally { setBusy(false); }
+    finally {
+      if (changed) setAttempt(value => value + 1);
+      setBusy(false);
+    }
   }
 
   const roleLabel = (role: AppRole) => role === 'admin' ? (ar ? 'مدير التطبيق' : 'App admin') : (ar ? 'مستخدم' : 'User');
@@ -134,7 +151,7 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
     },
     {
       key: 'actions',
-      cell: user => <button type="button" className="admin-user-more" aria-label={(ar ? 'إجراءات ' : 'Actions for ') + user.name} onClick={() => openMenu(user)}>
+      cell: user => <button type="button" className="admin-user-more" aria-label={(ar ? 'إجراءات ' : 'Actions for ') + user.name} onClick={() => openEditor(user)}>
         <MoreVertical aria-hidden="true" />
       </button>,
     },
@@ -189,27 +206,35 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
           <div className="admin-dialog-identity"><Avatar user={target} /><div className="admin-user-details">
             <strong id="admin-dialog-title"><bdi>{target.name}</bdi></strong><span><bdi>{target.email}</bdi></span>
           </div></div>
-          {action === 'menu' ? <>
-            {target.id === currentUserId ? <p>{ar ? 'لا يمكنك تعديل حسابك من هنا.' : 'You cannot change your own account here.'}</p> : <div className="admin-dialog-menu">
-              <button type="button" onClick={() => setAction('role')}><Shield aria-hidden="true" />{ar ? 'تغيير الصلاحية' : 'Change role'}</button>
-              <button type="button" onClick={() => setAction('status')}>
-                {target.isActive ? <LockKeyhole aria-hidden="true" /> : <UnlockKeyhole aria-hidden="true" />}
-                {target.isActive ? (ar ? 'تعطيل الحساب' : 'Deactivate account') : (ar ? 'تفعيل الحساب' : 'Activate account')}
-              </button>
-            </div>}
-            <button type="button" onClick={() => setTarget(null)}>{ar ? 'إغلاق' : 'Close'}</button>
-          </> : <>
-            <h2>{action === 'role' ? (ar ? 'تأكيد تغيير الصلاحية' : 'Confirm role change') : target.isActive
-              ? (ar ? 'تأكيد تعطيل الحساب' : 'Confirm deactivation') : (ar ? 'تأكيد تفعيل الحساب' : 'Confirm activation')}</h2>
-            <p>{action === 'role' ? (ar ? 'الصلاحية الجديدة: ' : 'New role: ') + roleLabel(target.appRole === 'admin' ? 'user' : 'admin')
-              : target.isActive ? (ar ? 'سيتم إنهاء الجلسات ومنع تسجيل الدخول.' : 'Sessions will end and sign-in will be blocked.')
-                : (ar ? 'سيتمكن المستخدم من تسجيل الدخول مجددًا.' : 'The user can sign in again.')}</p>
-            {actionFailed && <p role="alert">{ar ? 'تعذر حفظ التغيير.' : 'Unable to save the change.'}</p>}
+          <form className="admin-user-edit-form" onSubmit={event => { event.preventDefault(); void saveUser(); }}>
+            <h2>{ar ? 'تعديل المستخدم' : 'Edit user'}</h2>
+            <label>
+              <span>{ar ? 'الصلاحية' : 'Role'}</span>
+              <select value={draftRole} disabled={busy || target.id === currentUserId}
+                onChange={event => setDraftRole(event.target.value as AppRole)}>
+                <option value="user">{roleLabel('user')}</option>
+                <option value="admin">{roleLabel('admin')}</option>
+              </select>
+            </label>
+            <label>
+              <span>{ar ? 'حالة الحساب' : 'Account status'}</span>
+              <select value={String(draftActive)} disabled={busy || target.id === currentUserId}
+                onChange={event => setDraftActive(event.target.value === 'true')}>
+                <option value="true">{statusLabel(true)}</option>
+                <option value="false">{statusLabel(false)}</option>
+              </select>
+            </label>
+            {target.id === currentUserId && <p>{ar ? 'لا يمكنك تعديل حسابك من هنا.' : 'You cannot change your own account here.'}</p>}
+            {target.isActive && !draftActive && <p>{ar ? 'سيتم إنهاء الجلسات ومنع تسجيل الدخول.' : 'Sessions will end and sign-in will be blocked.'}</p>}
+            {actionFailed && <p role="alert">{ar ? 'تعذر حفظ بعض التغييرات. راجع القيم وحاول مجددًا.' : 'Some changes could not be saved. Review the values and retry.'}</p>}
             <div className="admin-dialog-actions">
-              <button type="button" className="admin-confirm" disabled={busy} onClick={() => void confirmAction()}>{busy ? (ar ? 'جاري الحفظ…' : 'Saving…') : (ar ? 'تأكيد' : 'Confirm')}</button>
-              <button type="button" disabled={busy} onClick={() => { setActionFailed(false); setAction('menu'); }}>{ar ? 'إلغاء' : 'Cancel'}</button>
+              <button type="submit" className="admin-confirm"
+                disabled={busy || target.id === currentUserId || (draftRole === target.appRole && draftActive === target.isActive)}>
+                {busy ? (ar ? 'جاري الحفظ…' : 'Saving…') : (ar ? 'حفظ' : 'Save')}
+              </button>
+              <button type="button" disabled={busy} onClick={() => setTarget(null)}>{ar ? 'إلغاء' : 'Cancel'}</button>
             </div>
-          </>}
+          </form>
         </>}
       </dialog>
     </section>
