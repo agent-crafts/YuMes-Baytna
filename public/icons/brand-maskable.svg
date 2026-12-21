@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#13231D"/>
+  <g transform="translate(71.68 71.68) scale(.72)">
+    <g fill="#CEEF90" transform="translate(102 49) scale(3.1)">
+      <path d="M9 23C-3 15 7 0 18 7L45 24Q48 26 48 31V50Z" transform="translate(0 -2)"/>
+      <path d="M51 30Q51 26 55 23L84 5C94 -1 103 12 94 20L51 49Z"/>
+      <path d="M29 45L46 56V79Q46 85 40 82L29 75Q26 73 26 69V47Q26 43 29 45ZM55 54L91 29Q94 27 94 31V68Q94 73 90 76L79 82Q74 85 74 79V51Q74 48 71 50L56 60Q51 62 51 58Q51 56 55 54Z"/>
+    </g>
+    <rect x="89" y="336" width="334" height="120" rx="16" stroke="#CEEF90" stroke-width="3" fill="none"/>
+    <g transform="translate(133 340) scale(.85)">
+      <path d="M255 64 V79 Q255 96 238 96 H218 Q202 96 202 80 V65 Q202 96 185 96 H166 Q150 96 150 80 V65 Q150 96 133 96 H114 Q98 96 98 80 V65 Q98 96 81 96 H45 V28" stroke="#CEEF90" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="240" cy="122" r="5.5" fill="#CEEF90"/>
+      <circle cx="205" cy="122" r="5.5" fill="#CEEF90"/>
+      <circle cx="185" cy="122" r="5.5" fill="#CEEF90"/>
+      <circle cx="142" cy="39" r="5.5" fill="#CEEF90"/>
+      <circle cx="158" cy="39" r="5.5" fill="#CEEF90"/>
+      <circle cx="98" cy="39" r="5.5" fill="#CEEF90"/>
+    </g>
+  </g>
+</svg>

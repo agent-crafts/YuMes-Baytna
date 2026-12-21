@@ -113,7 +113,7 @@ export function InstallDialog() {
           <span className="install-dialog-kicker">{ar ? 'تطبيق بيتنا' : 'Baytna app'}</span>
           <h2 id="install-dialog-title">{ar ? 'بيتك أقرب بضغطة' : 'Keep Baytna close'}</h2>
           <p id="install-dialog-description">
-            {ar ? 'ثبّت YuMes - Baytna على جهازك وارجع لبيانات بيتك وعائلتك بسهولة.' : 'Install YuMes - Baytna for quick access to your household and family.'}
+            {ar ? 'ثبّت YuMes Baytna على جهازك وارجع لبيانات بيتك وعائلتك بسهولة.' : 'Install YuMes Baytna for quick access to your household and family.'}
           </p>
           {help ? (
             <div className="install-dialog-help" role="status">

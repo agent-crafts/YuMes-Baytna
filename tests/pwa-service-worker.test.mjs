@@ -19,7 +19,7 @@ function worker() {
       open: async () => ({ addAll: async () => {} }),
       keys: async () => [],
       delete: async () => true,
-      match: async () => cached,
+      match: async () => cached.clone(),
     },
     fetch: async () => { throw new Error('offline'); },
   };
@@ -51,5 +51,6 @@ test('API, OAuth, mutations and external requests are never intercepted', async 
 test('only explicit public icons use the asset cache', async () => {
   const sw = worker();
   assert.equal(await (await sw.fetch('/icons/icon-192.png', 'no-cors')).text(), 'offline page');
+  assert.equal(await (await sw.fetch('/icons/icon-maskable-512.png', 'no-cors')).text(), 'offline page');
   assert.equal(await sw.fetch('/assets/app.js', 'cors'), undefined);
 });

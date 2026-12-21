@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "YuMes - Baytna",
-  "short_name": "YuMes - Baytna",
+  "name": "YuMes Baytna",
+  "short_name": "YuMes Baytna",
   "description": "إدارة البيت والعائلة مع YuMes",
   "start_url": "/",
   "scope": "/",
@@ -19,7 +19,13 @@
       "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

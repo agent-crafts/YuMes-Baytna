@@ -19,7 +19,7 @@ const revision = hash.digest('hex').slice(0, 16);
 // Give installed-app metadata real, content-addressed paths. Keep the original
 // files available for older installed versions.
 const icons = new Map();
-for (const name of ['icon-192', 'icon-512', 'apple-touch-icon']) {
+for (const name of ['icon-192', 'icon-512', 'icon-maskable-512', 'apple-touch-icon']) {
   const path = '/icons/' + name + '.png';
   const bytes = await readFile(join(root, path));
   const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
