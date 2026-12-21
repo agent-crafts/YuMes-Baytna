@@ -91,6 +91,7 @@ export function App({ locale, setLocale, onSignOut, user }: {
 
       <Sidebar
         locale={locale}
+        isAppAdmin={viewer?.appRole === 'admin'}
         collapsed={collapsed}
         onToggle={() => setCollapsed((value) => !value)}
         onNavigate={() => setExpanded(false)}
@@ -98,15 +99,16 @@ export function App({ locale, setLocale, onSignOut, user }: {
 
       <div className="shell">
         <MobileHeader
+          isAppAdmin={viewer?.appRole === 'admin'}
           locale={locale}
-          accountMenu={<AvatarMenu user={user} isAppAdmin={viewer?.appRole === 'admin'} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />}
+          accountMenu={<AvatarMenu user={user} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />}
           open={expanded}
           onOpenChange={setExpanded}
         />
 
         <header className="topbar">
           <span className="breadcrumb">{accountLabel ?? (current ? t[current.label] : t.notFound)}</span>
-          <AvatarMenu user={user} isAppAdmin={viewer?.appRole === 'admin'} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />
+          <AvatarMenu user={user} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />
         </header>
 
         <main id="content" tabIndex={-1}>

@@ -12,7 +12,15 @@ appAdminRoutes.use('*', requireAuth, requireAppAdmin);
 appAdminRoutes.get('/users', async (c) => {
   const after = c.req.query('after');
   if (after && after.length > 200) return c.json({ error: 'invalid_cursor' }, 400);
-  const rows = await listAppUsers(c.env, after);
+  const search = c.req.query('search')?.trim();
+  const role = c.req.query('role');
+  const active = c.req.query('active');
+  if ((search && search.length > 200) || (role && !isAppRole(role)) ||
+      (active && active !== 'true' && active !== 'false')) return c.json({ error: 'invalid_filter' }, 400);
+  const rows = await listAppUsers(c.env, after, {
+    search, role: isAppRole(role) ? role : undefined,
+    active: active ? active === 'true' : undefined,
+  });
   const users = rows.slice(0, 100);
   return c.json({ users, nextCursor: rows.length > 100 ? users[99].id : null });
 });

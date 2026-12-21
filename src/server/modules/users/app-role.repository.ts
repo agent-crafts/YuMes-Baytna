@@ -1,15 +1,24 @@
-import { asc, eq, gt } from 'drizzle-orm';
+import { asc, eq, gt, and, or, sql } from 'drizzle-orm';
 import type { AppRole } from '../../../shared/app-role';
 import type { Env } from '../../env';
 import { createDb } from '../../core/db/client';
 import { user } from '../../core/db/auth.schema';
 import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from './app-role.sql';
 
-export function listAppUsers(env: Env, after?: string) {
+export function listAppUsers(env: Env, after?: string, filters: { search?: string; role?: AppRole; active?: boolean } = {}) {
   const query = createDb(env).select({
     id: user.id, name: user.name, email: user.email, appRole: user.appRole, isActive: user.isActive,
   }).from(user).orderBy(asc(user.id)).limit(101);
-  return after ? query.where(gt(user.id, after)) : query;
+  const conditions = [
+    after ? gt(user.id, after) : undefined,
+    filters.search ? or(
+      sql`instr(lower(${user.name}), lower(${filters.search})) > 0`,
+      sql`instr(lower(${user.email}), lower(${filters.search})) > 0`,
+    ) : undefined,
+    filters.role ? eq(user.appRole, filters.role) : undefined,
+    filters.active !== undefined ? eq(user.isActive, filters.active) : undefined,
+  ];
+  return query.where(and(...conditions));
 }
 
 export async function findAppUser(env: Env, id: string) {

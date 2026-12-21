@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, UsersRound } from 'lucide-react';
 
 import { Brand } from '../../components/Brand';
 import { VERSION } from '../../shared/version';
@@ -9,11 +9,13 @@ import { routes, navGroups } from '../routes';
 export function Sidebar({
   locale,
   collapsed,
+  isAppAdmin,
   onToggle,
   onNavigate,
 }: {
   locale: Locale;
   collapsed: boolean;
+  isAppAdmin: boolean;
   onToggle: () => void;
   onNavigate: () => void;
 }) {
@@ -32,7 +34,7 @@ export function Sidebar({
         <Brand locale={locale} />
       </Link>
 
-      <Navigation locale={locale} onNavigate={onNavigate} />
+      <Navigation locale={locale} isAppAdmin={isAppAdmin} onNavigate={onNavigate} />
 
       <div className="sidebar-footer">
         <small className="sidebar-version">v{VERSION}</small>
@@ -52,7 +54,7 @@ export function Sidebar({
   );
 }
 
-export function Navigation({ locale, onNavigate }: { locale: Locale; onNavigate: () => void }) {
+export function Navigation({ locale, isAppAdmin, onNavigate }: { locale: Locale; isAppAdmin: boolean; onNavigate: () => void }) {
   const t = messages[locale];
 
   return (
@@ -79,6 +81,12 @@ export function Navigation({ locale, onNavigate }: { locale: Locale; onNavigate:
               <span className="nav-label">{t[route.label]}</span>
             </NavLink>
           ))}
+          {group === 'systemGroup' && isAppAdmin && (
+            <NavLink to="/admin/users" end onClick={onNavigate} title={t.userManagement} aria-label={t.userManagement}>
+              <UsersRound className="nav-icon" aria-hidden="true" />
+              <span className="nav-label">{t.userManagement}</span>
+            </NavLink>
+          )}
         </div>
       ))}
     </nav>
