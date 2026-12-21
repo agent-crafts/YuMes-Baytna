@@ -353,19 +353,9 @@ button.settings-row {
   width: 16px;
   height: 11px;
 }
-@media (pointer: coarse) {
-  .settings-page .settings-select-trigger,
-  .settings-page .settings-select-options button {
-    min-height: 44px;
-  }
-}
 
 .settings-page .settings-select-trigger,
 .settings-page .settings-select-options button {
   padding: 1px 6px;
   min-height: 24px;
-}
-@media (pointer: coarse) {
-  .settings-page .settings-select-trigger,
-  .settings-page .settings-select-options button { min-height: 44px; }
 }
