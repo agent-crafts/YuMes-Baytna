@@ -19,20 +19,6 @@
   gap: 16px;
   padding: 20px 24px 24px;
 }
-.update-close {
-  justify-self: end;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-.update-close:hover { background: var(--color-background); }
 .update-heading {
   display: flex;
   align-items: center;
@@ -76,7 +62,7 @@
 }
 .update-primary { background: var(--color-action); color: var(--color-on-brand); }
 .update-later { background: transparent; color: var(--color-text-muted); }
-.update-actions button:disabled, .update-close:disabled { opacity: .7; cursor: wait; }
+.update-actions button:disabled { opacity: .7; cursor: wait; }
 @media (max-width: 540px) {
   .update-dialog { width: min(420px, calc(100% - 24px)); }
   .update-content { padding: 14px 18px 18px; gap: 12px; }

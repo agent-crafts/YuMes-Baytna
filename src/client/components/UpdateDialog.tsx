@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { RefreshCw, X } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { initialLocale } from '../i18n';
 import { applyPwaUpdate, usePwaUpdate } from '../pwa-update';
 import './update-dialog.css';
@@ -33,10 +33,6 @@ export function UpdateDialog() {
       aria-labelledby="update-title" aria-describedby="update-description"
       onCancel={event => { event.preventDefault(); if (!busy) setDismissed(true); }}>
       <div className="update-content">
-        <button type="button" className="update-close" disabled={busy}
-          aria-label={ar ? 'إغلاق' : 'Close'} onClick={() => setDismissed(true)}>
-          <X size={18} aria-hidden="true" />
-        </button>
         <div className="update-heading">
           <span className="update-symbol" aria-hidden="true"><RefreshCw size={26} /></span>
           <div>
