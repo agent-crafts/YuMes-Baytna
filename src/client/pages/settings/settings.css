@@ -346,8 +346,21 @@ button.settings-row {
   height: 11px;
 }
 
-.settings-page .settings-select-trigger,
-.settings-page .settings-select-options button {
+.settings-page .settings-select-trigger {
   padding: 1px 6px;
   min-height: 24px;
+}
+
+/* Keep the trigger compact while making the open options easier to read. */
+.settings-page .settings-select-options {
+  min-width: max(100%, 160px);
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+}
+.settings-page .settings-select-options button {
+  min-height: 36px;
+  padding: 8px 10px;
+  gap: 8px;
+  font-size: var(--font-size-body);
+  line-height: 1.4;
 }
