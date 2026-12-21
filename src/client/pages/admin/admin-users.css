@@ -186,11 +186,29 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.admin-pagination { justify-content: space-between; color: var(--color-text-muted); font-size: .9rem; }
+.admin-pagination {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  border-block-start: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-text-muted) 7%, var(--color-surface));
+  color: var(--color-text-muted);
+  font-size: .85rem;
+  line-height: 1.3;
+}
+.admin-pagination .admin-page-buttons, .admin-pagination .admin-page-size { gap: 6px; }
+.admin-pagination .admin-page-buttons button {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: inherit;
+}
 .admin-page-size select {
-  padding: 7px 10px;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 8px;
   border: 1px solid var(--color-border);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -255,4 +273,13 @@
   }
   .admin-table-head .admin-column-filter:first-child { grid-column: 1 / -1; }
   .admin-table-head > span { display: none; }
+}
+
+@media (max-width: 720px) {
+  .admin-user-table .admin-pagination {
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    margin-block-start: 10px;
+  }
 }

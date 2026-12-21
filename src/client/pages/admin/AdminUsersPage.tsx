@@ -158,24 +158,25 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
           </li>)}
         </ul>
         {!loading && !failed && users.length === 0 && <p className="admin-user-feedback">{ar ? 'لا يوجد مستخدمون مطابقون.' : 'No matching users.'}</p>}
+        {pagination && !failed && <nav className="admin-pagination" aria-label={ar ? 'صفحات المستخدمين' : 'User pages'}>
+          <span className="admin-pagination-range">
+            {pagination.totalItems === 0 ? (ar ? 'لا نتائج' : 'No results') : ar
+              ? `عرض ${new Intl.NumberFormat(locale).format((pagination.page - 1) * pagination.pageSize + 1)}–${new Intl.NumberFormat(locale).format(Math.min(pagination.page * pagination.pageSize, pagination.totalItems))} من ${new Intl.NumberFormat(locale).format(pagination.totalItems)}`
+              : `Showing ${(pagination.page - 1) * pagination.pageSize + 1}–${Math.min(pagination.page * pagination.pageSize, pagination.totalItems)} of ${pagination.totalItems}`}
+          </span>
+          <label className="admin-page-size">{ar ? 'لكل صفحة' : 'Per page'}
+            <select value={pageSize} disabled={loading} onChange={event => { setPageSize(Number(event.target.value) as PageSize); setPage(1); }}>
+              {PAGE_SIZES.map(size => <option key={size} value={size}>{new Intl.NumberFormat(locale).format(size)}</option>)}
+            </select>
+          </label>
+          <div className="admin-page-buttons">
+            <button type="button" disabled={loading || pagination.page <= 1} onClick={() => setPage(p => p - 1)}>{ar ? 'السابق' : 'Previous'}</button>
+            <span aria-current="page">{ar ? `صفحة ${new Intl.NumberFormat(locale).format(pagination.page)} من ${new Intl.NumberFormat(locale).format(Math.max(1, pagination.totalPages))}` : `Page ${pagination.page} of ${Math.max(1, pagination.totalPages)}`}</span>
+            <button type="button" disabled={loading || pagination.page >= pagination.totalPages} onClick={() => setPage(p => p + 1)}>{ar ? 'التالي' : 'Next'}</button>
+          </div>
+        </nav>}
       </div>
-      {pagination && !failed && <nav className="admin-pagination" aria-label={ar ? 'صفحات المستخدمين' : 'User pages'}>
-        <span className="admin-pagination-range">
-          {pagination.totalItems === 0 ? (ar ? 'لا نتائج' : 'No results') : ar
-            ? `عرض ${new Intl.NumberFormat(locale).format((pagination.page - 1) * pagination.pageSize + 1)}–${new Intl.NumberFormat(locale).format(Math.min(pagination.page * pagination.pageSize, pagination.totalItems))} من ${new Intl.NumberFormat(locale).format(pagination.totalItems)}`
-            : `Showing ${(pagination.page - 1) * pagination.pageSize + 1}–${Math.min(pagination.page * pagination.pageSize, pagination.totalItems)} of ${pagination.totalItems}`}
-        </span>
-        <label className="admin-page-size">{ar ? 'لكل صفحة' : 'Per page'}
-          <select value={pageSize} disabled={loading} onChange={event => { setPageSize(Number(event.target.value) as PageSize); setPage(1); }}>
-            {PAGE_SIZES.map(size => <option key={size} value={size}>{new Intl.NumberFormat(locale).format(size)}</option>)}
-          </select>
-        </label>
-        <div className="admin-page-buttons">
-          <button type="button" disabled={loading || pagination.page <= 1} onClick={() => setPage(p => p - 1)}>{ar ? 'السابق' : 'Previous'}</button>
-          <span aria-current="page">{ar ? `صفحة ${new Intl.NumberFormat(locale).format(pagination.page)} من ${new Intl.NumberFormat(locale).format(Math.max(1, pagination.totalPages))}` : `Page ${pagination.page} of ${Math.max(1, pagination.totalPages)}`}</span>
-          <button type="button" disabled={loading || pagination.page >= pagination.totalPages} onClick={() => setPage(p => p + 1)}>{ar ? 'التالي' : 'Next'}</button>
-        </div>
-      </nav>}
+
 
       <dialog ref={dialog} className="admin-user-dialog" aria-labelledby="admin-dialog-title"
         onCancel={event => { event.preventDefault(); if (!busy) setTarget(null); }}
