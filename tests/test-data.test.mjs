@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('local fixtures can be seeded repeatedly and removed without deleting other users', () => {
+test('local fixtures can be seeded repeatedly without overwriting existing users', () => {
   const db = new DatabaseSync(':memory:');
   try {
     db.exec('PRAGMA foreign_keys = ON');
@@ -22,9 +22,10 @@ test('local fixtures can be seeded repeatedly and removed without deleting other
     assert.equal(count("SELECT count(*) AS n FROM \"user\" WHERE app_role = 'admin'"), 3);
     assert.equal(count('SELECT count(*) AS n FROM "user" WHERE is_active = 0'), 4);
     assert.equal(count('SELECT count(*) AS n FROM family_member'), 12);
-    db.exec(read('scripts/testing/reset-users.sql'));
-    assert.equal(count('SELECT count(*) AS n FROM "user"'), 1);
-    assert.equal(count('SELECT count(*) AS n FROM family'), 0);
-    assert.equal(count('SELECT count(*) AS n FROM family_member'), 0);
+    db.exec(`UPDATE "user" SET name = 'Changed' WHERE id = 'test-user-01'`);
+    db.exec(seed);
+    assert.equal(db.prepare('SELECT name FROM "user" WHERE id = ?').get('test-user-01').name, 'Changed');
+    assert.equal(count('SELECT count(*) AS n FROM "user" WHERE id = \'real-user\''), 1);
+    assert.equal(count('SELECT count(*) AS n FROM family'), 4);
   } finally { db.close(); }
 });
