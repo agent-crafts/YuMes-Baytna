@@ -881,3 +881,9 @@ h2 {
 .brand .brand-product {
   padding: 2px 4px;
 }
+
+@media (max-width: 720px) {
+  .brand .brand-name {
+    line-height: 0px;
+  }
+}
