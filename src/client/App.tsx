@@ -1,45 +1,64 @@
-import { useEffect, useState } from 'react';
-import { Route, Routes, Link, useLocation } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Route, Routes, Link, useLocation } from "react-router-dom";
 
-import { AvatarMenu, type AccountProfile } from './components/AvatarMenu';
-import { SettingsPage } from './pages/settings/SettingsPage';
-import { ProfilePage } from './pages/profile/ProfilePage';
-import { Sidebar } from './components/Sidebar';
-import { MobileBottomNav } from './components/MobileBottomNav';
-import { MobileHeader } from './components/MobileHeader';
-import { messages, type Locale } from './i18n';
-import { routes } from './routes';
-import { EmptyState, Metric } from './components/ui';
-import { AdminUsersPage } from './pages/admin/AdminUsersPage';
-import { isAppRole, type AppRole } from '../shared/app-role';
+import { AvatarMenu, type AccountProfile } from "./components/AvatarMenu";
+import { FamilyPage } from "./pages/family/FamilyPage";
+import { useFamilyWorkspace } from "./families/useFamilyWorkspace";
+import { LoadingIndicator } from "./components/LoadingIndicator";
+import { SettingsPage } from "./pages/settings/SettingsPage";
+import { ProfilePage } from "./pages/profile/ProfilePage";
+import { Sidebar } from "./components/Sidebar";
+import { MobileBottomNav } from "./components/MobileBottomNav";
+import { MobileHeader } from "./components/MobileHeader";
+import { messages, type Locale } from "./i18n";
+import { routes } from "./routes";
+import { EmptyState, Metric } from "./components/ui";
+import { AdminUsersPage } from "./pages/admin/AdminUsersPage";
+import { isAppRole, type AppRole } from "../shared/app-role";
 
-export function App({ locale, setLocale, onSignOut, user }: {
+export function App({
+  locale,
+  setLocale,
+  onSignOut,
+  user,
+}: {
   locale: Locale;
   user: AccountProfile;
   setLocale: (locale: Locale) => void;
   onSignOut: () => Promise<void>;
 }) {
-  const [viewer, setViewer] = useState<{ id: string; appRole: AppRole } | null | undefined>(undefined);
+  const [viewer, setViewer] = useState<
+    { id: string; appRole: AppRole } | null | undefined
+  >(undefined);
   useEffect(() => {
     const controller = new AbortController();
     setViewer(undefined);
-    fetch('/api/users/me', { credentials: 'same-origin', signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('Unable to load account');
-        return response.json() as Promise<{ user: { id: string; appRole: unknown } }>;
+    fetch("/api/users/me", {
+      credentials: "same-origin",
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("Unable to load account");
+        return response.json() as Promise<{
+          user: { id: string; appRole: unknown };
+        }>;
       })
       .then(({ user: account }) => {
-        if (!isAppRole(account.appRole)) throw new Error('Invalid app role');
-        if (!controller.signal.aborted) setViewer({ id: account.id, appRole: account.appRole });
+        if (!isAppRole(account.appRole)) throw new Error("Invalid app role");
+        if (!controller.signal.aborted)
+          setViewer({ id: account.id, appRole: account.appRole });
       })
-      .catch(() => { if (!controller.signal.aborted) setViewer(null); });
+      .catch(() => {
+        if (!controller.signal.aborted) setViewer(null);
+      });
     return () => controller.abort();
   }, [user.email]);
 
+  const familyWorkspace = useFamilyWorkspace(viewer?.id);
   const [expanded, setExpanded] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      return localStorage.getItem('baytna.sidebar.collapsed') === 'true';
+      return localStorage.getItem("baytna.sidebar.collapsed") === "true";
     } catch {
       return false;
     }
@@ -47,26 +66,29 @@ export function App({ locale, setLocale, onSignOut, user }: {
 
   useEffect(() => {
     try {
-      localStorage.setItem('baytna.sidebar.collapsed', String(collapsed));
+      localStorage.setItem("baytna.sidebar.collapsed", String(collapsed));
     } catch {}
   }, [collapsed]);
 
   const location = useLocation();
   const t = messages[locale];
-  const accountLabel = location.pathname === '/admin/users'
-    ? (locale === 'ar' ? 'إدارة المستخدمين' : 'User management')
-    : location.pathname === '/profile'
-    ? (locale === 'ar' ? 'الملف الشخصي' : 'Profile')
-    : location.pathname === '/family'
-      ? (locale === 'ar' ? 'العائلة' : 'Family')
-      : undefined;
+  const accountLabel =
+    location.pathname === "/admin/users"
+      ? locale === "ar"
+        ? "إدارة المستخدمين"
+        : "User management"
+      : location.pathname === "/profile"
+        ? locale === "ar"
+          ? "الملف الشخصي"
+          : "Profile"
+        : undefined;
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
 
     try {
-      localStorage.setItem('baytna.locale', locale);
+      localStorage.setItem("baytna.locale", locale);
     } catch {}
   }, [locale]);
 
@@ -79,19 +101,19 @@ export function App({ locale, setLocale, onSignOut, user }: {
   useEffect(() => {
     document.title =
       (accountLabel ?? (current ? t[current.label] : t.notFound)) +
-      ' | YuMes ' +
-      (locale === 'ar' ? 'بيتنا' : 'Baytna');
+      " | YuMes " +
+      (locale === "ar" ? "بيتنا" : "Baytna");
   }, [current, t, locale, accountLabel]);
 
   return (
-    <div className={'app' + (collapsed ? ' sidebar-collapsed' : '')}>
+    <div className={"app" + (collapsed ? " sidebar-collapsed" : "")}>
       <a className="skip" href="#content">
         {t.skip}
       </a>
 
       <Sidebar
         locale={locale}
-        isAppAdmin={viewer?.appRole === 'admin'}
+        isAppAdmin={viewer?.appRole === "admin"}
         collapsed={collapsed}
         onToggle={() => setCollapsed((value) => !value)}
         onNavigate={() => setExpanded(false)}
@@ -99,28 +121,85 @@ export function App({ locale, setLocale, onSignOut, user }: {
 
       <div className="shell">
         <MobileHeader
-          isAppAdmin={viewer?.appRole === 'admin'}
+          isAppAdmin={viewer?.appRole === "admin"}
           locale={locale}
-          accountMenu={<AvatarMenu user={user} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />}
+          accountMenu={
+            <AvatarMenu
+              user={user}
+              locale={locale}
+              onLocaleChange={setLocale}
+              onSignOut={onSignOut}
+            />
+          }
           open={expanded}
           onOpenChange={setExpanded}
         />
 
         <header className="topbar">
-          <span className="breadcrumb">{accountLabel ?? (current ? t[current.label] : t.notFound)}</span>
-          <AvatarMenu user={user} locale={locale} onLocaleChange={setLocale} onSignOut={onSignOut} />
+          <span className="breadcrumb">
+            {accountLabel ?? (current ? t[current.label] : t.notFound)}
+          </span>
+          <AvatarMenu
+            user={user}
+            locale={locale}
+            onLocaleChange={setLocale}
+            onSignOut={onSignOut}
+          />
         </header>
 
         <main id="content" tabIndex={-1}>
           <Routes>
-            <Route path="/admin/users" element={
-              viewer === undefined ? <p role="status">{locale === 'ar' ? 'جاري التحميل…' : 'Loading…'}</p>
-                : viewer?.appRole === 'admin' ? <AdminUsersPage locale={locale} currentUserId={viewer.id} />
-                : <p role="alert">{locale === 'ar' ? 'غير مصرح بالوصول.' : 'Access denied.'}</p>
-            } />
-            <Route path="/settings" element={<SettingsPage locale={locale} setLocale={setLocale} onSignOut={onSignOut} />} />
-            <Route path="/profile" element={<ProfilePage user={user} locale={locale} />} />
-            <Route path="/family" element={<><h1>{locale === 'ar' ? 'العائلة' : 'Family'}</h1><EmptyState title={locale === 'ar' ? 'بدون عائلة' : 'No Family'} description={t.empty} /></>} />
+            <Route
+              path="/admin/users"
+              element={
+                viewer === undefined ? (
+                  <p role="status">
+                    {locale === "ar" ? "جاري التحميل…" : "Loading…"}
+                  </p>
+                ) : viewer?.appRole === "admin" ? (
+                  <AdminUsersPage locale={locale} currentUserId={viewer.id} />
+                ) : (
+                  <p role="alert">
+                    {locale === "ar" ? "غير مصرح بالوصول." : "Access denied."}
+                  </p>
+                )
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <SettingsPage
+                  locale={locale}
+                  setLocale={setLocale}
+                  onSignOut={onSignOut}
+                />
+              }
+            />
+            <Route
+              path="/profile"
+              element={<ProfilePage user={user} locale={locale} />}
+            />
+            <Route
+              path="/family"
+              element={
+                viewer === undefined ? (
+                  <LoadingIndicator locale={locale} />
+                ) : viewer ? (
+                  <FamilyPage
+                    key={viewer.id}
+                    locale={locale}
+                    workspace={familyWorkspace}
+                    currentUserId={viewer.id}
+                  />
+                ) : (
+                  <p role="alert">
+                    {locale === "ar"
+                      ? "تعذر تحميل الحساب. أعد تحميل الصفحة."
+                      : "Unable to load your account. Refresh the page."}
+                  </p>
+                )
+              }
+            />
             <Route
               path="/"
               element={
@@ -134,28 +213,40 @@ export function App({ locale, setLocale, onSignOut, user }: {
                   </section>
 
                   <div className="metrics">
-                    {[t.requests, t.expenses, t.payments, t.balance].map((label) => (
-                      <Metric key={label} label={label} />
-                    ))}
+                    {[t.requests, t.expenses, t.payments, t.balance].map(
+                      (label) => (
+                        <Metric key={label} label={label} />
+                      ),
+                    )}
                   </div>
 
-                  <EmptyState title={t.activity} description={t.activityDescription} />
+                  <EmptyState
+                    title={t.activity}
+                    description={t.activityDescription}
+                  />
                 </>
               }
             />
 
-            {routes.filter((route) => route.path !== '/' && route.path !== '/settings').map((route) => (
-              <Route
-                key={route.path}
-                path={route.path}
-                element={
-                  <>
-                    <h1>{t[route.label]}</h1>
-                    <EmptyState title={t.pending} description={t.empty} />
-                  </>
-                }
-              />
-            ))}
+            {routes
+              .filter(
+                (route) =>
+                  route.path !== "/" &&
+                  route.path !== "/settings" &&
+                  route.path !== "/family",
+              )
+              .map((route) => (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={
+                    <>
+                      <h1>{t[route.label]}</h1>
+                      <EmptyState title={t.pending} description={t.empty} />
+                    </>
+                  }
+                />
+              ))}
 
             <Route
               path="*"

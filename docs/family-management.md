@@ -25,6 +25,10 @@ inside the database operation. Conflicting changes return HTTP 409.
 
 The existing family and family_member tables from migration 0002 are used.
 No new migration or production data changes are required for these endpoints.
-Family selection and management screens are planned separately. Future
+The responsive /family screen is accessible from the main navigation and profile.
+The selected family ID is stored locally under the authenticated user ID, and
+validated against current memberships whenever the family list is refreshed.
+Parent-only controls reflect the selected membership; server authorization remains
+required for every action. The family list includes member counts. Future
 family-owned resources must use requireAuth and requireTenant and scope every
 query by the resulting familyId.
