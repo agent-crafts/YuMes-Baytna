@@ -23,8 +23,10 @@ test('build publishes matching release, worker and icon revisions', async () => 
       writeFile(join(root, 'icons/apple-touch-icon.png'), 'apple'),
     ]);
     await run(process.execPath, [script], { cwd: dir });
-    const { revision } = JSON.parse(await readFile(join(root, 'pwa-version.json'), 'utf8'));
+    const { revision, brandingRevision } = JSON.parse(await readFile(join(root, 'pwa-version.json'), 'utf8'));
     assert.match(revision, /^[a-f0-9]{16}$/);
+    assert.match(brandingRevision, /^[a-f0-9]{16}$/);
+    assert.ok((await readFile(join(root, 'index.html'), 'utf8')).includes(brandingRevision));
     assert.ok((await readFile(join(root, 'sw.js'), 'utf8')).includes(revision));
     assert.ok((await readFile(join(root, 'index.html'), 'utf8')).includes(revision));
     const manifest = JSON.parse(await readFile(join(root, 'manifest.webmanifest'), 'utf8'));
@@ -33,6 +35,23 @@ test('build publishes matching release, worker and icon revisions', async () => 
     assert.match(manifest.icons[1].src, /icon-maskable-512\.[a-f0-9]{12}\.png$/);
     assert.equal(await readFile(join(root, manifest.icons[1].src), 'utf8'), 'maskable');
     assert.match(await readFile(join(root, 'index.html'), 'utf8'), /apple-touch-icon\.[a-f0-9]{12}\.png/);
+    // Rebuild from fresh inputs with the same branding and a changed client asset.
+    const rebuild = async (name, apple = 'apple') => {
+      await writeFile(join(root, 'sw.js'), "const CACHE = '__BUILD_REVISION__';");
+      await writeFile(join(root, 'index.html'), '<head><link href="/icons/apple-touch-icon.png"></head>');
+      await writeFile(join(root, 'manifest.webmanifest'), JSON.stringify({ name, icons: [{ src: '/icons/icon-192.png' }, { src: '/icons/icon-maskable-512.png', purpose: 'maskable' }] }));
+      await writeFile(join(root, 'icons/apple-touch-icon.png'), apple);
+      await run(process.execPath, [script], { cwd: dir });
+      return JSON.parse(await readFile(join(root, 'pwa-version.json'), 'utf8'));
+    };
+    await writeFile(join(root, 'app.js'), 'new code');
+    const codeUpdate = await rebuild(undefined);
+    assert.notEqual(codeUpdate.revision, revision);
+    assert.equal(codeUpdate.brandingRevision, brandingRevision);
+    const nameUpdate = await rebuild('YuMes Baytna');
+    assert.notEqual(nameUpdate.brandingRevision, brandingRevision);
+    const iconUpdate = await rebuild('YuMes Baytna', 'new apple icon');
+    assert.notEqual(iconUpdate.brandingRevision, nameUpdate.brandingRevision);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

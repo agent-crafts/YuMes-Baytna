@@ -42,7 +42,15 @@ await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
 const htmlPath = join(root, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
+// Fingerprint only installed app identity, independently of application code.
+const brandingRevision = createHash('sha256').update(JSON.stringify({
+  name: manifest.name,
+  shortName: manifest.short_name,
+  appleTitle: html.match(/<meta\s+name="apple-mobile-web-app-title"\s+content="([^"]*)"/)?.[1],
+  icons: manifest.icons,
+  appleIcon: icons.get('/icons/apple-touch-icon.png'),
+})).digest('hex').slice(0, 16);
 await writeFile(htmlPath, html
   .replace('/icons/apple-touch-icon.png', icons.get('/icons/apple-touch-icon.png'))
-  .replace('</head>', `<meta name="baytna-build" content="${revision}">\n  </head>`));
-await writeFile(join(root, 'pwa-version.json'), JSON.stringify({ revision }) + '\n');
+  .replace('</head>', `<meta name="baytna-build" content="${revision}">\n    <meta name="baytna-branding" content="${brandingRevision}">\n  </head>`));
+await writeFile(join(root, 'pwa-version.json'), JSON.stringify({ revision, brandingRevision }) + '\n');

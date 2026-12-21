@@ -22,3 +22,13 @@ sessions compare their loaded version with the deployed version. The app checks
 on page restore and reconnection. Accepting an update navigates with a temporary
 revision query parameter to bypass stale HTML, then removes the parameter from
 the address bar. This cannot change an operating-system home-screen icon.
+
+The build also fingerprints installed branding (manifest names and icon assets,
+including the Apple home-screen icon and title) as `brandingRevision`. The same
+update dialog detects a changed branding revision on installed iOS/iPadOS apps
+and shows reinstallation instructions when necessary. A first upgrade from a
+release without a branding marker may show the instructions as a precaution.
+Acknowledging the notice stores the current branding revision locally. Ordinary
+code updates leave this revision unchanged. Android browser-managed metadata
+updates are independent of the service worker. The app never removes itself or
+clears user data to update the icon.

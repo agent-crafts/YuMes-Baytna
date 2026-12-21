@@ -69,3 +69,16 @@
   .update-heading { gap: 12px; }
   .update-symbol { width: 60px; height: 60px; border-radius: 16px; }
 }
+
+.update-branding-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background);
+}
+.update-branding-note svg { flex: none; color: var(--color-primary); }
+.update-branding-note strong { display: block; margin-block-end: 4px; }
+.update-branding-note p { font-size: var(--font-size-small); }

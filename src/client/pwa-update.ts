@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isBrandingRevision, shouldShowBrandingNotice } from './pwa-branding';
 
 let registration: ServiceWorkerRegistration | undefined;
 let ready = false;
@@ -7,10 +8,32 @@ let applying = false;
 let deployedRevision: string | undefined;
 let hadController = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
 const loadedRevision = document.querySelector<HTMLMetaElement>('meta[name="baytna-build"]')?.content;
+const loadedBranding = document.querySelector<HTMLMetaElement>('meta[name="baytna-branding"]')?.content;
+const arrivedFromUpdate = new URL(window.location.href).searchParams.has('__baytna_update');
+const installedApple = (Boolean((navigator as Navigator & { standalone?: boolean }).standalone) ||
+  window.matchMedia('(display-mode: standalone)').matches) &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const brandingKey = 'baytna.installed-branding';
+let storedBranding: string | null = null;
+try { storedBranding = localStorage.getItem(brandingKey); } catch {}
+let brandingNotice = shouldShowBrandingNotice(installedApple, storedBranding, loadedBranding, arrivedFromUpdate);
+let deployedBranding: string | undefined;
+function rememberBranding() {
+  if (!installedApple || !isBrandingRevision(loadedBranding)) return;
+  try { localStorage.setItem(brandingKey, loadedBranding); } catch {}
+}
+if (!brandingNotice) rememberBranding();
+
 const listeners = new Set<() => void>();
+const notify = () => listeners.forEach(listener => listener());
+export function acknowledgeBrandingNotice() {
+  rememberBranding();
+  brandingNotice = false;
+  notify();
+}
 function markReady() {
   ready = true;
-  listeners.forEach(listener => listener());
+  notify();
 }
 
 function reloadApp() {
@@ -45,9 +68,11 @@ if (import.meta.env.PROD) {
       const response = await fetch('/pwa-version.json?t=' + Date.now(), { cache: 'no-store' });
       if (response.ok) {
         const data: unknown = await response.json();
-        const revision = (data as { revision?: unknown })?.revision;
+        const release = data as { revision?: unknown; brandingRevision?: unknown } | null;
+        const revision = release?.revision;
         if (typeof revision === 'string' && /^[a-f0-9]{16}$/.test(revision)) {
           deployedRevision = revision;
+          deployedBranding = isBrandingRevision(release?.brandingRevision) ? release.brandingRevision : undefined;
           if (loadedRevision && revision !== loadedRevision) markReady();
         }
       }
@@ -92,6 +117,14 @@ export function usePwaUpdate() {
     listeners.add(listener);
     return () => { listeners.delete(listener); };
   }, () => ready, () => false);
+}
+
+export function usePwaBrandingNotice() {
+  return useSyncExternalStore(listener => {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  }, () => brandingNotice ? 'installed' : installedApple && ready && isBrandingRevision(loadedBranding) &&
+    isBrandingRevision(deployedBranding) && deployedBranding !== loadedBranding ? 'pending' : null, () => null);
 }
 
 export async function applyPwaUpdate(): Promise<void> {
