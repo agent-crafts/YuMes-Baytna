@@ -292,14 +292,6 @@ button.settings-row {
 .settings-group .settings-hint {
   margin-block: 0;
 }
-@media (pointer: coarse) {
-  .settings-group .settings-row,
-  .settings-group .settings-action,
-  .settings-group .settings-row > button,
-  .settings-group .settings-select-trigger {
-    min-height: 44px;
-  }
-}
 
 .settings-group {
   gap: 0;
