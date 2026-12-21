@@ -222,9 +222,24 @@
   font: inherit;
   font-weight: 400;
 }
-.admin-column-filter select { padding: 6px 8px; }
-.admin-column-filter .admin-user-search { padding-inline: 8px; gap: 6px; }
-.admin-column-filter .admin-user-search input { padding: 7px 0; font-size: .85rem; }
+.admin-column-filter select, .admin-column-filter .admin-user-search {
+  box-sizing: border-box;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  font-size: .85rem;
+  line-height: 1.2;
+}
+.admin-column-filter select { padding: 0 8px; }
+.admin-column-filter .admin-user-search { padding: 0 8px; gap: 6px; }
+.admin-column-filter .admin-user-search input {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
 .admin-column-filter .admin-user-search svg { width: 16px; height: 16px; }
 .admin-user-table > .admin-user-feedback { border: 0; border-radius: 0; }
 @media (max-width: 720px) {
