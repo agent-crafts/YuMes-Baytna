@@ -3,7 +3,7 @@ import { MoreVertical, Search, Shield, UserCheck, UsersRound, UserRound, LockKey
 import { PAGE_SIZES, type PageSize } from '../../../shared/pagination';
 import type { AppRole } from '../../../shared/app-role';
 import type { Locale } from '../../i18n';
-import { LoadingIndicator } from '../../components/LoadingIndicator';
+import { ResponsiveTable, type TableColumn } from '../../components/ResponsiveTable';
 import { Avatar } from '../../components/AccountAvatar';
 import './admin-users.css';
 
@@ -91,6 +91,55 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
   const roleLabel = (role: AppRole) => role === 'admin' ? (ar ? 'مدير التطبيق' : 'App admin') : (ar ? 'مستخدم' : 'User');
   const statusLabel = (active: boolean) => active ? (ar ? 'نشط' : 'Active') : (ar ? 'معطل' : 'Inactive');
 
+  const columns: TableColumn<AppUser>[] = [
+    {
+      key: 'identity', mobileHeaderFull: true,
+      header: <label className="admin-column-filter">
+        <span>{ar ? 'المستخدم' : 'User'}</span>
+        <span className="admin-user-search"><Search aria-hidden="true" />
+          <input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }}
+            placeholder={ar ? 'ابحث بالاسم أو البريد' : 'Search name or email'} maxLength={200} />
+        </span>
+      </label>,
+      cell: user => <div className="admin-user-identity">
+        <Avatar user={user} />
+        <div className="admin-user-details"><strong><bdi>{user.name}</bdi></strong><span><bdi>{user.email}</bdi></span></div>
+      </div>,
+    },
+    {
+      key: 'role',
+      header: <label className="admin-column-filter">
+        <span>{ar ? 'الصلاحية' : 'Role'}</span>
+        <select value={roleFilter} onChange={event => { setRoleFilter(event.target.value); setPage(1); }}>
+          <option value="all">{ar ? 'كل الأدوار' : 'All roles'}</option>
+          <option value="admin">{roleLabel('admin')}</option>
+          <option value="user">{roleLabel('user')}</option>
+        </select>
+      </label>,
+      cell: user => <span className={'admin-user-pill role-' + user.appRole}>{roleLabel(user.appRole)}</span>,
+    },
+    {
+      key: 'status',
+      header: <label className="admin-column-filter">
+        <span>{ar ? 'الحالة' : 'Status'}</span>
+        <select value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setPage(1); }}>
+          <option value="all">{ar ? 'كل الحالات' : 'All statuses'}</option>
+          <option value="true">{statusLabel(true)}</option>
+          <option value="false">{statusLabel(false)}</option>
+        </select>
+      </label>,
+      cell: user => <span className={'admin-user-pill ' + (user.isActive ? 'status-active' : 'status-inactive')}>
+        <i />{statusLabel(user.isActive)}
+      </span>,
+    },
+    {
+      key: 'actions',
+      cell: user => <button type="button" className="admin-user-more" aria-label={(ar ? 'إجراءات ' : 'Actions for ') + user.name} onClick={() => openMenu(user)}>
+        <MoreVertical aria-hidden="true" />
+      </button>,
+    },
+  ];
+
   return (
     <section className="admin-users-page">
       <div className="admin-users-heading">
@@ -115,71 +164,23 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
         <p>{ar ? 'تعذر تحميل المستخدمين.' : 'Unable to load users.'}</p>
         <button type="button" onClick={() => setAttempt(n => n + 1)}>{ar ? 'إعادة المحاولة' : 'Retry'}</button>
       </div>}
-      <div className="admin-user-table" aria-busy={loading}>
-        <div className="admin-table-head">
-          <label className="admin-column-filter">
-            <span>{ar ? 'المستخدم' : 'User'}</span>
-            <span className="admin-user-search"><Search aria-hidden="true" />
-              <input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder={ar ? 'ابحث بالاسم أو البريد' : 'Search name or email'} maxLength={200} aria-label={ar ? 'البحث عن المستخدمين' : 'Search users'} />
-            </span>
-          </label>
-          <label className="admin-column-filter">
-            <span>{ar ? 'الصلاحية' : 'Role'}</span>
-            <select value={roleFilter} onChange={event => { setRoleFilter(event.target.value); setPage(1); }}>
-              <option value="all">{ar ? 'كل الأدوار' : 'All roles'}</option>
-              <option value="admin">{roleLabel('admin')}</option>
-              <option value="user">{roleLabel('user')}</option>
-            </select>
-          </label>
-          <label className="admin-column-filter">
-            <span>{ar ? 'الحالة' : 'Status'}</span>
-            <select value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setPage(1); }}>
-              <option value="all">{ar ? 'كل الحالات' : 'All statuses'}</option>
-              <option value="true">{statusLabel(true)}</option>
-              <option value="false">{statusLabel(false)}</option>
-            </select>
-          </label>
-          <span aria-hidden="true" />
-        </div>
-        <div className="admin-table-content">
-        <ul className="admin-user-list">
-          {users.map(user => <li className="admin-user-item" key={user.id}>
-            <div className="admin-user-identity">
-              <Avatar user={user} />
-              <div className="admin-user-details">
-                <strong><bdi>{user.name}</bdi></strong>
-                <span><bdi>{user.email}</bdi></span>
-              </div>
-            </div>
-            <span className={'admin-user-pill role-' + user.appRole}>{roleLabel(user.appRole)}</span>
-            <span className={'admin-user-pill ' + (user.isActive ? 'status-active' : 'status-inactive')}><i />{statusLabel(user.isActive)}</span>
-            <button type="button" className="admin-user-more" aria-label={(ar ? 'إجراءات ' : 'Actions for ') + user.name} onClick={() => openMenu(user)}>
-              <MoreVertical aria-hidden="true" />
-            </button>
-          </li>)}
-        </ul>
-        {!loading && !failed && users.length === 0 && <p className="admin-user-feedback">{ar ? 'لا يوجد مستخدمون مطابقون.' : 'No matching users.'}</p>}
-        {pagination && !failed && <nav className="admin-pagination" aria-label={ar ? 'صفحات المستخدمين' : 'User pages'}>
-          <span className="admin-pagination-range">
-            {pagination.totalItems === 0 ? (ar ? 'لا نتائج' : 'No results') : ar
-              ? `عرض ${new Intl.NumberFormat(locale).format((pagination.page - 1) * pagination.pageSize + 1)}–${new Intl.NumberFormat(locale).format(Math.min(pagination.page * pagination.pageSize, pagination.totalItems))} من ${new Intl.NumberFormat(locale).format(pagination.totalItems)}`
-              : `Showing ${(pagination.page - 1) * pagination.pageSize + 1}–${Math.min(pagination.page * pagination.pageSize, pagination.totalItems)} of ${pagination.totalItems}`}
-          </span>
-          <label className="admin-page-size">{ar ? 'لكل صفحة' : 'Per page'}
-            <select value={pageSize} disabled={loading} onChange={event => { setPageSize(Number(event.target.value) as PageSize); setPage(1); }}>
-              {PAGE_SIZES.map(size => <option key={size} value={size}>{new Intl.NumberFormat(locale).format(size)}</option>)}
-            </select>
-          </label>
-          <div className="admin-page-buttons">
-            <button type="button" disabled={loading || pagination.page <= 1} onClick={() => setPage(p => p - 1)}>{ar ? 'السابق' : 'Previous'}</button>
-            <span aria-current="page">{ar ? `صفحة ${new Intl.NumberFormat(locale).format(pagination.page)} من ${new Intl.NumberFormat(locale).format(Math.max(1, pagination.totalPages))}` : `Page ${pagination.page} of ${Math.max(1, pagination.totalPages)}`}</span>
-            <button type="button" disabled={loading || pagination.page >= pagination.totalPages} onClick={() => setPage(p => p + 1)}>{ar ? 'التالي' : 'Next'}</button>
-          </div>
-        </nav>}
-        {loading && <div className="admin-table-loading"><LoadingIndicator locale={locale} /></div>}
-        </div>
-      </div>
-
+      <ResponsiveTable<AppUser>
+        locale={locale}
+        label={ar ? 'المستخدمون' : 'Users'}
+        className="admin-user-table"
+        columns={columns}
+        rows={users}
+        rowKey={user => user.id}
+        columnTemplate="minmax(140px, 2fr) minmax(80px, 1fr) minmax(70px, .8fr) 36px"
+        mobileLayout={{ columns: 'auto auto 1fr 36px', areas: '"identity identity identity actions" "role status . ."' }}
+        loading={loading}
+        empty={ar ? 'لا يوجد مستخدمون مطابقون.' : 'No matching users.'}
+        pagination={pagination && !failed ? {
+          ...pagination, sizes: PAGE_SIZES,
+          onPageChange: setPage,
+          onPageSizeChange: size => { setPageSize(size as PageSize); setPage(1); },
+        } : null}
+      />
 
       <dialog ref={dialog} className="admin-user-dialog" aria-labelledby="admin-dialog-title"
         onCancel={event => { event.preventDefault(); if (!busy) setTarget(null); }}
