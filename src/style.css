@@ -883,7 +883,7 @@ h2 {
 }
 
 @media (max-width: 720px) {
-  .brand .brand-name {
-    line-height: 0px;
+  .mobile-brand {
+    line-height: 0;
   }
 }
