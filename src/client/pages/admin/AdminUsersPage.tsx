@@ -110,31 +110,36 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
         </div>)}
       </div>}
 
-      <div className="admin-user-filters">
-        <label className="admin-user-search"><Search aria-hidden="true" />
-          <input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder={ar ? 'ابحث بالاسم أو البريد' : 'Search name or email'} maxLength={200} aria-label={ar ? 'البحث عن المستخدمين' : 'Search users'} />
-        </label>
-        <select value={roleFilter} onChange={event => { setRoleFilter(event.target.value); setPage(1); }} aria-label={ar ? 'تصفية الدور' : 'Filter role'}>
-          <option value="all">{ar ? 'كل الأدوار' : 'All roles'}</option>
-          <option value="admin">{roleLabel('admin')}</option>
-          <option value="user">{roleLabel('user')}</option>
-        </select>
-        <select value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setPage(1); }} aria-label={ar ? 'تصفية الحالة' : 'Filter status'}>
-          <option value="all">{ar ? 'كل الحالات' : 'All statuses'}</option>
-          <option value="true">{statusLabel(true)}</option>
-          <option value="false">{statusLabel(false)}</option>
-        </select>
-      </div>
-
       {failed && <div role="alert" className="admin-user-feedback">
         <p>{ar ? 'تعذر تحميل المستخدمين.' : 'Unable to load users.'}</p>
         <button type="button" onClick={() => setAttempt(n => n + 1)}>{ar ? 'إعادة المحاولة' : 'Retry'}</button>
       </div>}
       {loading && <p role="status">{ar ? 'جاري التحميل…' : 'Loading…'}</p>}
-      {!loading && !failed && users.length === 0 && <p className="admin-user-feedback">{ar ? 'لا يوجد مستخدمون مطابقون.' : 'No matching users.'}</p>}
-      {users.length > 0 && <div className="admin-user-table">
-        <div className="admin-table-head" aria-hidden="true">
-          <span>{ar ? 'المستخدم' : 'User'}</span><span>{ar ? 'الصلاحية' : 'Role'}</span><span>{ar ? 'الحالة' : 'Status'}</span><span />
+      <div className="admin-user-table">
+        <div className="admin-table-head">
+          <label className="admin-column-filter">
+            <span>{ar ? 'المستخدم' : 'User'}</span>
+            <span className="admin-user-search"><Search aria-hidden="true" />
+              <input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder={ar ? 'ابحث بالاسم أو البريد' : 'Search name or email'} maxLength={200} aria-label={ar ? 'البحث عن المستخدمين' : 'Search users'} />
+            </span>
+          </label>
+          <label className="admin-column-filter">
+            <span>{ar ? 'الصلاحية' : 'Role'}</span>
+            <select value={roleFilter} onChange={event => { setRoleFilter(event.target.value); setPage(1); }}>
+              <option value="all">{ar ? 'كل الأدوار' : 'All roles'}</option>
+              <option value="admin">{roleLabel('admin')}</option>
+              <option value="user">{roleLabel('user')}</option>
+            </select>
+          </label>
+          <label className="admin-column-filter">
+            <span>{ar ? 'الحالة' : 'Status'}</span>
+            <select value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setPage(1); }}>
+              <option value="all">{ar ? 'كل الحالات' : 'All statuses'}</option>
+              <option value="true">{statusLabel(true)}</option>
+              <option value="false">{statusLabel(false)}</option>
+            </select>
+          </label>
+          <span aria-hidden="true" />
         </div>
         <ul className="admin-user-list">
           {users.map(user => <li className="admin-user-item" key={user.id}>
@@ -152,7 +157,8 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
             </button>
           </li>)}
         </ul>
-      </div>}
+        {!loading && !failed && users.length === 0 && <p className="admin-user-feedback">{ar ? 'لا يوجد مستخدمون مطابقون.' : 'No matching users.'}</p>}
+      </div>
       {pagination && !failed && <nav className="admin-pagination" aria-label={ar ? 'صفحات المستخدمين' : 'User pages'}>
         <span className="admin-pagination-range">
           {pagination.totalItems === 0 ? (ar ? 'لا نتائج' : 'No results') : ar
