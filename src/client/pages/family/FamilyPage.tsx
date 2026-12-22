@@ -20,7 +20,7 @@ import { familyApi, type FamilyMember } from "../../families/family-api";
 import type { FamilyWorkspace } from "../../families/useFamilyWorkspace";
 import type { Locale } from "../../i18n";
 import { FamilyDialog, type FamilyAction } from "./FamilyDialog";
-import { familyCopy } from "./family-copy";
+import { entityCopy } from "./family-copy";
 import "./family.css";
 
 export function FamilyPage({
@@ -32,7 +32,7 @@ export function FamilyPage({
   workspace: FamilyWorkspace;
   currentUserId: string;
 }) {
-  const t = familyCopy[locale];
+  const t = entityCopy[locale];
   const { families, selected, loading, failed, select, refresh } = workspace;
   const familyId = selected?.id;
   const [action, setAction] = useState<FamilyAction | null>(null);
@@ -256,8 +256,8 @@ export function FamilyPage({
                       <button
                         type="button"
                         className="family-remove"
-                        title={t.deleteFamily}
-                        aria-label={t.deleteFamily}
+                        title={t.deleteEntity}
+                        aria-label={t.deleteEntity}
                         onClick={() =>
                           setAction({ kind: "delete", family: selected })
                         }

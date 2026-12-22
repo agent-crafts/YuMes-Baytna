@@ -8,7 +8,7 @@ import {
   type FamilyMember,
   type FamilyRole,
 } from "../../families/family-api";
-import { familyCopy } from "./family-copy";
+import { entityCopy } from "./family-copy";
 
 export type FamilyAction =
   | { kind: "create" }
@@ -26,7 +26,7 @@ export function FamilyDialog({
   onClose: () => void;
   onSaved: (preferredId?: string) => void;
 }) {
-  const t = familyCopy[locale];
+  const t = entityCopy[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const lock = useRef(false);
   const id = useId();
@@ -51,7 +51,7 @@ export function FamilyDialog({
   const titles = {
     create: t.create,
     rename: t.rename,
-    delete: t.deleteFamily,
+    delete: t.deleteEntity,
     add: t.add,
     role: t.editRole,
     remove: t.remove,
