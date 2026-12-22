@@ -20,7 +20,7 @@ import { familyApi, type FamilyMember } from "../../families/family-api";
 import type { FamilyWorkspace } from "../../families/useFamilyWorkspace";
 import type { Locale } from "../../i18n";
 import { FamilyDialog, type FamilyAction } from "./FamilyDialog";
-import { EntityRequests } from "./EntityRequests";
+
 import { entityCopy } from "./family-copy";
 import "./family.css";
 
@@ -269,7 +269,6 @@ export function FamilyPage({
                   )}
                 </div>
               </Panel>
-              <EntityRequests familyId={selected.id} locale={locale} />
               <div className="family-members-heading">
                 <h2>
                   {t.members} ({number(selected.memberCount)})
