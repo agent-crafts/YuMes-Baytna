@@ -180,3 +180,40 @@ familyRoutes.delete(
     return c.json({ removed: true });
   },
 );
+
+familyRoutes.get("/:familyId/requests", requireTenant, async (c) => {
+  const result = await c.env.DB.prepare(`
+    SELECT r.id, r.title, r.status, requester.name AS requestedByName,
+      claimer.name AS claimedByName
+    FROM family_request r
+    JOIN "user" requester ON requester.id = r.requested_by
+    LEFT JOIN "user" claimer ON claimer.id = r.claimed_by
+    WHERE r.family_id = ? ORDER BY r.created_at DESC
+  `).bind(c.get("tenant").familyId).all();
+  return c.json({ requests: result.results });
+});
+familyRoutes.post("/:familyId/requests", requireWriteRequest, requireTenant, async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const raw = field(body, "title");
+  const title = typeof raw === "string" ? raw.trim() : "";
+  if (title.length < 2 || title.length > 160) return c.json({ error: "invalid_request" }, 400);
+  await c.env.DB.prepare(`
+    INSERT INTO family_request (id, family_id, title, requested_by)
+    VALUES (?, ?, ?, ?)
+  `).bind(crypto.randomUUID(), c.get("tenant").familyId, title, c.get("user").id).run();
+  return c.json({ created: true }, 201);
+});
+familyRoutes.post("/:familyId/requests/:requestId/claim", requireWriteRequest, requireTenant, async (c) => {
+  const result = await c.env.DB.prepare(`
+    UPDATE family_request SET status = 'claimed', claimed_by = ?
+    WHERE id = ? AND family_id = ? AND status = 'open'
+  `).bind(c.get("user").id, c.req.param("requestId"), c.get("tenant").familyId).run();
+  return result.meta.changes ? c.json({ updated: true }) : c.json({ error: "request_conflict" }, 409);
+});
+familyRoutes.post("/:familyId/requests/:requestId/purchased", requireWriteRequest, requireTenant, async (c) => {
+  const result = await c.env.DB.prepare(`
+    UPDATE family_request SET status = 'purchased'
+    WHERE id = ? AND family_id = ? AND status IN ('open', 'claimed')
+  `).bind(c.req.param("requestId"), c.get("tenant").familyId).run();
+  return result.meta.changes ? c.json({ updated: true }) : c.json({ error: "request_conflict" }, 409);
+});
