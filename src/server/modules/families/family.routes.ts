@@ -96,10 +96,13 @@ familyRoutes.delete(
   requireRole("parent"),
   async (c) => {
     const { familyId } = c.get("tenant");
-    if (!(await deleteFamily(c.env, familyId, c.get("user").id))) {
-      if (await familyExists(c.env, familyId)) {
-        return c.json({ error: "family_change_conflict" }, 409);
-      }
+    const actorId = c.get("user").id;
+    let deleted = await deleteFamily(c.env, familyId, actorId);
+    if (!deleted && (await familyExists(c.env, familyId))) {
+      deleted = await deleteFamily(c.env, familyId, actorId);
+    }
+    if (!deleted && (await familyExists(c.env, familyId))) {
+      return c.json({ error: "family_change_conflict" }, 409);
     }
     return c.json({ deleted: true });
   },
