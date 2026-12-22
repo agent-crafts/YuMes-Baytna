@@ -171,14 +171,14 @@ function FamilyMemberships({ locale }: { locale: Locale }) {
       aria-labelledby="profile-families-title"
     >
       <div className="profile-section-heading">
-        <h2 id="profile-families-title">{ar ? "العائلة" : "Family"}</h2>
+        <h2 id="profile-families-title">{ar ? "الكيان" : "Entity"}</h2>
         <Link className="profile-family-link" to="/family">
-          {ar ? "عائلاتي" : "My families"}
+          {ar ? "كياناتي" : "My entities"}
         </Link>
       </div>
       {failed ? (
         <div role="alert" className="profile-family-empty">
-          <p>{ar ? "تعذر تحميل العائلات." : "Unable to load families."}</p>
+          <p>{ar ? "تعذر تحميل الكيانات." : "Unable to load families."}</p>
           <button
             type="button"
             onClick={() => setAttempt((value) => value + 1)}
@@ -187,11 +187,11 @@ function FamilyMemberships({ locale }: { locale: Locale }) {
           </button>
         </div>
       ) : families === null ? (
-        <p role="status">{ar ? "جاري تحميل العائلات…" : "Loading families…"}</p>
+        <p role="status">{ar ? "جاري تحميل الكيانات…" : "Loading families…"}</p>
       ) : families.length === 0 ? (
         <p className="profile-family-empty">
           {ar
-            ? "أنت غير مرتبط بأي عائلة حتى الآن."
+            ? "أنت غير مرتبط بأي كيان حتى الآن."
             : "You are not a member of any family yet."}
         </p>
       ) : (
