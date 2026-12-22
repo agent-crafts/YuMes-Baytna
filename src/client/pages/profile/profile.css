@@ -31,7 +31,7 @@
   inset-inline-end: var(--space-5);
   inset-block-end: -16px;
   width: min(42%, 280px);
-  opacity: .32;
+  opacity: 0.32;
 }
 
 .profile-identity {
@@ -124,5 +124,19 @@
 }
 
 @media (min-width: 721px) {
-  .profile-page { max-width: none; }
+  .profile-page {
+    max-width: none;
+  }
+}
+
+.profile-families .profile-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.profile-family-link {
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
 }
