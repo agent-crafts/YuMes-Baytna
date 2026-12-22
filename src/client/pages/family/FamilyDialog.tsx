@@ -202,7 +202,7 @@ export function FamilyDialog({
               disabled={busy}
             >
               <option value="member">{t.member}</option>
-              <option value="parent">{t.parent}</option>
+              <option value="responsible">{t.parent}</option>
             </select>
           </label>
         )}

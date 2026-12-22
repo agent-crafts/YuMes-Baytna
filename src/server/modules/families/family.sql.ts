@@ -2,7 +2,7 @@
 const parent = `EXISTS (
   SELECT 1 FROM family_member AS actor
   JOIN "user" AS u ON u.id = actor.user_id
-  WHERE actor.family_id = ? AND actor.user_id = ? AND actor.role = 'parent' AND u.is_active = 1
+  WHERE actor.family_id = ? AND actor.user_id = ? AND actor.role = 'responsible' AND u.is_active = 1
 )`;
 
 export const CREATE_FAMILY = `
@@ -11,7 +11,7 @@ export const CREATE_FAMILY = `
 `;
 export const CREATE_PARENT = `
   INSERT INTO family_member (id, family_id, user_id, role)
-  SELECT ?, id, ?, 'parent' FROM family WHERE id = ?
+  SELECT ?, id, ?, 'responsible' FROM family WHERE id = ?
 `;
 export const RENAME_FAMILY = `
   UPDATE family SET name = ? WHERE id = ? AND ${parent}
@@ -30,9 +30,9 @@ export const ADD_MEMBER = `
     AND NOT EXISTS (SELECT 1 FROM family_member WHERE family_id = ? AND user_id = u.id)
 `;
 // A family must retain at least one parent, even if two changes race.
-const canChangeParent = `(role <> 'parent' OR (
+const canChangeParent = `(role <> 'responsible' OR (
   SELECT count(*) FROM family_member AS parents
-  WHERE parents.family_id = ? AND parents.role = 'parent'
+  WHERE parents.family_id = ? AND parents.role = 'responsible'
 ) > 1)`;
 
 export const CHANGE_MEMBER_ROLE = `

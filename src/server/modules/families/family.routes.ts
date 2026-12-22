@@ -48,7 +48,7 @@ function familyName(value: unknown) {
 }
 
 function isFamilyRole(value: unknown): value is FamilyRole {
-  return value === "parent" || value === "member";
+  return value === "responsible" || value === "member";
 }
 
 familyRoutes.use("*", requireAuth);
@@ -76,7 +76,7 @@ familyRoutes.patch(
   "/:familyId",
   requireWriteRequest,
   requireTenant,
-  requireRole("parent"),
+  requireRole("responsible"),
   async (c) => {
     const body: unknown = await c.req.json().catch(() => null);
     const name = familyName(field(body, "name"));
@@ -93,7 +93,7 @@ familyRoutes.delete(
   "/:familyId",
   requireWriteRequest,
   requireTenant,
-  requireRole("parent"),
+  requireRole("responsible"),
   async (c) => {
     const { familyId } = c.get("tenant");
     const actorId = c.get("user").id;
@@ -112,7 +112,7 @@ familyRoutes.post(
   "/:familyId/members",
   requireWriteRequest,
   requireTenant,
-  requireRole("parent"),
+  requireRole("responsible"),
   async (c) => {
     const body: unknown = await c.req.json().catch(() => null);
     const rawEmail = field(body, "email");
@@ -141,7 +141,7 @@ familyRoutes.patch(
   "/:familyId/members/:userId",
   requireWriteRequest,
   requireTenant,
-  requireRole("parent"),
+  requireRole("responsible"),
   async (c) => {
     const body: unknown = await c.req.json().catch(() => null);
     const role = field(body, "role");
@@ -165,7 +165,7 @@ familyRoutes.delete(
   "/:familyId/members/:userId",
   requireWriteRequest,
   requireTenant,
-  requireRole("parent"),
+  requireRole("responsible"),
   async (c) => {
     if (
       !(await removeFamilyMember(

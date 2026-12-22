@@ -27,7 +27,7 @@ test("family client uses scoped routes, same-origin credentials and JSON mutatio
   t.mock.method(globalThis, "fetch", async (url, options) => {
     calls.push({ url, ...options });
     return Response.json({
-      family: { id: "new", name: "Home", role: "parent" },
+      family: { id: "new", name: "Home", role: "responsible" },
       members: [],
       families: [],
     });
@@ -38,7 +38,7 @@ test("family client uses scoped routes, same-origin credentials and JSON mutatio
   await familyApi.create("Home");
   await familyApi.rename("family/a", "New name");
   await familyApi.addMember("family/a", "member@example.com", "member");
-  await familyApi.changeRole("family/a", "user/b", "parent");
+  await familyApi.changeRole("family/a", "user/b", "responsible");
   await familyApi.removeMember("family/a", "user/b");
   await familyApi.delete("family/a");
 
@@ -69,7 +69,7 @@ test("family client uses scoped routes, same-origin credentials and JSON mutatio
     email: "member@example.com",
     role: "member",
   });
-  assert.deepEqual(JSON.parse(calls[5].body), { role: "parent" });
+  assert.deepEqual(JSON.parse(calls[5].body), { role: "responsible" });
 });
 
 test("family client preserves authorization and conflict errors", async (t) => {

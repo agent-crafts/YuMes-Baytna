@@ -8,7 +8,7 @@ export const entityCopy = {
     emptyHint:
       "Create your first entity or ask a parent to add your registered email.",
     current: "Current entity",
-    parent: "Parent",
+    parent: "Responsible",
     member: "Member",
     members: "Members",
     you: "You",
@@ -68,7 +68,7 @@ export const entityCopy = {
     remove: "إزالة العضو",
     removeConfirm: "هل تريد إزالة هذا العضو من الكيان؟",
     removeHint: "لن يتمكن بعدها من الوصول إلى بيانات هذه الكيان.",
-    lastParent: "يجب أن يكون للكيان ولي أمر واحد على الأقل.",
+    lastParent: "يجب أن يكون للكيان مسؤول واحد على الأقل.",
     save: "حفظ",
     cancel: "إلغاء",
     saving: "جاري الحفظ",
