@@ -44,6 +44,7 @@ export type FamilyRequest = {
   id: string;
   title: string;
   status: "open" | "claimed" | "purchased";
+  requestedById: string;
   requestedByName: string;
   claimedByName: string | null;
 };
@@ -55,6 +56,12 @@ export const familyApi = {
       method: "POST",
       body: JSON.stringify({ title }),
     }),
+  updateRequest: (familyId: string, id: string, title: string) =>
+    request(familyPath(familyId) + "/requests/" + encodeURIComponent(id), {
+      method: "PATCH", body: JSON.stringify({ title }),
+    }),
+  deleteRequest: (familyId: string, id: string) =>
+    request(familyPath(familyId) + "/requests/" + encodeURIComponent(id), { method: "DELETE" }),
   claimRequest: (familyId: string, requestId: string) =>
     request(
       familyPath(familyId) + "/requests/" + encodeURIComponent(requestId) + "/claim",

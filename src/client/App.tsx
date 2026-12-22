@@ -187,9 +187,12 @@ export function App({
                   <LoadingIndicator locale={locale} />
                 ) : familyWorkspace.selected ? (
                   <div className="family-page">
-                    <p className="kicker">{familyWorkspace.selected.name}</p>
+                    
                     <EntityRequests
+                      key={familyWorkspace.selected.id}
                       familyId={familyWorkspace.selected.id}
+                      familyName={familyWorkspace.selected.name}
+                      currentUserId={viewer?.id ?? ""}
                       locale={locale}
                     />
                   </div>

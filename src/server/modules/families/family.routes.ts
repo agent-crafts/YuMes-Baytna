@@ -183,7 +183,7 @@ familyRoutes.delete(
 
 familyRoutes.get("/:familyId/requests", requireTenant, async (c) => {
   const result = await c.env.DB.prepare(`
-    SELECT r.id, r.title, r.status, requester.name AS requestedByName,
+    SELECT r.id, r.title, r.status, r.requested_by AS requestedById, requester.name AS requestedByName,
       claimer.name AS claimedByName
     FROM family_request r
     JOIN "user" requester ON requester.id = r.requested_by
@@ -212,8 +212,26 @@ familyRoutes.post("/:familyId/requests/:requestId/claim", requireWriteRequest, r
 });
 familyRoutes.post("/:familyId/requests/:requestId/purchased", requireWriteRequest, requireTenant, async (c) => {
   const result = await c.env.DB.prepare(`
-    UPDATE family_request SET status = 'purchased'
+    UPDATE family_request SET status = 'purchased', claimed_by = ?
     WHERE id = ? AND family_id = ? AND status IN ('open', 'claimed')
-  `).bind(c.req.param("requestId"), c.get("tenant").familyId).run();
+  `).bind(c.get("user").id, c.req.param("requestId"), c.get("tenant").familyId).run();
   return result.meta.changes ? c.json({ updated: true }) : c.json({ error: "request_conflict" }, 409);
+});
+
+familyRoutes.patch("/:familyId/requests/:requestId", requireWriteRequest, requireTenant, async (c) => {
+  const raw = field(await c.req.json().catch(() => null), "title");
+  const title = typeof raw === "string" ? raw.trim() : "";
+  if (title.length < 2 || title.length > 160) return c.json({ error: "invalid_request" }, 400);
+  const result = await c.env.DB.prepare(`
+    UPDATE family_request SET title = ?
+    WHERE id = ? AND family_id = ? AND requested_by = ?
+  `).bind(title, c.req.param("requestId"), c.get("tenant").familyId, c.get("user").id).run();
+  return result.meta.changes ? c.json({ updated: true }) : c.json({ error: "request_not_found" }, 404);
+});
+
+familyRoutes.delete("/:familyId/requests/:requestId", requireWriteRequest, requireTenant, async (c) => {
+  const result = await c.env.DB.prepare(`
+    DELETE FROM family_request WHERE id = ? AND family_id = ? AND requested_by = ?
+  `).bind(c.req.param("requestId"), c.get("tenant").familyId, c.get("user").id).run();
+  return result.meta.changes ? c.json({ deleted: true }) : c.json({ error: "request_not_found" }, 404);
 });
