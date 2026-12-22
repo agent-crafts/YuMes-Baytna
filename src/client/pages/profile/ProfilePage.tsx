@@ -204,7 +204,7 @@ function FamilyMemberships({ locale }: { locale: Locale }) {
               <span className="profile-status">
                 {family.role === "parent"
                   ? ar
-                    ? "ولي الأمر"
+                    ? "مسؤول"
                     : "Parent"
                   : family.role === "member"
                     ? ar
