@@ -16,6 +16,9 @@ export const CREATE_PARENT = `
 export const RENAME_FAMILY = `
   UPDATE family SET name = ? WHERE id = ? AND ${parent}
 `;
+export const FAMILY_EXISTS = `
+  SELECT 1 FROM family WHERE id = ? LIMIT 1
+`;
 export const DELETE_FAMILY = `
   DELETE FROM family WHERE id = ? AND ${parent}
 `;

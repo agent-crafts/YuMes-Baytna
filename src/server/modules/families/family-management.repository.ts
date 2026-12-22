@@ -5,6 +5,7 @@ import {
   CREATE_FAMILY,
   CREATE_PARENT,
   DELETE_FAMILY,
+  FAMILY_EXISTS,
   REMOVE_MEMBER,
   RENAME_FAMILY,
 } from "./family.sql";
@@ -43,6 +44,11 @@ export async function deleteFamily(
     .bind(familyId, familyId, actorId)
     .run();
   return result.meta.changes === 1;
+}
+
+export async function familyExists(env: Env, familyId: string) {
+  const result = await env.DB.prepare(FAMILY_EXISTS).bind(familyId).first();
+  return result !== null;
 }
 
 export async function addFamilyMember(

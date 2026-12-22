@@ -11,6 +11,7 @@ import {
   changeFamilyRole,
   createFamily,
   deleteFamily,
+  familyExists,
   removeFamilyMember,
   renameFamily,
   type FamilyRole,
@@ -96,7 +97,9 @@ familyRoutes.delete(
   async (c) => {
     const { familyId } = c.get("tenant");
     if (!(await deleteFamily(c.env, familyId, c.get("user").id))) {
-      return c.json({ error: "family_change_conflict" }, 409);
+      if (await familyExists(c.env, familyId)) {
+        return c.json({ error: "family_change_conflict" }, 409);
+      }
     }
     return c.json({ deleted: true });
   },
