@@ -40,12 +40,31 @@ const familyPath = (id: string) => "/" + encodeURIComponent(id);
 const memberPath = (id: string, userId: string) =>
   familyPath(id) + "/members/" + encodeURIComponent(userId);
 
-export type FamilyRequest = { id: string; title: string; status: "open" | "claimed" | "purchased"; requestedByName: string; claimedByName: string | null };
+export type FamilyRequest = {
+  id: string;
+  title: string;
+  status: "open" | "claimed" | "purchased";
+  requestedByName: string;
+  claimedByName: string | null;
+};
 export const familyApi = {
-  requests: (familyId: string) => request<{ requests: FamilyRequest[] }>(familyPath(familyId) + "/requests"),
-  createRequest: (familyId: string, title: string) => request(familyPath(familyId) + "/requests", { method: "POST", body: JSON.stringify({ title }) }),
-  claimRequest: (familyId: string, requestId: string) => request(familyPath(familyId) + "/requests/" + encodeURIComponent(requestId) + "/claim", { method: "POST", body: JSON.stringify({}) }),
-  purchaseRequest: (familyId: string, requestId: string) => request(familyPath(familyId) + "/requests/" + encodeURIComponent(requestId) + "/purchased", { method: "POST", body: JSON.stringify({}) }),
+  requests: (familyId: string) =>
+    request<{ requests: FamilyRequest[] }>(familyPath(familyId) + "/requests"),
+  createRequest: (familyId: string, title: string) =>
+    request(familyPath(familyId) + "/requests", {
+      method: "POST",
+      body: JSON.stringify({ title }),
+    }),
+  claimRequest: (familyId: string, requestId: string) =>
+    request(
+      familyPath(familyId) + "/requests/" + encodeURIComponent(requestId) + "/claim",
+      { method: "POST", body: JSON.stringify({}) },
+    ),
+  purchaseRequest: (familyId: string, requestId: string) =>
+    request(
+      familyPath(familyId) + "/requests/" + encodeURIComponent(requestId) + "/purchased",
+      { method: "POST", body: JSON.stringify({}) },
+    ),
   list: (signal?: AbortSignal) =>
     request<{ families: Family[] }>("", { signal }),
   members: (id: string, signal?: AbortSignal) =>

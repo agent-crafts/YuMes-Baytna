@@ -9,7 +9,7 @@ test('local fixtures can be seeded repeatedly without overwriting existing users
   const db = new DatabaseSync(':memory:');
   try {
     db.exec('PRAGMA foreign_keys = ON');
-    for (const file of ['0001_identity.sql', '0002_family_memberships.sql', '0003_app_roles.sql']) {
+    for (const file of ['0001_identity.sql', '0002_family_memberships.sql', '0003_app_roles.sql', '0004_family_requests.sql']) {
       db.exec(read('migrations/' + file));
     }
     db.exec(`INSERT INTO "user" (id, name, email, email_verified, created_at, updated_at)
