@@ -3,6 +3,7 @@ import { Route, Routes, Link, useLocation } from "react-router-dom";
 
 import { AvatarMenu, type AccountProfile } from "./components/AvatarMenu";
 import { FamilyPage } from "./pages/family/FamilyPage";
+import { EntityRequests } from "./pages/family/EntityRequests";
 import { useFamilyWorkspace } from "./families/useFamilyWorkspace";
 import { LoadingIndicator } from "./components/LoadingIndicator";
 import { SettingsPage } from "./pages/settings/SettingsPage";
@@ -180,6 +181,28 @@ export function App({
               element={<ProfilePage user={user} locale={locale} />}
             />
             <Route
+              path="/requests"
+              element={
+                familyWorkspace.loading ? (
+                  <LoadingIndicator locale={locale} />
+                ) : familyWorkspace.selected ? (
+                  <div className="family-page">
+                    <p className="kicker">{familyWorkspace.selected.name}</p>
+                    <EntityRequests
+                      familyId={familyWorkspace.selected.id}
+                      locale={locale}
+                    />
+                  </div>
+                ) : (
+                  <p role="status">
+                    {locale === "ar"
+                      ? "اختر كياناً لعرض طلباته."
+                      : "Select an entity to view its requests."}
+                  </p>
+                )
+              }
+            />
+            <Route
               path="/family"
               element={
                 viewer === undefined ? (
@@ -233,7 +256,8 @@ export function App({
                 (route) =>
                   route.path !== "/" &&
                   route.path !== "/settings" &&
-                  route.path !== "/family",
+                  route.path !== "/family" &&
+                  route.path !== "/requests",
               )
               .map((route) => (
                 <Route
