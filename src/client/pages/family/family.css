@@ -136,6 +136,10 @@
   flex-wrap: wrap;
 }
 
+.family-detail-heading > .family-icon {
+  align-self: flex-start;
+}
+
 .family-detail-heading h2 {
   font-size: var(--font-size-section);
   font-weight: var(--weight-bold);
@@ -187,6 +191,7 @@
 
 .family-detail-actions {
   flex-wrap: wrap;
+  align-self: flex-end;
 }
 
 .family-page .family-remove,
