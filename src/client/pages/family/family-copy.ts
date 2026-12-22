@@ -8,7 +8,7 @@ export const entityCopy = {
     emptyHint:
       "Create your first entity or ask a parent to add your registered email.",
     current: "Current entity",
-    parent: "Responsible",
+    responsible: "Responsible",
     member: "Member",
     members: "Members",
     you: "You",
@@ -50,7 +50,7 @@ export const entityCopy = {
     empty: "أنت غير مرتبط بأي كيان حتى الآن.",
     emptyHint: "أنشئ عائلتك الأولى أو اطلب من مسؤول إضافتك بالبريد المسجل.",
     current: "الكيان الحالية",
-    parent: "مسؤول",
+    responsible: "مسؤول",
     member: "عضو",
     members: "الأعضاء",
     you: "أنت",

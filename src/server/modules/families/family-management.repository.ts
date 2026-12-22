@@ -10,7 +10,7 @@ import {
   RENAME_FAMILY,
 } from "./family.sql";
 
-export type FamilyRole = "parent" | "member";
+export type FamilyRole = "responsible" | "member";
 
 export async function createFamily(env: Env, userId: string, name: string) {
   const id = crypto.randomUUID();
@@ -19,7 +19,7 @@ export async function createFamily(env: Env, userId: string, name: string) {
     env.DB.prepare(CREATE_PARENT).bind(crypto.randomUUID(), userId, id),
   ]);
   return results[0].meta.changes === 1
-    ? { id, name, role: "parent" as const }
+    ? { id, name, role: "responsible" as const }
     : null;
 }
 
