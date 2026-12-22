@@ -10,6 +10,7 @@ import {
   addFamilyMember,
   changeFamilyRole,
   createFamily,
+  deleteFamily,
   removeFamilyMember,
   renameFamily,
   type FamilyRole,
@@ -84,6 +85,20 @@ familyRoutes.patch(
       return c.json({ error: "family_change_conflict" }, 409);
     }
     return c.json({ family: { id: familyId, name } });
+  },
+);
+
+familyRoutes.delete(
+  "/:familyId",
+  requireWriteRequest,
+  requireTenant,
+  requireRole("parent"),
+  async (c) => {
+    const { familyId } = c.get("tenant");
+    if (!(await deleteFamily(c.env, familyId, c.get("user").id))) {
+      return c.json({ error: "family_change_conflict" }, 409);
+    }
+    return c.json({ deleted: true });
   },
 );
 

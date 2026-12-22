@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { House, Pencil, UserPlus, UserMinus, Shield } from "lucide-react";
+import { House, Pencil, UserPlus, UserMinus, Shield, Trash2 } from "lucide-react";
 import type { Locale } from "../../i18n";
 import {
   familyApi,
@@ -12,7 +12,7 @@ import { familyCopy } from "./family-copy";
 
 export type FamilyAction =
   | { kind: "create" }
-  | { kind: "rename" | "add"; family: Family }
+  | { kind: "rename" | "add" | "delete"; family: Family }
   | { kind: "role" | "remove"; family: Family; member: FamilyMember };
 
 export function FamilyDialog({
@@ -51,6 +51,7 @@ export function FamilyDialog({
   const titles = {
     create: t.create,
     rename: t.rename,
+    delete: t.deleteFamily,
     add: t.add,
     role: t.editRole,
     remove: t.remove,
@@ -58,11 +59,13 @@ export function FamilyDialog({
   const icons = {
     create: House,
     rename: Pencil,
+    delete: Trash2,
     add: UserPlus,
     role: Shield,
     remove: UserMinus,
   };
   const Icon = icons[action.kind];
+  const destructive = action.kind === "delete" || action.kind === "remove";
   const nameForm = action.kind === "rename" || action.kind === "create";
   const roleForm = action.kind === "add" || action.kind === "role";
   const valid = nameForm
@@ -89,6 +92,9 @@ export function FamilyDialog({
           break;
         case "rename":
           await familyApi.rename(action.family.id, name.trim());
+          break;
+        case "delete":
+          await familyApi.delete(action.family.id);
           break;
         case "add":
           await familyApi.addMember(action.family.id, email.trim(), role);
@@ -143,6 +149,15 @@ export function FamilyDialog({
           <strong className="family-dialog-member">
             <bdi>{action.member.name}</bdi>
           </strong>
+        )}
+        {action.kind === "delete" && (
+          <div>
+            <strong className="family-dialog-member">
+              <bdi>{action.family.name}</bdi>
+            </strong>
+            <p>{t.deleteConfirm}</p>
+            <small>{t.deleteHint}</small>
+          </div>
         )}
         {nameForm && (
           <label className="family-field">
@@ -205,7 +220,7 @@ export function FamilyDialog({
         <div className="family-dialog-actions">
           <button
             type="button"
-            autoFocus={action.kind === "remove"}
+            autoFocus={destructive}
             onClick={onClose}
             disabled={busy}
           >
@@ -214,16 +229,16 @@ export function FamilyDialog({
           <button
             type="submit"
             disabled={busy || !valid}
-            className={
-              action.kind === "remove" ? "family-danger" : "family-primary"
-            }
+            className={destructive ? "family-danger" : "family-primary"}
           >
             {busy
-              ? action.kind === "remove"
-                ? t.removing
-                : t.saving
-              : action.kind === "remove"
-                ? t.remove
+              ? action.kind === "delete"
+                ? t.deleting
+                : action.kind === "remove"
+                  ? t.removing
+                  : t.saving
+              : destructive
+                ? titles[action.kind]
                 : t.save}
           </button>
         </div>

@@ -16,6 +16,9 @@ export const CREATE_PARENT = `
 export const RENAME_FAMILY = `
   UPDATE family SET name = ? WHERE id = ? AND ${parent}
 `;
+export const DELETE_FAMILY = `
+  DELETE FROM family WHERE id = ? AND ${parent}
+`;
 export const ADD_MEMBER = `
   INSERT INTO family_member (id, family_id, user_id, role)
   SELECT ?, ?, u.id, ? FROM "user" AS u

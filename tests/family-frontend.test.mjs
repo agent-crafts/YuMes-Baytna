@@ -40,6 +40,7 @@ test("family client uses scoped routes, same-origin credentials and JSON mutatio
   await familyApi.addMember("family/a", "member@example.com", "member");
   await familyApi.changeRole("family/a", "user/b", "parent");
   await familyApi.removeMember("family/a", "user/b");
+  await familyApi.delete("family/a");
 
   assert.deepEqual(
     calls.map(({ url, method }) => [url, method ?? "GET"]),
@@ -51,6 +52,7 @@ test("family client uses scoped routes, same-origin credentials and JSON mutatio
       ["/api/families/family%2Fa/members", "POST"],
       ["/api/families/family%2Fa/members/user%2Fb", "PATCH"],
       ["/api/families/family%2Fa/members/user%2Fb", "DELETE"],
+      ["/api/families/family%2Fa", "DELETE"],
     ],
   );
   assert.ok(

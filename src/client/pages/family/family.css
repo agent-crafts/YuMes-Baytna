@@ -8,6 +8,7 @@
 .family-members-heading,
 .family-detail-heading,
 .family-actions,
+.family-detail-actions,
 .family-row-actions {
   display: flex;
   align-items: center;
@@ -184,7 +185,11 @@
   padding: 4px;
 }
 
-.family-row-actions .family-remove,
+.family-detail-actions {
+  flex-wrap: wrap;
+}
+
+.family-page .family-remove,
 .family-error {
   color: var(--color-account-danger);
 }

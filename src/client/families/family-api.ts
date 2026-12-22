@@ -57,6 +57,8 @@ export const familyApi = {
       method: "PATCH",
       body: JSON.stringify({ name }),
     }),
+  delete: (id: string) =>
+    request<{ deleted: boolean }>(familyPath(id), { method: "DELETE" }),
   addMember: (id: string, email: string, role: FamilyRole) =>
     request(familyPath(id) + "/members", {
       method: "POST",

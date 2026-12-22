@@ -13,6 +13,11 @@ export const familyCopy = {
     members: "Members",
     you: "You",
     rename: "Edit name",
+    deleteFamily: "Delete family",
+    deleteConfirm: "Permanently delete this family?",
+    deleteHint:
+      "All members will lose access to this family. Their accounts and other families will not be deleted.",
+    deleting: "Deleting…",
     add: "Add member",
     email: "Registered email",
     emailHint: "The account must already be registered and verified.",
@@ -51,6 +56,11 @@ export const familyCopy = {
     members: "الأعضاء",
     you: "أنت",
     rename: "تعديل الاسم",
+    deleteFamily: "حذف العائلة",
+    deleteConfirm: "هل تريد حذف هذه العائلة نهائياً؟",
+    deleteHint:
+      "سيفقد جميع الأعضاء الوصول إلى هذه العائلة. لن تُحذف حساباتهم أو عائلاتهم الأخرى.",
+    deleting: "جاري الحذف",
     add: "إضافة عضو",
     email: "البريد الإلكتروني المسجل",
     emailHint: "يجب أن يكون الحساب مسجلاً وتم التحقق منه مسبقاً.",

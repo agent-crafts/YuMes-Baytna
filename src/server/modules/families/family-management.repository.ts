@@ -4,6 +4,7 @@ import {
   CHANGE_MEMBER_ROLE,
   CREATE_FAMILY,
   CREATE_PARENT,
+  DELETE_FAMILY,
   REMOVE_MEMBER,
   RENAME_FAMILY,
 } from "./family.sql";
@@ -29,6 +30,17 @@ export async function renameFamily(
 ) {
   const result = await env.DB.prepare(RENAME_FAMILY)
     .bind(name, familyId, familyId, actorId)
+    .run();
+  return result.meta.changes === 1;
+}
+
+export async function deleteFamily(
+  env: Env,
+  familyId: string,
+  actorId: string,
+) {
+  const result = await env.DB.prepare(DELETE_FAMILY)
+    .bind(familyId, familyId, actorId)
     .run();
   return result.meta.changes === 1;
 }

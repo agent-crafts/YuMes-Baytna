@@ -5,6 +5,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Trash2,
   UserMinus,
   UserPlus,
   UsersRound,
@@ -252,15 +253,27 @@ export function FamilyPage({
                     </span>
                   </div>
                   {isParent && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setAction({ kind: "rename", family: selected })
-                      }
-                    >
-                      <Pencil size={16} aria-hidden="true" />
-                      {t.rename}
-                    </button>
+                    <div className="family-detail-actions">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAction({ kind: "rename", family: selected })
+                        }
+                      >
+                        <Pencil size={16} aria-hidden="true" />
+                        {t.rename}
+                      </button>
+                      <button
+                        type="button"
+                        className="family-remove"
+                        onClick={() =>
+                          setAction({ kind: "delete", family: selected })
+                        }
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                        {t.deleteFamily}
+                      </button>
+                    </div>
                   )}
                 </div>
               </Panel>

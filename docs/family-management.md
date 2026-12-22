@@ -12,6 +12,7 @@ check membership using the family ID and the current user's ID.
 | GET    | /api/families                           | Signed in        |                      |
 | POST   | /api/families                           | Signed in        | name                 |
 | PATCH  | /api/families/:familyId                 | Parent           | name                 |
+| DELETE | /api/families/:familyId                 | Parent           |                      |
 | GET    | /api/families/:familyId/members         | Member or parent |                      |
 | POST   | /api/families/:familyId/members         | Parent           | email, optional role |
 | PATCH  | /api/families/:familyId/members/:userId | Parent           | role                 |
@@ -20,7 +21,11 @@ check membership using the family ID and the current user's ID.
 Create assigns the creator the parent role in a single D1 batch. Adding an
 existing account requires a verified email and an active user. The default
 role is member. Only parent and member are valid roles. Parents cannot remove
-or demote the last parent. Mutation statements recheck active membership
+or demote the last parent unless the family itself is deleted. A parent may
+permanently delete the family after confirmation; the existing foreign key
+cascades to its memberships, not user accounts or other families. The selected
+family falls back to another accessible family (or no family) after refresh.
+Mutation statements recheck active membership
 inside the database operation. Conflicting changes return HTTP 409.
 
 The existing family and family_member tables from migration 0002 are used.

@@ -45,6 +45,10 @@ test("family page renders in both languages and restricts management to parents"
           markup.includes(locale === "ar" ? "تعديل الاسم" : "Edit name"),
           role === "parent",
         );
+        assert.equal(
+          markup.includes(locale === "ar" ? "حذف العائلة" : "Delete family"),
+          role === "parent",
+        );
         assert.ok(markup.includes('aria-pressed="true"'));
       }
     }

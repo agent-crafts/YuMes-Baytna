@@ -6,6 +6,7 @@ import {
   CREATE_FAMILY,
   CREATE_PARENT,
   RENAME_FAMILY,
+  DELETE_FAMILY,
   ADD_MEMBER,
   CHANGE_MEMBER_ROLE,
   REMOVE_MEMBER,
@@ -89,6 +90,71 @@ test("family creation and parent management are scoped to the family", () => {
     assert.equal(run(RENAME_FAMILY, "Denied", "f2", "f2", "carol"), 0);
     db.prepare('UPDATE "user" SET is_active = 0 WHERE id = ?').run("carol");
     assert.equal(run(RENAME_FAMILY, "Denied", "f1", "f1", "carol"), 0);
+  } finally {
+    db.close();
+  }
+});
+
+test("family deletion is parent-only and preserves accounts and other families", () => {
+  const db = setup();
+  const run = (sql, ...args) => Number(db.prepare(sql).run(...args).changes);
+  try {
+    run(CREATE_FAMILY, "f1", "Home", "alice");
+    run(CREATE_PARENT, "m1", "alice", "f1");
+    run(CREATE_FAMILY, "f2", "Other", "bob");
+    run(CREATE_PARENT, "m2", "bob", "f2");
+    run(
+      ADD_MEMBER,
+      "m3",
+      "f1",
+      "member",
+      "bob@example.com",
+      "f1",
+      "alice",
+      "f1",
+    );
+    run(
+      ADD_MEMBER,
+      "m4",
+      "f2",
+      "member",
+      "alice@example.com",
+      "f2",
+      "bob",
+      "f2",
+    );
+
+    assert.equal(run(DELETE_FAMILY, "f1", "f1", "bob"), 0);
+    assert.equal(run(DELETE_FAMILY, "f2", "f2", "alice"), 0);
+    assert.equal(run(DELETE_FAMILY, "f1", "f1", "carol"), 0);
+    db.prepare('UPDATE "user" SET is_active = 0 WHERE id = ?').run("alice");
+    assert.equal(run(DELETE_FAMILY, "f1", "f1", "alice"), 0);
+    db.prepare('UPDATE "user" SET is_active = 1 WHERE id = ?').run("alice");
+
+    assert.equal(run(DELETE_FAMILY, "f1", "f1", "alice"), 1);
+    assert.equal(run(DELETE_FAMILY, "f1", "f1", "alice"), 0);
+    assert.equal(
+      db
+        .prepare("SELECT count(*) AS count FROM family WHERE id = ?")
+        .get("f1").count,
+      0,
+    );
+    assert.equal(
+      db
+        .prepare("SELECT count(*) AS count FROM family_member WHERE family_id = ?")
+        .get("f1").count,
+      0,
+    );
+    assert.equal(
+      db
+        .prepare("SELECT count(*) AS count FROM family_member WHERE family_id = ?")
+        .get("f2").count,
+      2,
+    );
+    assert.equal(
+      db.prepare('SELECT count(*) AS count FROM "user"').get().count,
+      5,
+    );
   } finally {
     db.close();
   }
