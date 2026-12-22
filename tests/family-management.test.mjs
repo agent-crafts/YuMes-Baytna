@@ -61,10 +61,10 @@ test("family creation and parent management are scoped to the family", () => {
     assert.equal(
       run(
         CHANGE_MEMBER_ROLE,
-        "parent",
+        "responsible",
         "f1",
         "carol",
-        "parent",
+        "responsible",
         "f1",
         "alice",
         "f1",

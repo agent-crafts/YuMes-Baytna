@@ -28,7 +28,7 @@ SELECT id, name, email, 1, app_role, is_active, unixepoch() * 1000, unixepoch() 
 FROM fixtures WHERE true
 ON CONFLICT DO NOTHING;
 
--- Four families with one parent and two members each. Remaining users have no family.
+-- Four families with one responsible and two members each. Remaining users have no family.
 INSERT INTO family (id, name) VALUES
   ('test-family-01', 'Hassan household'),
   ('test-family-02', 'Adel household'),
@@ -38,16 +38,16 @@ ON CONFLICT DO NOTHING;
 
 WITH memberships(user_id, family_id, role) AS (
   VALUES
-  ('test-user-01', 'test-family-01', 'parent'),
+  ('test-user-01', 'test-family-01', 'responsible'),
   ('test-user-02', 'test-family-01', 'member'),
   ('test-user-03', 'test-family-01', 'member'),
-  ('test-user-04', 'test-family-02', 'parent'),
+  ('test-user-04', 'test-family-02', 'responsible'),
   ('test-user-05', 'test-family-02', 'member'),
   ('test-user-06', 'test-family-02', 'member'),
-  ('test-user-07', 'test-family-03', 'parent'),
+  ('test-user-07', 'test-family-03', 'responsible'),
   ('test-user-08', 'test-family-03', 'member'),
   ('test-user-09', 'test-family-03', 'member'),
-  ('test-user-10', 'test-family-04', 'parent'),
+  ('test-user-10', 'test-family-04', 'responsible'),
   ('test-user-11', 'test-family-04', 'member'),
   ('test-user-12', 'test-family-04', 'member')
 )

@@ -16,7 +16,7 @@ test("family page renders in both languages and restricts management to parents"
       "/src/client/pages/family/FamilyPage.tsx",
     );
     for (const locale of ["en", "ar"]) {
-      for (const role of ["parent", "member"]) {
+      for (const role of ["responsible", "member"]) {
         const selected = { id: "family-a", name: "Home", memberCount: 3, role };
         const workspace = {
           selected,
@@ -39,15 +39,15 @@ test("family page renders in both languages and restricts management to parents"
         );
         assert.equal(
           markup.includes(locale === "ar" ? "إضافة عضو" : "Add member"),
-          role === "parent",
+          role === "responsible",
         );
         assert.equal(
           markup.includes(locale === "ar" ? "تعديل الاسم" : "Edit name"),
-          role === "parent",
+          role === "responsible",
         );
         assert.equal(
           markup.includes(locale === "ar" ? "حذف الكيان" : "Delete entity"),
-          role === "parent",
+          role === "responsible",
         );
         assert.ok(markup.includes('aria-pressed="true"'));
       }

@@ -1,4 +1,4 @@
-export type FamilyRole = "parent" | "member";
+export type FamilyRole = "responsible" | "member";
 export type Family = {
   id: string;
   name: string;

@@ -134,7 +134,7 @@ function AppRoleLabel({ locale }: { locale: Locale }) {
   );
 }
 
-type FamilyMembership = { id: string; name: string; role: "parent" | "member" };
+type FamilyMembership = { id: string; name: string; role: "responsible" | "member" };
 
 function FamilyMemberships({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
@@ -202,10 +202,10 @@ function FamilyMemberships({ locale }: { locale: Locale }) {
                 <bdi>{family.name}</bdi>
               </strong>
               <span className="profile-status">
-                {family.role === "parent"
+                {family.role === "responsible"
                   ? ar
                     ? "مسؤول"
-                    : "Parent"
+                    : "Responsible"
                   : family.role === "member"
                     ? ar
                       ? "عضو"

@@ -67,8 +67,8 @@ export function FamilyPage({
   const members = memberState?.familyId === familyId ? memberState : undefined;
   const rows = members?.rows ?? [];
   const memberLoading = Boolean(familyId && !members);
-  const isParent = selected?.role === "parent";
-  const parents = rows.filter((row) => row.role === "parent").length;
+  const isParent = selected?.role === "responsible";
+  const parents = rows.filter((row) => row.role === "responsible").length;
   const number = (value: number) => new Intl.NumberFormat(locale).format(value);
 
   const columns: TableColumn<FamilyMember>[] = [
@@ -101,7 +101,7 @@ export function FamilyPage({
       key: "actions",
       header: t.actions,
       cell: (row) => {
-        const protectedParent = row.role === "parent" && parents <= 1;
+        const protectedParent = row.role === "responsible" && parents <= 1;
         return (
           <div className="family-row-actions">
             <button
