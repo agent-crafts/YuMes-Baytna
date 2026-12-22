@@ -16,7 +16,7 @@ export const familyCopy = {
     deleteFamily: "Delete family",
     deleteConfirm: "Permanently delete this family?",
     deleteHint:
-      "All members will lose access to this family. Their accounts and other families will not be deleted.",
+      "All members will lose access to this family. All data recorded for it will be permanently deleted and cannot be recovered. Their accounts and other families will not be deleted.",
     deleting: "Deleting…",
     add: "Add member",
     email: "Registered email",
@@ -58,7 +58,7 @@ export const familyCopy = {
     deleteFamily: "حذف العائلة",
     deleteConfirm: "هل تريد حذف هذه العائلة نهائياً؟",
     deleteHint:
-      "سيفقد جميع الأعضاء الوصول إلى هذه العائلة. لن تُحذف حساباتهم أو عائلاتهم الأخرى.",
+      "سيفقد جميع الأعضاء الوصول إلى هذه العائلة. ستُحذف جميع البيانات المسجلة لهذه العائلة نهائياً ولن يمكن استعادتها. لن تُحذف حساباتهم أو عائلاتهم الأخرى.",
     deleting: "جاري الحذف",
     add: "إضافة عضو",
     email: "البريد الإلكتروني المسجل",
