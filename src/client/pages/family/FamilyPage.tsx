@@ -4,7 +4,6 @@ import {
   House,
   Pencil,
   Plus,
-  RefreshCw,
   Trash2,
   UserMinus,
   UserPlus,
@@ -146,16 +145,6 @@ export function FamilyPage({
       <header className="family-heading">
         <h1>{t.title}</h1>
         <div className="family-actions">
-          <button
-            type="button"
-            className="family-icon-button"
-            aria-label={t.refresh}
-            title={t.refresh}
-            disabled={loading}
-            onClick={() => refresh()}
-          >
-            <RefreshCw size={17} aria-hidden="true" />
-          </button>
           <button
             type="button"
             className="family-primary"
