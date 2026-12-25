@@ -13,10 +13,12 @@ export function itemRepository(env: Env) {
         FROM request_item WHERE family_id = ? AND category_id = ? AND ${member} ORDER BY title`)
         .bind(family, categoryId, family, actor).all<RequestItem>()).results;
     },
-    async create(family: string, actor: string, input: RequestItemInput) {
-      return (await env.DB.prepare(`INSERT OR IGNORE INTO request_item (id, family_id, category_id, title, default_unit)
-        SELECT ?, ?, ?, ?, ? WHERE ${manager} AND ${category}`)
-        .bind(crypto.randomUUID(), family, input.categoryId, input.title, input.defaultUnit, family, actor, family, input.categoryId).run()).meta.changes === 1;
+    async create(family: string, actor: string, input: RequestItemInput, fromRequest = false) {
+      const id = crypto.randomUUID();
+      const result = await env.DB.prepare(`INSERT OR IGNORE INTO request_item (id, family_id, category_id, title, default_unit)
+        SELECT ?, ?, ?, ?, ? WHERE ${fromRequest ? member : manager} AND ${category}`)
+        .bind(id, family, input.categoryId, input.title, input.defaultUnit, family, actor, family, input.categoryId).run();
+      return result.meta.changes === 1 ? id : null;
     },
     async update(family: string, actor: string, id: string, input: RequestItemInput) {
       return (await env.DB.prepare(`UPDATE OR IGNORE request_item SET category_id = ?, title = ?, default_unit = ?

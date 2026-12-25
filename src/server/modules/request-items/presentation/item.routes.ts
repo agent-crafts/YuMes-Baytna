@@ -21,7 +21,14 @@ itemRoutes.post(base, requireAuth, requireWriteRequest, requireTenant, async c =
   const input = normalizeItem(await c.req.raw.json().catch(() => null));
   if (!input) return c.json({ error: "invalid_item" }, 400);
   const ok = await itemRepository(c.env).create(c.get("tenant").familyId, c.get("user").id, input);
-  return ok ? c.json({ created: true }, 201) : c.json({ error: "item_conflict" }, 409);
+  return ok ? c.json({ created: true, id: ok }, 201) : c.json({ error: "item_conflict" }, 409);
+});
+
+itemRoutes.post(base + "/from-request", requireAuth, requireWriteRequest, requireTenant, async c => {
+  const input = normalizeItem(await c.req.raw.json().catch(() => null));
+  if (!input) return c.json({ error: "invalid_item" }, 400);
+  const id = await itemRepository(c.env).create(c.get("tenant").familyId, c.get("user").id, input, true);
+  return id ? c.json({ id }, 201) : c.json({ error: "item_conflict" }, 409);
 });
 
 itemRoutes.patch(base + "/:itemId", requireAuth, requireWriteRequest, requireTenant, async c => {

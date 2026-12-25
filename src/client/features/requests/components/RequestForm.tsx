@@ -23,6 +23,11 @@ export function RequestForm({ item, familyId, busy, onClose, onSave, t, error }:
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [newItem, setNewItem] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState(false);
+  const createLock = useRef(false);
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false);
@@ -50,24 +55,39 @@ export function RequestForm({ item, familyId, busy, onClose, onSave, t, error }:
     return () => { if (node?.open) node.close(); };
   }, []);
 
+  async function createItem() {
+    if (createLock.current || !categoryId || newTitle.trim().length < 2) return;
+    createLock.current = true;
+    setCreating(true);
+    setCreateError(false);
+    try {
+      const title = newTitle.trim();
+      const result = await catalogApi.createFromRequest(familyId, { categoryId, title, defaultUnit: unit });
+      setItems(previous => [...previous, { id: result.id, familyId, categoryId, title, defaultUnit: unit }]);
+      setItemId(result.id);
+      setNewItem(false);
+      setNewTitle("");
+    } catch { setCreateError(true); }
+    finally { createLock.current = false; setCreating(false); }
+  }
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!busy && selected && !loading && !failed && Number(quantity) > 0 && Number(quantity) <= 999999) {
+    if (!busy && !creating && !newItem && selected && !loading && !failed && Number(quantity) > 0 && Number(quantity) <= 999999) {
       onSave({ itemId: selected.id, title: selected.title, quantity: Number(quantity), unit });
     }
   }
   return (
-    <dialog ref={dialog} className="family-dialog request-dialog" aria-labelledby={id} onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
+    <dialog ref={dialog} className="family-dialog request-dialog" aria-labelledby={id} onCancel={e => { e.preventDefault(); if (!busy && !creating) onClose(); }}>
       <form className="family-dialog-form" onSubmit={submit}>
         <h2 id={id}>{item ? t("Edit request", "تعديل الطلب") : t("New request", "طلب جديد")}</h2>
         <label className="family-field">{t("Category", "التصنيف")}
-          <select autoFocus required value={categoryId} disabled={busy} onChange={e => { setCategoryId(e.target.value); setItemId(""); setUnit("piece"); }}>
+          <select autoFocus required value={categoryId} disabled={busy || creating} onChange={e => { setCategoryId(e.target.value); setItemId(""); setUnit("piece"); setNewItem(false); setCreateError(false); }}>
             <option value="">{t("Select category", "اختر التصنيف")}</option>
             {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
           </select>
         </label>
         <label className="family-field">{t("Item", "الصنف")}
-          <select required value={itemId} disabled={busy || loading || !categoryId} onChange={e => {
+          <select required value={itemId} disabled={busy || creating || loading || !categoryId || newItem} onChange={e => {
             setItemId(e.target.value);
             const next = items.find(value => value.id === e.target.value);
             if (next) setUnit(next.defaultUnit);
@@ -76,6 +96,18 @@ export function RequestForm({ item, familyId, busy, onClose, onSave, t, error }:
             {items.filter(value => value.categoryId === categoryId).map(value => <option key={value.id} value={value.id}>{value.title}</option>)}
           </select>
         </label>
+        {categoryId && !loading && !failed && !newItem && <button type="button" disabled={busy || creating} onClick={() => { setNewItem(true); setNewTitle(""); setCreateError(false); }}>{t("Add new item", "إضافة صنف جديد")}</button>}
+        {newItem && <>
+          <label className="family-field">{t("New item name", "اسم الصنف الجديد")}
+            <input maxLength={160} value={newTitle} disabled={creating || busy} onChange={e => setNewTitle(e.target.value)} />
+          </label>
+          <small>{t("The selected unit will be the default for this item.", "الوحدة المحددة ستكون الوحدة الافتراضية للصنف.")}</small>
+          {createError && <p className="family-error" role="alert">{t("Unable to add item. Check for duplicates.", "تعذر إضافة الصنف. تحقق من عدم التكرار.")}</p>}
+          <div className="family-dialog-actions">
+            <button type="button" disabled={creating} onClick={() => setNewItem(false)}>{t("Cancel item", "إلغاء الصنف")}</button>
+            <button type="button" className="family-primary" disabled={creating || busy || newTitle.trim().length < 2} onClick={() => void createItem()}>{t("Add item", "إضافة الصنف")}</button>
+          </div>
+        </>}
         {failed && <p className="family-error" role="alert">{t("Unable to load catalog", "تعذر تحميل الأصناف")} <button type="button" onClick={() => setRevision(value => value + 1)}>{t("Retry", "إعادة المحاولة")}</button></p>}
         <div className="request-fields">
           <label className="family-field">{t("Quantity", "الكمية المطلوبة")}
@@ -90,7 +122,7 @@ export function RequestForm({ item, familyId, busy, onClose, onSave, t, error }:
         {error && <p className="family-error" role="alert">{error}</p>}
         <div className="family-dialog-actions">
           <button type="button" disabled={busy} onClick={onClose}>{t("Cancel", "إلغاء")}</button>
-          <button className="family-primary" disabled={busy || loading || failed || !selected} type="submit">{t("Save", "حفظ")}</button>
+          <button className="family-primary" disabled={busy || creating || newItem || loading || failed || !selected} type="submit">{t("Save", "حفظ")}</button>
         </div>
       </form>
     </dialog>

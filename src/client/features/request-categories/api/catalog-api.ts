@@ -13,6 +13,7 @@ async function call<T>(family: string, path: string, options?: RequestInit): Pro
 export const catalogApi = {
   categories: (family: string, signal: AbortSignal) => call<{ categories: RequestCategory[] }>(family, "request-categories", { signal }),
   items: (family: string, category: string, signal: AbortSignal) => call<{ items: RequestItem[] }>(family, "request-items?categoryId=" + encodeURIComponent(category), { signal }),
+  createFromRequest: (family: string, body: { categoryId: string; title: string; defaultUnit: string }) => call<{ id: string }>(family, "request-items/from-request", { method: "POST", body: JSON.stringify(body) }),
   save: (family: string, resource: string, id: string | undefined, body: unknown) => call(family, resource + (id ? "/" + encodeURIComponent(id) : ""), { method: id ? "PATCH" : "POST", body: JSON.stringify(body) }),
   remove: (family: string, resource: string, id: string) => call(family, resource + "/" + encodeURIComponent(id), { method: "DELETE" }),
 };
