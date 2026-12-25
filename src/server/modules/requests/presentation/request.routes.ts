@@ -9,7 +9,7 @@ import type { RequestAction, RequestListResponse } from "../../../../shared/cont
 
 async function title(request: Request) {
   const body: unknown = await request.json().catch(() => null);
-  return body && typeof body === "object" && "title" in body ? body.title : undefined;
+  return body;
 }
 export function createRequestRoutes(deps: {
   authenticate: MiddlewareHandler<AppEnv>;
