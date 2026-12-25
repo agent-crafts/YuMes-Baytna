@@ -27,7 +27,7 @@ export function itemRepository(env: Env) {
     },
     async remove(family: string, actor: string, id: string) {
       return (await env.DB.prepare(`DELETE FROM request_item WHERE family_id = ? AND id = ? AND ${manager}
-        AND NOT EXISTS (SELECT 1 FROM family_request r WHERE r.family_id = request_item.family_id AND (r.item_id = request_item.id OR (r.item_id IS NULL AND r.title = request_item.title COLLATE NOCASE)))`)
+        AND NOT EXISTS (SELECT 1 FROM family_request r WHERE r.family_id = request_item.family_id AND r.item_id = request_item.id)`)
         .bind(family, id, family, actor).run()).meta.changes === 1;
     },
   };

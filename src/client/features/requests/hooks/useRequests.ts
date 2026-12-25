@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FamilyRequest, RequestCatalogItem, RequestStatus } from "../../../../shared/contracts/requests";
+import type { FamilyRequest, RequestStatus } from "../../../../shared/contracts/requests";
 import { requestApi, RequestApiError } from "../api/request-api";
 export function useRequests(familyId: string, status: RequestStatus, categoryId?: string) {
   const [requests, setRequests] = useState<FamilyRequest[]>([]);
-  const [catalog, setCatalog] = useState<RequestCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<"load" | "save" | "conflict" | null>(null);
@@ -17,9 +16,9 @@ export function useRequests(familyId: string, status: RequestStatus, categoryId?
     setLoading(true);
     try {
       const result = await requestApi.list(familyId, status, next.signal, categoryId);
-      if (!next.signal.aborted) { setRequests(result.requests); setCatalog(result.catalog); setError(null); }
+      if (!next.signal.aborted) { setRequests(result.requests); setError(null); }
     } catch {
-      if (!next.signal.aborted) { setRequests([]); setCatalog([]); setError("load"); }
+      if (!next.signal.aborted) { setRequests([]); setError("load"); }
     } finally { if (!next.signal.aborted) setLoading(false); }
   }, [familyId, status, categoryId]);
   useEffect(() => {
@@ -41,5 +40,5 @@ export function useRequests(familyId: string, status: RequestStatus, categoryId?
       } else setError("save");
     } finally { lock.current = false; if (active.current) setBusy(false); }
   }
-  return { requests, catalog, loading, busy, error, load, mutate };
+  return { requests, loading, busy, error, load, mutate };
 }

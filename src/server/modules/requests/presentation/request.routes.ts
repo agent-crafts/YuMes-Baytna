@@ -26,8 +26,8 @@ export function createRequestRoutes(deps: {
     if (status !== "open" && status !== "purchased") return c.json({ error: "invalid_status" }, 400);
     const categoryId = c.req.query("categoryId");
     if (categoryId !== undefined && (!categoryId.trim() || categoryId.length > 128)) return c.json({ error: "invalid_category" }, 400);
-    const [requests, catalog] = await Promise.all([service.list(family, actor, status, categoryId), service.catalog(family, actor)]);
-    return c.json<RequestListResponse>({ requests, catalog });
+    const requests = await service.list(family, actor, status, categoryId);
+    return c.json<RequestListResponse>({ requests });
   });
   routes.post(base, deps.authenticate, requireWriteRequest, deps.tenant, async c => {
     const result = await deps.service(c.env).create(c.get("tenant").familyId, c.get("user").id, await input(c.req.raw));
