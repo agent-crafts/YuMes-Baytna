@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, useId, type FormEvent } from "react";
 import type { FamilyRequest, RequestInput, RequestCatalogItem } from "../../../../shared/contracts/requests";
 import { units } from "../request-copy";
 
-export function RequestForm({ item, catalog, busy, onClose, onSave, t }: {
+export function RequestForm({ item, catalog, busy, onClose, onSave, t, error }: {
   item: FamilyRequest | null;
+  error?: string | null;
   catalog: RequestCatalogItem[];
   busy: boolean;
   onClose: () => void;
@@ -48,6 +49,7 @@ export function RequestForm({ item, catalog, busy, onClose, onSave, t }: {
             </select>
           </label>
         </div>
+        {error && <p className="family-error" role="alert">{error}</p>}
         <div className="family-dialog-actions">
           <button type="button" disabled={busy} onClick={onClose}>{t("Cancel", "إلغاء")}</button>
           <button className="family-primary" disabled={busy} type="submit">{t("Save", "حفظ")}</button>

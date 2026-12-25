@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ResponsiveTable, type TableColumn } from "../../../components/ResponsiveTable";
 import { PAGE_SIZES } from "../../../../shared/pagination";
 import { units } from "../request-copy";
@@ -13,12 +13,13 @@ import { useRequests } from "../hooks/useRequests";
 import type { Locale } from "../../../i18n";
 import "../requests.css";
 
-export function EntityRequests({ familyId, familyName, currentUserId, locale }: {
-  familyId: string; familyName: string; currentUserId: string; locale: Locale;
+export function EntityRequests({ familyId, familyName, currentUserId, locale, revision = 0 }: {
+  familyId: string; familyName: string; currentUserId: string; locale: Locale; revision?: number;
 }) {
   const t = (en: string, ar: string) => locale === "ar" ? ar : en;
   const [filter, setFilter] = useState<FamilyRequest["status"]>("open");
   const { requests, catalog, loading, busy, error, load, mutate } = useRequests(familyId, filter);
+  useEffect(() => { if (revision > 0) void load(); }, [revision, load]);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
   const [purchasing, setPurchasing] = useState<FamilyRequest | null>(null);
   const [deleting, setDeleting] = useState<FamilyRequest | null>(null);
