@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FamilyRequest, RequestCatalogItem } from "../../../../shared/contracts/requests";
+import type { FamilyRequest, RequestCatalogItem, RequestStatus } from "../../../../shared/contracts/requests";
 import { requestApi, RequestApiError } from "../api/request-api";
-export function useRequests(familyId: string) {
+export function useRequests(familyId: string, status: RequestStatus) {
   const [requests, setRequests] = useState<FamilyRequest[]>([]);
   const [catalog, setCatalog] = useState<RequestCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -16,12 +16,12 @@ export function useRequests(familyId: string) {
     controller.current = next;
     setLoading(true);
     try {
-      const result = await requestApi.list(familyId, next.signal);
+      const result = await requestApi.list(familyId, status, next.signal);
       if (!next.signal.aborted) { setRequests(result.requests); setCatalog(result.catalog); setError(null); }
     } catch {
       if (!next.signal.aborted) { setRequests([]); setCatalog([]); setError("load"); }
     } finally { if (!next.signal.aborted) setLoading(false); }
-  }, [familyId]);
+  }, [familyId, status]);
   useEffect(() => {
     active.current = true;
     void load();

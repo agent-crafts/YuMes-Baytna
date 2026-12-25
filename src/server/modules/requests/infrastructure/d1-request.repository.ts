@@ -7,8 +7,8 @@ export function createD1RequestRepository(env: Env): RequestRepository {
     async catalog(familyId, actorId) {
       return (await env.DB.prepare(sql.LIST_CATALOG).bind(familyId, familyId, actorId).all<RequestCatalogItem>()).results;
     },
-    async list(familyId, actorId) {
-      return (await env.DB.prepare(sql.LIST_REQUESTS).bind(familyId, familyId, actorId).all<FamilyRequest>()).results;
+    async list(familyId, actorId, status) {
+      return (await env.DB.prepare(sql.LIST_REQUESTS).bind(familyId, status, familyId, actorId).all<FamilyRequest>()).results;
     },
     async create(familyId, actorId, input) {
       const result = await env.DB.prepare(sql.CREATE_REQUEST).bind(crypto.randomUUID(), familyId, actorId, input.title, input.quantity, input.unit, familyId, actorId).run();

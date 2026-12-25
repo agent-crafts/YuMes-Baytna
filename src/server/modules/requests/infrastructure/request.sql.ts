@@ -8,7 +8,7 @@ export const LIST_REQUESTS = `
  r.purchased_by AS purchasedById, purchaser.name AS purchasedByName
  FROM family_request r JOIN "user" requester ON requester.id = r.requested_by
  LEFT JOIN "user" purchaser ON purchaser.id = r.purchased_by
- WHERE r.family_id = ? AND ${activeMember} ORDER BY r.created_at DESC, r.id DESC
+ WHERE r.family_id = ? AND r.status = ? AND ${activeMember} ORDER BY r.created_at DESC, r.id DESC
 `;
 export const CREATE_REQUEST = `INSERT INTO family_request (id, family_id, requested_by, title, quantity, unit)
  SELECT ?, ?, ?, ?, ?, ? WHERE ${activeMember}`;

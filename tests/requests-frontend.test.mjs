@@ -16,7 +16,8 @@ test('request API encodes tenant and request identifiers and exposes conflicts',
     await requestApi.purchase('f','r');
     assert.equal(calls[1].url,'/api/families/f/requests/r/purchased');
     const controller = new AbortController();
-    await requestApi.list('f',controller.signal);
+    await requestApi.list('f','purchased',controller.signal);
+    assert.equal(calls[2].url,'/api/families/f/requests?status=purchased');
     assert.equal(calls[2].options.signal,controller.signal);
     assert.equal(calls[2].options.cache,'no-store');
   } finally { globalThis.fetch = original; }

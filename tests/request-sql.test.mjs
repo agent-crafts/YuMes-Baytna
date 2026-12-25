@@ -21,8 +21,9 @@ test('atomic state and tenant guards execute against real SQLite', () => {
     assert.equal(run(sql.PURCHASE_REQUEST,'owner','r','f','f','owner'),0);
     assert.equal(run(sql.EDIT_REQUEST,'Tea',1,'pack','r','f','f','owner','owner'),0);
     assert.equal(run(sql.DELETE_REQUEST,'r','f','f','owner','owner'),0);
-    assert.equal(db.prepare(sql.LIST_REQUESTS).all('f','f','other').length,0);
-    const row = db.prepare(sql.LIST_REQUESTS).get('f','f','owner');
+    assert.equal(db.prepare(sql.LIST_REQUESTS).all('f','purchased','f','other').length,0);
+    assert.equal(db.prepare(sql.LIST_REQUESTS).all('f','open','f','owner').length,0);
+    const row = db.prepare(sql.LIST_REQUESTS).get('f','purchased','f','owner');
     assert.equal(row.quantity,2); assert.equal(row.unit,'liter'); assert.ok(row.createdAt > 0);
     assert.deepEqual(db.prepare(sql.LIST_CATALOG).all('f','f','owner').map(x=>x.title),['Milk']);
     assert.equal(db.prepare(sql.LIST_CATALOG).all('f','f','other').length,0);

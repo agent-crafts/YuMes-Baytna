@@ -32,6 +32,10 @@ test('request HTTP authorization, validation and conflict mapping', async () => 
   assert.equal((await req('/f/requests','POST',{title:'Milk'},{Authorization:'test'})).status,415);
   assert.equal(calls.length,0);
   assert.deepEqual(await (await req('/f/requests')).json(),{requests:[],catalog:[]});
+  assert.deepEqual(calls.at(-1),['f','u','open']);
+  assert.equal((await req('/f/requests?status=purchased')).status,200);
+  assert.deepEqual(calls.at(-1),['f','u','purchased']);
+  assert.equal((await req('/f/requests?status=all')).status,400);
   assert.equal((await req('/f/requests','POST',{title:'x'})).status,400);
   assert.equal((await req('/f/requests','POST',{title:'Milk'})).status,201);
   assert.equal((await req('/f/requests/r/claim','POST',{})).status,404);

@@ -17,11 +17,11 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
   familyId: string; familyName: string; currentUserId: string; locale: Locale;
 }) {
   const t = (en: string, ar: string) => locale === "ar" ? ar : en;
-  const { requests, catalog, loading, busy, error, load, mutate } = useRequests(familyId);
+  const [filter, setFilter] = useState<FamilyRequest["status"]>("open");
+  const { requests, catalog, loading, busy, error, load, mutate } = useRequests(familyId, filter);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
   const [purchasing, setPurchasing] = useState<FamilyRequest | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | FamilyRequest["status"]>("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
@@ -30,9 +30,9 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
     { key: "purchased", label: t("Purchased", "تم الشراء") },
   ] as const;
   function save(input: RequestInput) {
-    void mutate(() => editing ? requestApi.edit(familyId, editing.id, input) : requestApi.create(familyId, input), () => setEditing(undefined));
+    void mutate(() => editing ? requestApi.edit(familyId, editing.id, input) : requestApi.create(familyId, input), () => { setEditing(undefined); setFilter("open"); setPage(1); });
   }
-  const visible = requests.filter(r => (filter === "all" || r.status === filter) &&
+  const visible = requests.filter(r => r.status === filter &&
     (r.title + " " + r.id).toLocaleLowerCase(locale).includes(search.trim().toLocaleLowerCase(locale)));
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -55,8 +55,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
       <div className="request-panel">
         <div className="request-list-heading">
           <input type="search" aria-label={t("Search", "بحث")} placeholder={t("Search item or request ID", "البحث بالصنف أو رقم الطلب")} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
-          <select aria-label={t("Status", "الحالة")} value={filter} onChange={e => { setFilter(e.target.value as typeof filter); setPage(1); }}>
-            <option value="all">{t("All statuses", "جميع الحالات")}</option>
+          <select disabled={busy} aria-label={t("Status", "الحالة")} value={filter} onChange={e => { setFilter(e.target.value as typeof filter); setPage(1); }}>
             {statuses.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
         </div>
