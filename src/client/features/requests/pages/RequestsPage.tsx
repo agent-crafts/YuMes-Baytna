@@ -35,10 +35,9 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const columns: TableColumn<FamilyRequest>[] = [
-    { key: "identity", header: t("Item / ID", "الصنف / رقم الطلب"), mobileHeaderFull: true, cell: item => <div className="family-member-identity"><span><strong><bdi>{item.title}</bdi></strong><small className="request-id" title={item.id}>{item.id}</small></span></div> },
+    { key: "identity", header: t("Item / Requested by", "الصنف / مقدم الطلب"), mobileHeaderFull: true, cell: item => <div className="family-member-identity"><span><strong><bdi>{item.title}</bdi></strong><small className="request-id" title={item.requestedByName}><bdi>{item.requestedByName}</bdi></small></span></div> },
     { key: "quantity", header: t("Quantity", "الكمية"), cell: item => <>{item.quantity} {units.find(u => u[0] === item.unit)?.[locale === "ar" ? 2 : 1] ?? item.unit}</> },
     { key: "status", header: t("Status", "الحالة"), cell: item => <span className={"family-role entity-request-status " + item.status}>{statuses.find(s => s.key === item.status)?.label}</span> },
-    { key: "owner", header: t("Requested by", "بواسطة"), cell: item => <bdi>{item.requestedByName}</bdi> },
     { key: "date", header: t("Created", "تاريخ الإضافة"), cell: item => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(item.createdAt * 1000) },
     { key: "actions", header: t("Actions", "الإجراءات"), cell: item => <RequestCard {...{ item, currentUserId, deleting, busy, t }}
       onAction={action => void mutate(() => requestApi[action](familyId, item.id))}
@@ -63,8 +62,8 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
         {error && <p className="family-error" role="alert">{error === "conflict" ? t("Request changed. Try again.", "تم تغيير الطلب. حاول مجدداً.") : t("Request operation failed.", "تعذر تنفيذ العملية.")} <button disabled={busy} onClick={() => void load()}>{t("Refresh", "تحديث")}</button></p>}
         <ResponsiveTable locale={locale} label={t("Requests", "الطلبات")} columns={columns}
           rows={visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey={item => item.id}
-          columnTemplate="minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.8fr)"
-          mobileLayout={{ columns: "minmax(0, 1fr) minmax(0, 1fr)", areas: '"identity status" "quantity owner" "date date" "actions actions"' }}
+          columnTemplate="minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.8fr)"
+          mobileLayout={{ columns: "minmax(0, 1fr) minmax(0, 1fr)", areas: '"identity status" "quantity date" "actions actions"' }}
           loading={loading} empty={t("No matching requests", "لا توجد طلبات مطابقة")}
           pagination={{ page: currentPage, pageSize, totalItems: visible.length, totalPages, sizes: PAGE_SIZES, onPageChange: setPage, onPageSizeChange: size => { setPageSize(size); setPage(1); } }}
           className="family-member-table" />
