@@ -4,8 +4,7 @@ import { isAuthConfigured, type AppEnv } from './env';
 import { createAuth } from './core/auth/auth';
 import { requireAuth } from './core/middleware/require-auth';
 import { familyRoutes } from './modules/families/family.routes';
-import { userRoutes } from './modules/users/user.routes';
-import { appAdminRoutes } from './modules/users/app-admin.routes';
+import { userRoutes, appAdminRoutes } from './modules/users';
 import { listUserFamilies } from './modules/families/family.repository';
 
 export const app = new Hono<AppEnv>();
