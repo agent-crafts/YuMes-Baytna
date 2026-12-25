@@ -1,0 +1,18 @@
+import type { RequestCategory } from "../../../../shared/contracts/request-categories";
+import type { RequestItem } from "../../../../shared/contracts/request-items";
+
+async function call<T>(family: string, path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch("/api/families/" + encodeURIComponent(family) + "/" + path, {
+    credentials: "same-origin",
+    ...options,
+    headers: { "Content-Type": "application/json" },
+  });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json() as Promise<T>;
+}
+export const catalogApi = {
+  categories: (family: string, signal: AbortSignal) => call<{ categories: RequestCategory[] }>(family, "request-categories", { signal }),
+  items: (family: string, category: string, signal: AbortSignal) => call<{ items: RequestItem[] }>(family, "request-items?categoryId=" + encodeURIComponent(category), { signal }),
+  save: (family: string, resource: string, id: string | undefined, body: unknown) => call(family, resource + (id ? "/" + encodeURIComponent(id) : ""), { method: id ? "PATCH" : "POST", body: JSON.stringify(body) }),
+  remove: (family: string, resource: string, id: string) => call(family, resource + "/" + encodeURIComponent(id), { method: "DELETE" }),
+};

@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   ClipboardList,
+  Tags,
   ShoppingCart,
   Wallet,
   CreditCard,
@@ -27,6 +28,7 @@ export const routes: readonly NavRoute[] = [
     icon: ClipboardList,
     group: "needsGroup",
   },
+  { path: "/request-catalog", label: "requestCatalog", icon: Tags, group: "needsGroup" },
   {
     path: "/shopping",
     label: "shopping",
