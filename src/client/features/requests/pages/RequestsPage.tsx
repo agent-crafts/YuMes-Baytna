@@ -64,7 +64,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
         <ResponsiveTable locale={locale} label={t("Requests", "الطلبات")} columns={columns}
           rows={visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey={item => item.id}
           columnTemplate="minmax(0, 1.8fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.8fr)"
-          mobileLayout={{ columns: "minmax(0, 1fr) minmax(0, 1fr)", areas: '"identity status" "quantity quantity" "actions actions"' }}
+          mobileLayout={{ columns: "minmax(0, 1fr) auto", areas: '"identity status" "quantity actions"' }}
           loading={loading} empty={t("No matching requests", "لا توجد طلبات مطابقة")}
           pagination={{ page: currentPage, pageSize, totalItems: visible.length, totalPages, sizes: PAGE_SIZES, onPageChange: setPage, onPageSizeChange: size => { setPageSize(size); setPage(1); } }}
           className="family-member-table" />
