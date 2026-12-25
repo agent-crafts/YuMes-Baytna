@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ResponsiveTable, type TableColumn } from "../../../components/ResponsiveTable";
 import { PAGE_SIZES } from "../../../../shared/pagination";
+import { catalogApi } from "../../request-categories/api/catalog-api";
+import type { RequestCategory } from "../../../../shared/contracts/request-categories";
 import { units } from "../request-copy";
 import "../../families/family.css";
 import { Plus } from "lucide-react";
@@ -18,7 +20,19 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale, re
 }) {
   const t = (en: string, ar: string) => locale === "ar" ? ar : en;
   const [filter, setFilter] = useState<FamilyRequest["status"]>("open");
-  const { requests, loading, busy, error, load, mutate } = useRequests(familyId, filter);
+  const [categoryId, setCategoryId] = useState("");
+  const [categories, setCategories] = useState<RequestCategory[]>([]);
+  const [categoryFailed, setCategoryFailed] = useState(false);
+  const [categoryRevision, setCategoryRevision] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setCategoryFailed(false);
+    void catalogApi.categories(familyId, controller.signal).then(result => {
+      if (!controller.signal.aborted) setCategories(result.categories);
+    }).catch(() => { if (!controller.signal.aborted) setCategoryFailed(true); });
+    return () => controller.abort();
+  }, [familyId, categoryRevision]);
+  const { requests, loading, busy, error, load, mutate } = useRequests(familyId, filter, categoryId || undefined);
   useEffect(() => { if (revision > 0) void load(); }, [revision, load]);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
   const [purchasing, setPurchasing] = useState<FamilyRequest | null>(null);
@@ -31,9 +45,9 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale, re
     { key: "purchased", label: t("Purchased", "تم الشراء") },
   ] as const;
   function save(input: RequestInput) {
-    void mutate(() => editing ? requestApi.edit(familyId, editing.id, input) : requestApi.create(familyId, input), () => { setEditing(undefined); setFilter("open"); setPage(1); });
+    void mutate(() => editing ? requestApi.edit(familyId, editing.id, input) : requestApi.create(familyId, input), () => { setEditing(undefined); setCategoryId(""); setFilter("open"); setPage(1); });
   }
-  const visible = requests.filter(r => r.status === filter &&
+  const visible = requests.filter(r => r.status === filter && (!categoryId || r.categoryId === categoryId) &&
     (r.title + " " + r.id).toLocaleLowerCase(locale).includes(search.trim().toLocaleLowerCase(locale)));
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
   const currentPage = Math.min(page, totalPages);

@@ -13,7 +13,7 @@ async function send<T>(familyId: string, suffix = "", method = "GET", body?: unk
 }
 const id = (value: string) => "/" + encodeURIComponent(value);
 export const requestApi = {
-  list: (family: string, status: RequestStatus = "open", signal?: AbortSignal) => send<RequestListResponse>(family, "?status=" + status, "GET", undefined, signal),
+  list: (family: string, status: RequestStatus = "open", signal?: AbortSignal, categoryId?: string) => send<RequestListResponse>(family, "?status=" + status + (categoryId ? "&categoryId=" + encodeURIComponent(categoryId) : ""), "GET", undefined, signal),
   create: (family: string, input: RequestInput) => send(family, "", "POST", input),
   edit: (family: string, request: string, input: RequestInput) => send(family, id(request), "PATCH", input),
   delete: (family: string, request: string) => send(family, id(request), "DELETE"),
