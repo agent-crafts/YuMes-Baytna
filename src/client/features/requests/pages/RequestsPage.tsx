@@ -18,7 +18,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale, re
 }) {
   const t = (en: string, ar: string) => locale === "ar" ? ar : en;
   const [filter, setFilter] = useState<FamilyRequest["status"]>("open");
-  const { requests, catalog, loading, busy, error, load, mutate } = useRequests(familyId, filter);
+  const { requests, loading, busy, error, load, mutate } = useRequests(familyId, filter);
   useEffect(() => { if (revision > 0) void load(); }, [revision, load]);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
   const [purchasing, setPurchasing] = useState<FamilyRequest | null>(null);
@@ -74,7 +74,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale, re
       {deleting && <PurchaseConfirmation action="delete" item={deleting} busy={busy} error={error} t={t}
         onClose={() => setDeleting(null)}
         onConfirm={() => void mutate(() => requestApi.delete(familyId, deleting.id), () => setDeleting(null))} />}
-      {editing !== undefined && <RequestForm item={editing} {...{ catalog, busy, t }} onClose={() => setEditing(undefined)} onSave={save} />}
+      {editing !== undefined && <RequestForm item={editing} {...{ familyId, busy, t }} onClose={() => setEditing(undefined)} onSave={save} />}
     </div>
   );
 }
