@@ -13,7 +13,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
   familyId: string; familyName: string; currentUserId: string; locale: Locale;
 }) {
   const t = (en: string, ar: string) => locale === "ar" ? ar : en;
-  const { requests, loading, busy, error, load, mutate } = useRequests(familyId);
+  const { requests, catalog, loading, busy, error, load, mutate } = useRequests(familyId);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | FamilyRequest["status"]>("all");
@@ -60,7 +60,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
         </div>
         <footer className="request-table-footer">{t("Showing", "عرض")} {visible.length} / {requests.length}</footer>
       </section>
-      {editing !== undefined && <RequestForm item={editing} {...{ requests, busy, t }} onClose={() => setEditing(undefined)} onSave={save} />}
+      {editing !== undefined && <RequestForm item={editing} {...{ catalog, busy, t }} onClose={() => setEditing(undefined)} onSave={save} />}
     </div>
   );
 }

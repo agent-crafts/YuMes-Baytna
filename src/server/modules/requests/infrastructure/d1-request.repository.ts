@@ -1,9 +1,12 @@
 import type { Env } from "../../../env";
-import type { FamilyRequest } from "../../../../shared/contracts/requests";
+import type { FamilyRequest, RequestCatalogItem } from "../../../../shared/contracts/requests";
 import type { RequestRepository } from "../application/request.repository";
 import * as sql from "./request.sql";
 export function createD1RequestRepository(env: Env): RequestRepository {
   return {
+    async catalog(familyId, actorId) {
+      return (await env.DB.prepare(sql.LIST_CATALOG).bind(familyId, familyId, actorId).all<RequestCatalogItem>()).results;
+    },
     async list(familyId, actorId) {
       return (await env.DB.prepare(sql.LIST_REQUESTS).bind(familyId, familyId, actorId).all<FamilyRequest>()).results;
     },

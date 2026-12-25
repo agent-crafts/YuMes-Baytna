@@ -24,3 +24,5 @@ export const PURCHASE_REQUEST = `UPDATE family_request SET status = 'purchased',
 export const EDIT_REQUEST = `UPDATE family_request SET title = ?, quantity = ?, unit = ?
  WHERE ${scope} AND status = 'open' AND requested_by = ?`;
 export const DELETE_REQUEST = `DELETE FROM family_request WHERE ${scope} AND status = 'open' AND requested_by = ?`;
+
+export const LIST_CATALOG = `SELECT title, unit FROM family_request_item WHERE family_id = ? AND ${activeMember} ORDER BY title`;

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, useId, type FormEvent } from "react";
-import type { FamilyRequest, RequestInput } from "../../../../shared/contracts/requests";
+import type { FamilyRequest, RequestInput, RequestCatalogItem } from "../../../../shared/contracts/requests";
 import { units } from "../request-copy";
 
-export function RequestForm({ item, requests, busy, onClose, onSave, t }: {
+export function RequestForm({ item, catalog, busy, onClose, onSave, t }: {
   item: FamilyRequest | null;
-  requests: FamilyRequest[];
+  catalog: RequestCatalogItem[];
   busy: boolean;
   onClose: () => void;
   onSave: (input: RequestInput) => void;
@@ -20,7 +20,7 @@ export function RequestForm({ item, requests, busy, onClose, onSave, t }: {
     node?.showModal();
     return () => { if (node?.open) node.close(); };
   }, []);
-  const suggestions = [...new Map(requests.map(r => [r.title, r])).values()]
+  const suggestions = catalog
     .filter(r => r.title !== title && r.title.toLowerCase().includes(title.toLowerCase())).slice(0, 6);
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -36,7 +36,7 @@ export function RequestForm({ item, requests, busy, onClose, onSave, t }: {
           <input autoFocus required minLength={2} maxLength={160} value={title} disabled={busy} onChange={e => setTitle(e.target.value)} autoComplete="off" />
         </label>
         {suggestions.length > 0 && <div className="request-suggestions">
-          {suggestions.map(r => <button key={r.id} type="button" disabled={busy} onClick={() => { setTitle(r.title); setUnit(r.unit); }}>{r.title}</button>)}
+          {suggestions.map(r => <button key={r.title} type="button" disabled={busy} onClick={() => { setTitle(r.title); setUnit(r.unit); }}>{r.title}</button>)}
         </div>}
         <div className="request-fields">
           <label className="family-field">{t("Quantity", "الكمية المطلوبة")}

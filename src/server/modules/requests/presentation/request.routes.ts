@@ -7,7 +7,7 @@ import { createRequestService } from "../application/request.service";
 import { createD1RequestRepository } from "../infrastructure/d1-request.repository";
 import type { RequestAction, RequestListResponse } from "../../../../shared/contracts/requests";
 
-async function title(request: Request) {
+async function input(request: Request) {
   const body: unknown = await request.json().catch(() => null);
   return body;
 }
@@ -19,16 +19,20 @@ export function createRequestRoutes(deps: {
   const routes = new Hono<AppEnv>();
   const base = "/:familyId/requests";
   routes.get(base, deps.authenticate, deps.tenant, async c => {
-    return c.json<RequestListResponse>({ requests: await deps.service(c.env).list(c.get("tenant").familyId, c.get("user").id) });
+    const service = deps.service(c.env);
+    const family = c.get("tenant").familyId;
+    const actor = c.get("user").id;
+    const [requests, catalog] = await Promise.all([service.list(family, actor), service.catalog(family, actor)]);
+    return c.json<RequestListResponse>({ requests, catalog });
   });
   routes.post(base, deps.authenticate, requireWriteRequest, deps.tenant, async c => {
-    const result = await deps.service(c.env).create(c.get("tenant").familyId, c.get("user").id, await title(c.req.raw));
+    const result = await deps.service(c.env).create(c.get("tenant").familyId, c.get("user").id, await input(c.req.raw));
     if (result === "invalid_request") return c.json({ error: result }, 400);
     if (result === "forbidden") return c.json({ error: result }, 403);
     return c.json({ created: true }, 201);
   });
   const mutate = (action: RequestAction): MiddlewareHandler<AppEnv> => async c => {
-    const result = await deps.service(c.env).transition(c.get("tenant").familyId, c.get("user").id, c.req.param("requestId") ?? "", action, action === "edit" ? await title(c.req.raw) : undefined);
+    const result = await deps.service(c.env).transition(c.get("tenant").familyId, c.get("user").id, c.req.param("requestId") ?? "", action, action === "edit" ? await input(c.req.raw) : undefined);
     if (result === "invalid_request") return c.json({ error: result }, 400);
     if (result === "request_conflict") return c.json({ error: result }, 409);
     return c.json(action === "delete" ? { deleted: true } : { updated: true });

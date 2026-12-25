@@ -18,6 +18,7 @@ test('request HTTP authorization, validation and conflict mapping', async () => 
     authenticate: async (c,next) => { if (!c.req.header('Authorization')) return c.json({error:'unauthorized'},401); c.set('user',{id:'u'}); await next(); },
     tenant: async (c,next) => { if (c.req.param('familyId') !== 'f') return c.json({error:'forbidden'},403); c.set('tenant',{familyId:'f',role:'member'}); await next(); },
     service: () => ({
+      catalog: async () => [],
       list: async (...args) => { calls.push(args); return []; },
       create: async (...args) => { calls.push(args); return args[2]?.title === 'Milk' ? 'ok' : 'invalid_request'; },
       transition: async (...args) => { calls.push(args); return args[3] === 'release' ? 'ok' : 'request_conflict'; },
@@ -30,7 +31,7 @@ test('request HTTP authorization, validation and conflict mapping', async () => 
   assert.equal((await req('/f/requests','POST',{title:'Milk'},{...headers,Origin:'https://evil.example'})).status,403);
   assert.equal((await req('/f/requests','POST',{title:'Milk'},{Authorization:'test'})).status,415);
   assert.equal(calls.length,0);
-  assert.deepEqual(await (await req('/f/requests')).json(),{requests:[]});
+  assert.deepEqual(await (await req('/f/requests')).json(),{requests:[],catalog:[]});
   assert.equal((await req('/f/requests','POST',{title:'x'})).status,400);
   assert.equal((await req('/f/requests','POST',{title:'Milk'})).status,201);
   assert.equal((await req('/f/requests/r/claim','POST',{})).status,409);

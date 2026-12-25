@@ -6,6 +6,7 @@ export type FamilyRequest = {
   purchasedById: string | null; purchasedByName: string | null;
 };
 export type RequestAction = "claim" | "release" | "purchase" | "edit" | "delete";
-export type RequestListResponse = { requests: FamilyRequest[] };
+export type RequestCatalogItem = { title: string; unit: string };
+export type RequestListResponse = { requests: FamilyRequest[]; catalog: RequestCatalogItem[] };
 
 export type RequestInput = { title: string; quantity: number; unit: string };

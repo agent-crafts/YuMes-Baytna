@@ -3,6 +3,7 @@ import type { RequestAction } from "../../../../shared/contracts/requests";
 import { normalizeInput } from "../domain/request.ts";
 export function createRequestService(repository: RequestRepository) {
   return {
+    catalog: (familyId: string, actorId: string) => repository.catalog(familyId, actorId),
     list: (familyId: string, actorId: string) => repository.list(familyId, actorId),
     async create(familyId: string, actorId: string, raw: unknown) {
       const input = normalizeInput(raw);
@@ -12,7 +13,7 @@ export function createRequestService(repository: RequestRepository) {
     async transition(familyId: string, actorId: string, id: string, action: RequestAction, raw?: unknown) {
       const input = action === "edit" ? normalizeInput(raw) : undefined;
       if (input === null) return "invalid_request" as const;
-      return await repository.transition(familyId, actorId, id, action, input) ? "ok" as const : "request_conflict" as const;
+      return await repository.transition(familyId, actorId, id, action, input ?? undefined) ? "ok" as const : "request_conflict" as const;
     },
   };
 }
