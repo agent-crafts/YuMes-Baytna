@@ -113,6 +113,7 @@ export function App({
       </a>
 
       <Sidebar
+        workspace={familyWorkspace}
         locale={locale}
         isAppAdmin={viewer?.appRole === "admin"}
         collapsed={collapsed}
@@ -122,6 +123,7 @@ export function App({
 
       <div className="shell">
         <MobileHeader
+          workspace={familyWorkspace}
           isAppAdmin={viewer?.appRole === "admin"}
           locale={locale}
           accountMenu={

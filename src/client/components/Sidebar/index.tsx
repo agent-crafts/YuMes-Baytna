@@ -5,15 +5,19 @@ import { Brand } from '../../../components/Brand';
 import { VERSION } from '../../../shared/version';
 import { messages, type Locale } from '../../i18n';
 import { routes, navGroups } from '../../routes';
+import type { FamilyWorkspace } from '../../features/families/hooks/useFamilyWorkspace';
+import './family-selector.css';
 
 export function Sidebar({
   locale,
+  workspace,
   collapsed,
   isAppAdmin,
   onToggle,
   onNavigate,
 }: {
   locale: Locale;
+  workspace: FamilyWorkspace;
   collapsed: boolean;
   isAppAdmin: boolean;
   onToggle: () => void;
@@ -34,7 +38,7 @@ export function Sidebar({
         <Brand locale={locale} />
       </Link>
 
-      <Navigation locale={locale} isAppAdmin={isAppAdmin} onNavigate={onNavigate} />
+      <Navigation locale={locale} workspace={workspace} isAppAdmin={isAppAdmin} onNavigate={onNavigate} />
 
       <div className="sidebar-footer">
         <small className="sidebar-version">v{VERSION}</small>
@@ -54,11 +58,29 @@ export function Sidebar({
   );
 }
 
-export function Navigation({ locale, isAppAdmin, onNavigate }: { locale: Locale; isAppAdmin: boolean; onNavigate: () => void }) {
+export function Navigation({ locale, workspace, isAppAdmin, onNavigate }: { locale: Locale; workspace: FamilyWorkspace; isAppAdmin: boolean; onNavigate: () => void }) {
   const t = messages[locale];
 
   return (
     <nav aria-label={t.navigation}>
+      <div className="sidebar-family-selector">
+        <select
+          aria-label={locale === 'ar' ? 'اختيار الكيان' : 'Select entity'}
+          title={workspace.selected?.name}
+          value={workspace.selected?.id ?? ''}
+          disabled={workspace.loading || workspace.failed || !workspace.families.length}
+          onChange={event => workspace.select(event.target.value)}
+        >
+          {!workspace.selected && (
+            <option value="">
+              {workspace.loading ? (locale === 'ar' ? 'جاري التحميل…' : 'Loading…') : workspace.failed ? (locale === 'ar' ? 'تعذر تحميل الكيانات' : 'Unable to load entities') : (locale === 'ar' ? 'لا توجد كيانات' : 'No entities')}
+            </option>
+          )}
+          {workspace.families.map(family => (
+            <option key={family.id} value={family.id}>{family.name}</option>
+          ))}
+        </select>
+      </div>
       {navGroups.map((group) => (
         <div
           className="nav-group"
