@@ -31,12 +31,16 @@ categoryRoutes.patch(base + "/:categoryId", requireAuth, requireWriteRequest, re
   if (c.get("tenant").role !== "responsible") return c.json({ error: "forbidden" }, 403);
   const name = await readName(c.req.raw);
   if (!name) return c.json({ error: "invalid_name" }, 400);
-  const ok = await categoryRepository(c.env).rename(c.get("tenant").familyId, c.get("user").id, c.req.param("categoryId"), name);
+  const categoryId = c.req.param("categoryId");
+  if (!categoryId || !categoryId.trim() || categoryId.length > 128) return c.json({ error: "invalid_category" }, 400);
+  const ok = await categoryRepository(c.env).rename(c.get("tenant").familyId, c.get("user").id, categoryId, name);
   return ok ? c.json({ updated: true }) : c.json({ error: "category_conflict" }, 409);
 });
 
 categoryRoutes.delete(base + "/:categoryId", requireAuth, requireWriteRequest, requireTenant, async c => {
   if (c.get("tenant").role !== "responsible") return c.json({ error: "forbidden" }, 403);
-  const ok = await categoryRepository(c.env).remove(c.get("tenant").familyId, c.get("user").id, c.req.param("categoryId"));
+  const categoryId = c.req.param("categoryId");
+  if (!categoryId || !categoryId.trim() || categoryId.length > 128) return c.json({ error: "invalid_category" }, 400);
+  const ok = await categoryRepository(c.env).remove(c.get("tenant").familyId, c.get("user").id, categoryId);
   return ok ? c.json({ deleted: true }) : c.json({ error: "category_conflict" }, 409);
 });

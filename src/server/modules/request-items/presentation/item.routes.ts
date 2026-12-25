@@ -35,12 +35,16 @@ itemRoutes.patch(base + "/:itemId", requireAuth, requireWriteRequest, requireTen
   if (c.get("tenant").role !== "responsible") return c.json({ error: "forbidden" }, 403);
   const input = normalizeItem(await c.req.raw.json().catch(() => null));
   if (!input) return c.json({ error: "invalid_item" }, 400);
-  const ok = await itemRepository(c.env).update(c.get("tenant").familyId, c.get("user").id, c.req.param("itemId"), input);
+  const itemId = c.req.param("itemId");
+  if (!itemId || !itemId.trim() || itemId.length > 128) return c.json({ error: "invalid_item" }, 400);
+  const ok = await itemRepository(c.env).update(c.get("tenant").familyId, c.get("user").id, itemId, input);
   return ok ? c.json({ updated: true }) : c.json({ error: "item_conflict" }, 409);
 });
 
 itemRoutes.delete(base + "/:itemId", requireAuth, requireWriteRequest, requireTenant, async c => {
   if (c.get("tenant").role !== "responsible") return c.json({ error: "forbidden" }, 403);
-  const ok = await itemRepository(c.env).remove(c.get("tenant").familyId, c.get("user").id, c.req.param("itemId"));
+  const itemId = c.req.param("itemId");
+  if (!itemId || !itemId.trim() || itemId.length > 128) return c.json({ error: "invalid_item" }, 400);
+  const ok = await itemRepository(c.env).remove(c.get("tenant").familyId, c.get("user").id, itemId);
   return ok ? c.json({ deleted: true }) : c.json({ error: "item_conflict" }, 409);
 });
