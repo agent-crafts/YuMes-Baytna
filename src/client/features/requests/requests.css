@@ -8,10 +8,6 @@
 .request-list-heading, .request-table-footer { padding: .8rem; }
 .request-list-heading input { flex: 1; min-width: 0; }
 .request-list-heading select { max-width: 45%; }
-.request-table-scroll { overflow-x: auto; }
-.request-table { border-collapse: collapse; width: 100%; text-align: start; }
-.request-table th, .request-table td { padding: .85rem; border-block-start: 1px solid var(--color-border); text-align: start; white-space: nowrap; }
-.request-table th { background: var(--color-background); color: var(--color-text-muted); }
 .request-id { display: block; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-muted); }
 .entity-request-actions { display: flex; gap: .35rem; align-items: center; }
 .entity-request-status { font-weight: 600; border-radius: var(--radius-control); padding: .3rem .5rem; background: var(--color-background); }
@@ -21,3 +17,21 @@
 .request-suggestions { display: grid; max-height: 9rem; overflow: auto; }
 .request-suggestions button { text-align: start; }
 .request-table-footer { color: var(--color-text-muted); border-block-start: 1px solid var(--color-border); }
+
+.request-metric-label { display: flex; align-items: center; gap: .4rem; }
+.request-metric-label i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.request-metric-label.open i { color: var(--color-request-new); }
+.request-metric-label.claimed i { color: var(--color-request-pending); }
+.request-metric-label.purchased i { color: var(--color-primary); }
+.request-list-heading input, .request-list-heading select { padding: .65rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); font: inherit; }
+.request-shared-table { border-inline: 0; border-block-end: 0; border-radius: 0 0 var(--radius-panel) var(--radius-panel); }
+.request-shared-table .responsive-table-row { padding-block: 14px; }
+.entity-request-actions { flex-wrap: wrap; }
+.entity-request-status.open { color: var(--color-request-new); background: color-mix(in srgb, var(--color-request-new) 10%, var(--color-surface)); }
+.entity-request-status.claimed { color: var(--color-request-pending); background: color-mix(in srgb, var(--color-request-pending) 12%, var(--color-surface)); }
+.entity-request-status.purchased { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); }
+@media (max-width: 720px) {
+  .request-panel { background: transparent; border: 0; }
+  .request-list-heading { padding-inline: 0; }
+  .request-filters button { padding: .65rem; }
+}

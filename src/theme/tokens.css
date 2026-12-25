@@ -163,3 +163,12 @@
   --color-bottom-glass: rgb(33 49 41 / 85%);
   --color-bottom-glass-border: #3b5043;
 }
+
+:root {
+  --color-request-new: #326ab0;
+  --color-request-pending: #91630a;
+}
+:root[data-theme="dark"] {
+  --color-request-new: #91bfff;
+  --color-request-pending: #f0c66b;
+}
