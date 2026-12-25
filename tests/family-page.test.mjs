@@ -33,9 +33,9 @@ test("family page renders in both languages and restricts management to parents"
             currentUserId: "user-a",
           }),
         );
-        assert.ok(markup.includes(locale === "ar" ? "كياناتي" : "My entities"));
+        assert.ok(markup.includes(locale === "ar" ? "بيوتي" : "My Homes"));
         assert.ok(
-          markup.includes(locale === "ar" ? "إنشاء كيان" : "Create entity"),
+          markup.includes(locale === "ar" ? "إضافة بيت" : "Add home"),
         );
         assert.equal(
           markup.includes(locale === "ar" ? "إضافة عضو" : "Add member"),
@@ -46,7 +46,7 @@ test("family page renders in both languages and restricts management to parents"
           role === "responsible",
         );
         assert.equal(
-          markup.includes(locale === "ar" ? "حذف الكيان" : "Delete entity"),
+          markup.includes(locale === "ar" ? "حذف البيت" : "Delete home"),
           role === "responsible",
         );
         assert.ok(markup.includes('aria-pressed="true"'));

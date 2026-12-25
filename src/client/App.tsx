@@ -206,11 +206,11 @@ export function App({
                 )
               }
             />
-            <Route path="/request-catalog" element={viewer === undefined || familyWorkspace.loading ? <LoadingIndicator locale={locale} /> : viewer && familyWorkspace.selected ? <CatalogPage key={viewer.id + ":" + familyWorkspace.selected.id} familyId={familyWorkspace.selected.id} responsible={familyWorkspace.selected.role === "responsible"} locale={locale} /> : <p role="status">{locale === "ar" ? "اختر كياناً أولاً." : "Select an entity first."} <Link to="/family">{t.myFamilies}</Link></p>} />
+            <Route path="/request-catalog" element={viewer === undefined || familyWorkspace.loading ? <LoadingIndicator locale={locale} /> : viewer && familyWorkspace.selected ? <CatalogPage key={viewer.id + ":" + familyWorkspace.selected.id} familyId={familyWorkspace.selected.id} responsible={familyWorkspace.selected.role === "responsible"} locale={locale} /> : <p role="status">{locale === "ar" ? "اختر بيتاً أولاً." : "Select a home first."} <Link to="/family">{t.myFamilies}</Link></p>} />
             <Route path="/requests" element={
               viewer === undefined || (viewer && familyWorkspace.loading) ? <LoadingIndicator locale={locale} /> :
               viewer && familyWorkspace.selected ? <RequestsPage key={viewer.id + ":" + familyWorkspace.selected.id} familyId={familyWorkspace.selected.id} familyName={familyWorkspace.selected.name} currentUserId={viewer.id} locale={locale} revision={requestRevision} /> :
-              <p role="status">{locale === "ar" ? "اختر كياناً أولاً." : "Select an entity first."} <Link to="/family">{t.myFamilies}</Link></p>
+              <p role="status">{locale === "ar" ? "اختر بيتاً أولاً." : "Select a home first."} <Link to="/family">{t.myFamilies}</Link></p>
             } />
             <Route
               path="/"

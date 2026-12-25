@@ -65,7 +65,7 @@ export function Navigation({ locale, workspace, isAppAdmin, onNavigate }: { loca
     <nav aria-label={t.navigation}>
       <div className="sidebar-family-selector">
         <select
-          aria-label={locale === 'ar' ? 'اختيار الكيان' : 'Select entity'}
+          aria-label={locale === 'ar' ? 'اختيار البيت' : 'Select home'}
           title={workspace.selected?.name}
           value={workspace.selected?.id ?? ''}
           disabled={workspace.loading || workspace.failed || !workspace.families.length}
@@ -73,7 +73,7 @@ export function Navigation({ locale, workspace, isAppAdmin, onNavigate }: { loca
         >
           {!workspace.selected && (
             <option value="">
-              {workspace.loading ? (locale === 'ar' ? 'جاري التحميل…' : 'Loading…') : workspace.failed ? (locale === 'ar' ? 'تعذر تحميل الكيانات' : 'Unable to load entities') : (locale === 'ar' ? 'لا توجد كيانات' : 'No entities')}
+              {workspace.loading ? (locale === 'ar' ? 'جاري التحميل…' : 'Loading…') : workspace.failed ? (locale === 'ar' ? 'تعذر تحميل البيوت' : 'Unable to load homes') : (locale === 'ar' ? 'لا توجد بيوت' : 'No homes')}
             </option>
           )}
           {workspace.families.map(family => (
