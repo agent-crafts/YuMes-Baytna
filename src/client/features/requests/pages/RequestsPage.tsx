@@ -72,7 +72,12 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale, re
           <select disabled={busy} aria-label={t("Status", "الحالة")} value={filter} onChange={e => { setFilter(e.target.value as typeof filter); setPage(1); }}>
             {statuses.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
+          <select disabled={busy || categoryFailed} aria-label={t("Category", "التصنيف")} value={categoryId} onChange={e => { setCategoryId(e.target.value); setPage(1); }}>
+            <option value="">{t("All categories", "كل التصنيفات")}</option>
+            {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </select>
         </div>
+        {categoryFailed && <p className="family-error" role="alert">{t("Unable to load categories", "تعذر تحميل التصنيفات")} <button type="button" onClick={() => setCategoryRevision(value => value + 1)}>{t("Retry", "إعادة المحاولة")}</button></p>}
         {error && <p className="family-error" role="alert">{error === "conflict" ? t("Request changed. Try again.", "تم تغيير الطلب. حاول مجدداً.") : t("Request operation failed.", "تعذر تنفيذ العملية.")} <button disabled={busy} onClick={() => void load()}>{t("Refresh", "تحديث")}</button></p>}
         <ResponsiveTable locale={locale} label={t("Requests", "الطلبات")} columns={columns}
           rows={visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey={item => item.id}
