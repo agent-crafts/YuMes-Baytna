@@ -18,5 +18,7 @@ export function normalizeInput(raw: unknown) {
   const quantity = "quantity" in value ? value.quantity : 1;
   const unit = "unit" in value ? value.unit : "piece";
   if (!title || typeof quantity !== "number" || !Number.isFinite(quantity) || quantity <= 0 || quantity > 999999 || typeof unit !== "string" || !["piece", "kg", "g", "liter", "ml", "pack", "tray", "box", "bottle", "bag", "sack"].includes(unit)) return null;
-  return { title, quantity, unit };
+  const itemId = "itemId" in value ? value.itemId : undefined;
+  if (itemId !== undefined && (typeof itemId !== "string" || !itemId.trim() || itemId.length > 128)) return null;
+  return { title, quantity, unit, ...(typeof itemId === "string" ? { itemId } : {}) };
 }

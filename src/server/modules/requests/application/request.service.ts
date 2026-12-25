@@ -4,7 +4,7 @@ import { normalizeInput } from "../domain/request.ts";
 export function createRequestService(repository: RequestRepository) {
   return {
     catalog: (familyId: string, actorId: string) => repository.catalog(familyId, actorId),
-    list: (familyId: string, actorId: string, status: RequestStatus) => repository.list(familyId, actorId, status),
+    list: (familyId: string, actorId: string, status: RequestStatus, categoryId?: string) => repository.list(familyId, actorId, status, categoryId),
     async create(familyId: string, actorId: string, raw: unknown) {
       const input = normalizeInput(raw);
       if (!input) return "invalid_request" as const;
