@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { Check, Plus, ShoppingBag, Pencil, Trash2, X } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { Panel } from "../../../components/ui";
 import type { FamilyRequest } from "../../../../shared/contracts/requests";
 import { requestApi } from "../api/request-api";
+import { RequestCard } from "../components/RequestCard";
+import { RequestForm } from "../components/RequestForm";
+import { RequestFilters } from "../components/RequestFilters";
 import { useRequests } from "../hooks/useRequests";
 import "../requests.css";
 import type { Locale } from "../../../i18n";
@@ -38,40 +41,18 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
       <header className="entity-requests-heading">
         <div><p className="kicker"><bdi>{familyName}</bdi></p><h1>{t("Requests", "الطلبات")}</h1></div>
       </header>
-      <div className="request-filters" aria-label={t("Filter requests", "تصفية الطلبات")}>
-        {statuses.map(({key,label}) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
-          <span>{label}</span><strong>{new Intl.NumberFormat(locale).format(requests.filter(r => key === "all" || r.status === key).length)}</strong>
-        </button>)}
-      </div>
-      <Panel>
-        <form className="entity-request-form" onSubmit={submit}>
-          <label htmlFor="entity-request-title">{editing ? t("Edit request", "تعديل الطلب") : t("New request", "طلب جديد")}</label>
-          <div className="entity-request-entry">
-            <input id="entity-request-title" value={title} onChange={e => setTitle(e.target.value)} maxLength={160} minLength={2} required disabled={busy} placeholder={t("What do you need?", "ماذا تحتاج؟")} />
-            <button type="submit" className="family-primary" disabled={busy || title.trim().length < 2}>{editing ? <Check size={17}/> : <Plus size={17}/>} {editing ? t("Save", "حفظ") : t("Add", "إضافة")}</button>
-            {editing && <button type="button" disabled={busy} onClick={reset} aria-label={t("Cancel edit", "إلغاء التعديل")}><X size={17}/></button>}
-          </div>
-        </form>
-      </Panel>
+      <RequestFilters {...{ statuses, filter, setFilter, requests, locale, t }} />
+      <RequestForm {...{ title, setTitle, editing, busy, submit, reset, t }} />
       <div className="request-list-heading"><h2>{t("Request list", "قائمة الطلبات")}</h2><input type="search" aria-label={t("Search requests", "بحث الطلبات")} placeholder={t("Search requests", "بحث الطلبات")} value={search} onChange={e => setSearch(e.target.value)}/></div>
       {error && <p className="entity-request-error" role="alert">{error === "conflict" ? t("Request changed. Refresh and try again.", "تم تغيير الطلب. حدّث القائمة وحاول مجدداً.") : error === "load" ? t("Could not load requests.", "تعذر تحميل الطلبات.") : t("Could not save.", "تعذر حفظ التغيير.")} <button type="button" disabled={busy} onClick={() => void load()}>{t("Refresh", "تحديث")}</button></p>}
       {loading ? <Panel><p role="status">{t("Loading…", "جاري التحميل…")}</p></Panel> : visible.length === 0 ? <Panel><div className="entity-request-empty"><ShoppingBag size={24}/><p>{t("No matching requests", "لا توجد طلبات مطابقة")}</p></div></Panel> :
         <ul className="entity-request-list">
-          {visible.map(item => <li key={item.id} className="entity-request-card">
-            <div className="entity-request-main">
-              <div className="entity-request-title-row"><h2><bdi>{item.title}</bdi></h2><span className={"entity-request-status " + item.status}>{statuses.find(s => s.key === item.status)?.label}</span></div>
-              <p>{t("Requested by", "صاحب الطلب")}: <strong><bdi>{item.requestedByName}</bdi></strong></p>
-              {item.claimedByName && <p>{t("Claimed by", "المسؤول عن الشراء")}: <strong><bdi>{item.claimedByName}</bdi></strong></p>}
-              {item.purchasedByName && <p>{t("Bought by", "اشتراه")}: <strong><bdi>{item.purchasedByName}</bdi></strong></p>}
-              {deleting === item.id && <div role="alert" className="request-delete-confirm"><p>{t("Delete this request permanently?", "حذف هذا الطلب نهائياً؟")}</p><button type="button" disabled={busy} onClick={() => void mutate(() => requestApi.delete(familyId,item.id), () => {setDeleting(null); if(editing === item.id) reset();})}>{t("Delete", "حذف")}</button><button type="button" disabled={busy} onClick={() => setDeleting(null)}>{t("Cancel", "إلغاء")}</button></div>}
-            </div>
-            <div className="entity-request-actions">
-              {item.status === "open" && <button type="button" disabled={busy} onClick={() => void mutate(() => requestApi.claim(familyId,item.id))}>{t("I'll get it", "هجيبه")}</button>}
-              {item.status === "claimed" && item.claimedById === currentUserId && <button type="button" disabled={busy} onClick={() => void mutate(() => requestApi.release(familyId,item.id))}>{t("Release", "إلغاء الحجز")}</button>}
-              {(item.status === "open" || (item.status === "claimed" && item.claimedById === currentUserId)) && <button type="button" className="family-primary" disabled={busy} onClick={() => void mutate(() => requestApi.purchase(familyId,item.id))}><Check size={16}/>{t("Bought", "اشتريته")}</button>}
-              {item.status === "open" && item.requestedById === currentUserId && <><button type="button" disabled={busy} aria-label={t("Edit", "تعديل") + " " + item.title} onClick={() => {setEditing(item.id); setTitle(item.title); document.getElementById("entity-request-title")?.focus();}}><Pencil size={16}/></button><button type="button" className="family-remove" disabled={busy} aria-label={t("Delete", "حذف") + " " + item.title} onClick={() => setDeleting(item.id)}><Trash2 size={16}/></button></>}
-            </div>
-          </li>)}
+          {visible.map(item => <RequestCard key={item.id} {...{ item, currentUserId, deleting, busy, t }}
+            statusLabel={statuses.find(s => s.key === item.status)?.label}
+            onAction={action => void mutate(() => requestApi[action](familyId, item.id))}
+            onEdit={() => { setEditing(item.id); setTitle(item.title); document.getElementById("entity-request-title")?.focus(); }}
+            onDelete={() => void mutate(() => requestApi.delete(familyId,item.id), () => { setDeleting(null); if (editing === item.id) reset(); })}
+            onCancelDelete={() => setDeleting(null)} onConfirmDelete={() => setDeleting(item.id)} />)}
         </ul>}
     </div>
   );

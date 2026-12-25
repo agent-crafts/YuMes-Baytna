@@ -202,7 +202,7 @@ export function App({
               }
             />
             <Route path="/requests" element={
-              viewer === undefined || familyWorkspace.loading ? <LoadingIndicator locale={locale} /> :
+              viewer === undefined || (viewer && familyWorkspace.loading) ? <LoadingIndicator locale={locale} /> :
               viewer && familyWorkspace.selected ? <RequestsPage key={viewer.id + ":" + familyWorkspace.selected.id} familyId={familyWorkspace.selected.id} familyName={familyWorkspace.selected.name} currentUserId={viewer.id} locale={locale} /> :
               <p role="status">{locale === "ar" ? "اختر كياناً أولاً." : "Select an entity first."} <Link to="/family">{t.myFamilies}</Link></p>
             } />
