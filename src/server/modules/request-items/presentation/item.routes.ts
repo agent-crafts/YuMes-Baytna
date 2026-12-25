@@ -1,0 +1,39 @@
+import { Hono } from "hono";
+import type { AppEnv } from "../../../env";
+import { requireAuth } from "../../../core/middleware/require-auth";
+import { requireTenant } from "../../../core/middleware/require-tenant";
+import { requireWriteRequest } from "../../../core/middleware/require-write-request";
+import { normalizeItem } from "../domain/item";
+import { itemRepository } from "../infrastructure/item.repository";
+
+export const itemRoutes = new Hono<AppEnv>();
+const base = "/:familyId/request-items";
+
+itemRoutes.get(base, requireAuth, requireTenant, async c => {
+  const categoryId = c.req.query("categoryId")?.trim();
+  if (!categoryId || categoryId.length > 128) return c.json({ error: "invalid_category" }, 400);
+  const items = await itemRepository(c.env).list(c.get("tenant").familyId, c.get("user").id, categoryId);
+  return c.json({ items });
+});
+
+itemRoutes.post(base, requireAuth, requireWriteRequest, requireTenant, async c => {
+  if (c.get("tenant").role !== "responsible") return c.json({ error: "forbidden" }, 403);
+  const input = normalizeItem(await c.req.raw.json().catch(() => null));
+  if (!input) return c.json({ error: "invalid_item" }, 400);
+  const ok = await itemRepository(c.env).create(c.get("tenant").familyId, c.get("user").id, input);
+  return ok ? c.json({ created: true }, 201) : c.json({ error: "item_conflict" }, 409);
+});
+
+itemRoutes.patch(base + "/:itemId", requireAuth, requireWriteRequest, requireTenant, async c => {
+  if (c.get("tenant").role !== "responsible") return c.json({ error: "forbidden" }, 403);
+  const input = normalizeItem(await c.req.raw.json().catch(() => null));
+  if (!input) return c.json({ error: "invalid_item" }, 400);
+  const ok = await itemRepository(c.env).update(c.get("tenant").familyId, c.get("user").id, c.req.param("itemId"), input);
+  return ok ? c.json({ updated: true }) : c.json({ error: "item_conflict" }, 409);
+});
+
+itemRoutes.delete(base + "/:itemId", requireAuth, requireWriteRequest, requireTenant, async c => {
+  if (c.get("tenant").role !== "responsible") return c.json({ error: "forbidden" }, 403);
+  const ok = await itemRepository(c.env).remove(c.get("tenant").familyId, c.get("user").id, c.req.param("itemId"));
+  return ok ? c.json({ deleted: true }) : c.json({ error: "item_conflict" }, 409);
+});

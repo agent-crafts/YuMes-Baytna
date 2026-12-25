@@ -1,0 +1,32 @@
+import type { Env } from "../../../env";
+import type { RequestItem, RequestItemInput } from "../../../../shared/contracts/request-items";
+
+const member = `EXISTS (SELECT 1 FROM family_member m JOIN "user" u ON u.id = m.user_id
+ WHERE m.family_id = ? AND m.user_id = ? AND u.is_active = 1)`;
+const manager = member.replace("AND u.is_active", "AND m.role = 'responsible' AND u.is_active");
+const category = "EXISTS (SELECT 1 FROM request_category c WHERE c.family_id = ? AND c.id = ?)";
+
+export function itemRepository(env: Env) {
+  return {
+    async list(family: string, actor: string, categoryId: string) {
+      return (await env.DB.prepare(`SELECT id, family_id AS familyId, category_id AS categoryId, title, default_unit AS defaultUnit
+        FROM request_item WHERE family_id = ? AND category_id = ? AND ${member} ORDER BY title`)
+        .bind(family, categoryId, family, actor).all<RequestItem>()).results;
+    },
+    async create(family: string, actor: string, input: RequestItemInput) {
+      return (await env.DB.prepare(`INSERT OR IGNORE INTO request_item (id, family_id, category_id, title, default_unit)
+        SELECT ?, ?, ?, ?, ? WHERE ${manager} AND ${category}`)
+        .bind(crypto.randomUUID(), family, input.categoryId, input.title, input.defaultUnit, family, actor, family, input.categoryId).run()).meta.changes === 1;
+    },
+    async update(family: string, actor: string, id: string, input: RequestItemInput) {
+      return (await env.DB.prepare(`UPDATE OR IGNORE request_item SET category_id = ?, title = ?, default_unit = ?
+        WHERE family_id = ? AND id = ? AND ${manager} AND ${category}`)
+        .bind(input.categoryId, input.title, input.defaultUnit, family, id, family, actor, family, input.categoryId).run()).meta.changes === 1;
+    },
+    async remove(family: string, actor: string, id: string) {
+      return (await env.DB.prepare(`DELETE FROM request_item WHERE family_id = ? AND id = ? AND ${manager}
+        AND NOT EXISTS (SELECT 1 FROM family_request r WHERE r.family_id = request_item.family_id AND r.title = request_item.title COLLATE NOCASE)`)
+        .bind(family, id, family, actor).run()).meta.changes === 1;
+    },
+  };
+}
