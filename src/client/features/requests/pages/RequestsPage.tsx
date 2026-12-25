@@ -8,7 +8,6 @@ import type { FamilyRequest, RequestInput } from "../../../../shared/contracts/r
 import { requestApi } from "../api/request-api";
 import { RequestForm } from "../components/RequestForm";
 import { RequestCard } from "../components/RequestCard";
-import { RequestFilters } from "../components/RequestFilters";
 import { useRequests } from "../hooks/useRequests";
 import type { Locale } from "../../../i18n";
 import "../requests.css";
@@ -53,7 +52,6 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
         <div><p className="kicker"><bdi>{familyName}</bdi></p><h1>{t("Requests management", "إدارة الطلبات")}</h1></div>
         <button className="family-primary" disabled={busy} onClick={() => setEditing(null)}><Plus size={16}/>{t("New request", "طلب جديد")}</button>
       </header>
-      <RequestFilters {...{ statuses, filter, requests, locale, t }} setFilter={value => { setFilter(value); setPage(1); }} />
       <div className="request-panel">
         <div className="request-list-heading">
           <input type="search" aria-label={t("Search", "بحث")} placeholder={t("Search item or request ID", "البحث بالصنف أو رقم الطلب")} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
