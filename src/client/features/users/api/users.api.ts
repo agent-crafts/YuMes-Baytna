@@ -1,3 +1,4 @@
+import type { ChangeUserRoleRequest, ChangeUserStatusRequest } from '../../../../shared/contracts/users';
 import type { PageSize } from '../../../../shared/pagination';
 import type { UserPage } from '../users.types';
 
@@ -13,7 +14,9 @@ export async function fetchUsers(filters: { search: string; role: string; status
   return response.json() as Promise<UserPage>;
 }
 
-export async function patchUser(id: string, path: '/role' | '/active', body: object) {
+export async function patchUser(id: string, path: '/role', body: ChangeUserRoleRequest): Promise<void>;
+export async function patchUser(id: string, path: '/active', body: ChangeUserStatusRequest): Promise<void>;
+export async function patchUser(id: string, path: '/role' | '/active', body: ChangeUserRoleRequest | ChangeUserStatusRequest) {
   const response = await fetch('/api/admin/users/' + encodeURIComponent(id) + path, {
     method: 'PATCH', credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),

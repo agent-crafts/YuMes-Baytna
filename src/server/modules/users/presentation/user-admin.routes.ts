@@ -1,3 +1,4 @@
+import type { UserPage, ChangeUserRoleResponse, ChangeUserStatusResponse } from '../../../../shared/contracts/users';
 import { Hono } from 'hono';
 import { parsePagination } from '../../../../shared/pagination';
 import { isAppRole } from '../../../../shared/app-role';
@@ -23,7 +24,7 @@ appAdminRoutes.get('/users', async (c) => {
     search, role: isAppRole(role) ? role : undefined,
     active: active ? active === 'true' : undefined,
   });
-  return c.json(result);
+  return c.json<UserPage>(result);
 });
 
 appAdminRoutes.patch('/users/:id/role', requireUserWriteRequest, async (c) => {
@@ -38,7 +39,7 @@ appAdminRoutes.patch('/users/:id/role', requireUserWriteRequest, async (c) => {
       : result.error === 'user_not_found' ? 404 : 409;
     return c.json({ error: result.error }, status);
   }
-  return c.json(result.value);
+  return c.json<ChangeUserRoleResponse>(result.value);
 });
 
 appAdminRoutes.get('/role-audit', async (c) => c.json({ entries: await userQueries(c.env.DB).roleAudit() }));
@@ -55,7 +56,7 @@ appAdminRoutes.patch('/users/:id/active', requireUserWriteRequest, async (c) => 
       : result.error === 'user_not_found' ? 404 : 409;
     return c.json({ error: result.error }, status);
   }
-  return c.json(result.value);
+  return c.json<ChangeUserStatusResponse>(result.value);
 });
 
 appAdminRoutes.get('/status-audit', async (c) => c.json({ entries: await userQueries(c.env.DB).statusAudit() }));

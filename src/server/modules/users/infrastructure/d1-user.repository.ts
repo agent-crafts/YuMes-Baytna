@@ -1,3 +1,4 @@
+import type { UserPage, Summary } from '../../../../shared/contracts/users';
 import { asc, eq, and, or, sql, count } from 'drizzle-orm';
 import { resolvePagination, type Pagination } from '../../../../shared/pagination';
 import type { AppRole } from '../../../../shared/app-role';
@@ -20,7 +21,7 @@ function userFilterConditions(filters: UserFilters) {
   );
 }
 
-export async function listAppUsers(database: D1Database, request: Pagination, filters: UserFilters = {}) {
+export async function listAppUsers(database: D1Database, request: Pagination, filters: UserFilters = {}): Promise<Omit<UserPage, 'summary'>> {
   const db = drizzle(database);
   const conditions = userFilterConditions(filters);
   const [countRow] = await db.select({ total: count() }).from(user).where(conditions);
@@ -48,7 +49,7 @@ export async function changeAppRole(database: D1Database, actorId: string, targe
   return results[1].meta.changes === 1;
 }
 
-export async function getUserSummary(database: D1Database) {
+export async function getUserSummary(database: D1Database): Promise<Summary> {
   const row = await database.prepare(`
     SELECT count(*) AS total,
       count(CASE WHEN is_active = 1 THEN 1 END) AS active,
