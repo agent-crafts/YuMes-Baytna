@@ -4,8 +4,10 @@ import { isAppRole } from '../../../shared/app-role';
 import type { AppEnv } from '../../env';
 import { requireAuth } from '../../core/middleware/require-auth';
 import { requireAppAdmin } from '../../core/middleware/require-app-admin';
-import { changeUserStatus, listStatusAudit } from './user-status.repository';
-import { changeAppRole, findAppUser, listAppUsers, listRoleAudit, getUserSummary } from './app-role.repository';
+import { listStatusAudit } from './user-status.repository';
+import { listAppUsers, listRoleAudit, getUserSummary } from './app-role.repository';
+
+import { updateUserRole, updateUserStatus } from './user-admin.service';
 
 export const appAdminRoutes = new Hono<AppEnv>();
 appAdminRoutes.use('*', requireAuth, requireAppAdmin);
@@ -38,14 +40,13 @@ appAdminRoutes.patch('/users/:id/role', async (c) => {
   if (!isAppRole(role)) return c.json({ error: 'invalid_role' }, 400);
   const id = c.req.param('id');
   const actorId = c.get('user').id;
-  if (id === actorId) return c.json({ error: 'cannot_change_own_role' }, 403);
-  const target = await findAppUser(c.env, id);
-  if (!target) return c.json({ error: 'user_not_found' }, 404);
-  if (target.appRole === role) return c.json({ error: 'role_unchanged' }, 409);
-  if (!await changeAppRole(c.env, actorId, id, role)) {
-    return c.json({ error: 'role_change_conflict' }, 409);
+  const result = await updateUserRole(c.env, actorId, id, role);
+  if (!result.ok) {
+    const status = result.error === 'cannot_change_own_role' ? 403
+      : result.error === 'user_not_found' ? 404 : 409;
+    return c.json({ error: result.error }, status);
   }
-  return c.json({ id, appRole: role });
+  return c.json(result.value);
 });
 
 appAdminRoutes.get('/role-audit', async (c) => c.json({ entries: await listRoleAudit(c.env) }));
@@ -61,14 +62,13 @@ appAdminRoutes.patch('/users/:id/active', async (c) => {
   if (typeof isActive !== 'boolean') return c.json({ error: 'invalid_status' }, 400);
   const id = c.req.param('id');
   const actorId = c.get('user').id;
-  if (id === actorId) return c.json({ error: 'cannot_change_own_status' }, 403);
-  const target = await findAppUser(c.env, id);
-  if (!target) return c.json({ error: 'user_not_found' }, 404);
-  if (target.isActive === isActive) return c.json({ error: 'status_unchanged' }, 409);
-  if (!await changeUserStatus(c.env, actorId, id, isActive)) {
-    return c.json({ error: 'status_change_conflict' }, 409);
+  const result = await updateUserStatus(c.env, actorId, id, isActive);
+  if (!result.ok) {
+    const status = result.error === 'cannot_change_own_status' ? 403
+      : result.error === 'user_not_found' ? 404 : 409;
+    return c.json({ error: result.error }, status);
   }
-  return c.json({ id, isActive });
+  return c.json(result.value);
 });
 
 appAdminRoutes.get('/status-audit', async (c) => c.json({ entries: await listStatusAudit(c.env) }));
