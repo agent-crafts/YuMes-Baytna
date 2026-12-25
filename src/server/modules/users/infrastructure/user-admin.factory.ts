@@ -1,0 +1,11 @@
+import type { D1Database } from '@cloudflare/workers-types';
+import { createUserAdminService } from '../application/user-admin.service';
+import { findAppUser, changeAppRole, changeUserStatus } from './d1-user.repository';
+
+export function userAdminService(database: D1Database) {
+  return createUserAdminService({
+    find: id => findAppUser(database, id),
+    changeRole: (actor, id, role) => changeAppRole(database, actor, id, role),
+    changeStatus: (actor, id, active) => changeUserStatus(database, actor, id, active),
+  });
+}

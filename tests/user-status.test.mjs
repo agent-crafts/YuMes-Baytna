@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { INSERT_STATUS_AUDIT, UPDATE_USER_STATUS } from '../src/server/modules/users/user-status.sql.ts';
-import { INSERT_ROLE_AUDIT } from '../src/server/modules/users/app-role.sql.ts';
+import { INSERT_STATUS_AUDIT, UPDATE_USER_STATUS } from '../src/server/modules/users/infrastructure/user-status.sql.ts';
+import { INSERT_ROLE_AUDIT } from '../src/server/modules/users/infrastructure/app-role.sql.ts';
 
 test('inactive accounts cannot create sessions or administer users', () => {
   const db = new DatabaseSync(':memory:');

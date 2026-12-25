@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from '../src/server/modules/users/app-role.sql.ts';
+import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from '../src/server/modules/users/infrastructure/app-role.sql.ts';
 
 test('role writes require a current admin, reject self changes, and record changes', () => {
   const db = new DatabaseSync(':memory:');
