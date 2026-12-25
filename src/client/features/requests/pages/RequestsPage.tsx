@@ -21,7 +21,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
   const { requests, catalog, loading, busy, error, load, mutate } = useRequests(familyId, filter);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
   const [purchasing, setPurchasing] = useState<FamilyRequest | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<FamilyRequest | null>(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
@@ -40,11 +40,10 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
     { key: "identity", header: t("Item / Details", "الصنف / التفاصيل"), mobileHeaderFull: true, cell: item => <div className="family-member-identity"><span><strong><bdi>{item.title}</bdi></strong><small className="request-id"><bdi>{item.requestedByName}</bdi> · {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(item.createdAt * 1000)}</small></span></div> },
     { key: "quantity", header: t("Quantity", "الكمية"), cell: item => <span className="family-role request-quantity-badge">{item.quantity} {units.find(u => u[0] === item.unit)?.[locale === "ar" ? 2 : 1] ?? item.unit}</span> },
     { key: "status", header: t("Status", "الحالة"), cell: item => <span className={"family-role entity-request-status " + item.status}>{statuses.find(s => s.key === item.status)?.label}</span> },
-    { key: "actions", header: t("Actions", "الإجراءات"), cell: item => <RequestCard {...{ item, currentUserId, deleting, busy, t }}
+    { key: "actions", header: t("Actions", "الإجراءات"), cell: item => <RequestCard {...{ item, currentUserId, busy, t }}
       onAction={() => setPurchasing(item)}
       onEdit={() => setEditing(item)}
-      onDelete={() => void mutate(() => requestApi.delete(familyId, item.id), () => setDeleting(null))}
-      onCancelDelete={() => setDeleting(null)} onConfirmDelete={() => setDeleting(item.id)} /> },
+      onConfirmDelete={() => setDeleting(item)} /> },
   ];
   return (
     <div className="family-page entity-requests-page">
@@ -71,6 +70,9 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
       {purchasing && <PurchaseConfirmation item={purchasing} busy={busy} error={error} t={t}
         onClose={() => setPurchasing(null)}
         onConfirm={() => void mutate(() => requestApi.purchase(familyId, purchasing.id), () => setPurchasing(null))} />}
+      {deleting && <PurchaseConfirmation action="delete" item={deleting} busy={busy} error={error} t={t}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => void mutate(() => requestApi.delete(familyId, deleting.id), () => setDeleting(null))} />}
       {editing !== undefined && <RequestForm item={editing} {...{ catalog, busy, t }} onClose={() => setEditing(undefined)} onSave={save} />}
     </div>
   );
