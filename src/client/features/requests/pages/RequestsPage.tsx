@@ -26,7 +26,6 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
   const statuses = [
     { key: "open", label: t("New", "جديد") },
-    { key: "claimed", label: t("Not purchased", "لم يتم الشراء") },
     { key: "purchased", label: t("Purchased", "تم الشراء") },
   ] as const;
   function save(input: RequestInput) {

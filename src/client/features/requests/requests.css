@@ -1,6 +1,6 @@
 .request-filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -40,7 +40,6 @@
 }
 
 .request-metric-label.open i { color: var(--color-request-new); }
-.request-metric-label.claimed i { color: var(--color-request-pending); }
 .request-metric-label.purchased i { color: var(--color-primary); }
 
 .request-panel {
@@ -95,10 +94,6 @@
   background: color-mix(in srgb, var(--color-request-new) 12%, var(--color-surface));
 }
 
-.entity-request-status.claimed {
-  color: var(--color-request-pending);
-  background: color-mix(in srgb, var(--color-request-pending) 12%, var(--color-surface));
-}
 
 .entity-request-status.purchased {
   color: var(--color-primary);

@@ -166,9 +166,7 @@
 
 :root {
   --color-request-new: #326ab0;
-  --color-request-pending: #91630a;
 }
 :root[data-theme="dark"] {
   --color-request-new: #91bfff;
-  --color-request-pending: #f0c66b;
 }

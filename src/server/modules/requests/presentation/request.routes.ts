@@ -39,9 +39,7 @@ export function createRequestRoutes(deps: {
   };
   routes.patch(base + "/:requestId", deps.authenticate, requireWriteRequest, deps.tenant, mutate("edit"));
   routes.delete(base + "/:requestId", deps.authenticate, requireWriteRequest, deps.tenant, mutate("delete"));
-  for (const [path, action] of [["claim", "claim"], ["release", "release"], ["purchased", "purchase"]] as const) {
-    routes.post(base + "/:requestId/" + path, deps.authenticate, requireWriteRequest, deps.tenant, mutate(action));
-  }
+  routes.post(base + "/:requestId/purchased", deps.authenticate, requireWriteRequest, deps.tenant, mutate("purchase"));
   return routes;
 }
 export const requestRoutes = createRequestRoutes({

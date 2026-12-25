@@ -17,7 +17,5 @@ export const requestApi = {
   create: (family: string, input: RequestInput) => send(family, "", "POST", input),
   edit: (family: string, request: string, input: RequestInput) => send(family, id(request), "PATCH", input),
   delete: (family: string, request: string) => send(family, id(request), "DELETE"),
-  claim: (family: string, request: string) => send(family, id(request) + "/claim", "POST"),
-  release: (family: string, request: string) => send(family, id(request) + "/release", "POST"),
   purchase: (family: string, request: string) => send(family, id(request) + "/purchased", "POST"),
 };

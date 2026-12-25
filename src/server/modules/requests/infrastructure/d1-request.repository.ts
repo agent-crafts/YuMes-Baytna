@@ -18,9 +18,7 @@ export function createD1RequestRepository(env: Env): RequestRepository {
       const scope = [id, familyId, familyId, actorId];
       const statement = (() => {
         switch (action) {
-          case "claim": return env.DB.prepare(sql.CLAIM_REQUEST).bind(actorId, ...scope);
-          case "release": return env.DB.prepare(sql.RELEASE_REQUEST).bind(...scope, actorId);
-          case "purchase": return env.DB.prepare(sql.PURCHASE_REQUEST).bind(actorId, ...scope, actorId);
+          case "purchase": return env.DB.prepare(sql.PURCHASE_REQUEST).bind(actorId, ...scope);
           case "edit": return env.DB.prepare(sql.EDIT_REQUEST).bind(input?.title, input?.quantity, input?.unit, ...scope, actorId);
           case "delete": return env.DB.prepare(sql.DELETE_REQUEST).bind(...scope, actorId);
         }

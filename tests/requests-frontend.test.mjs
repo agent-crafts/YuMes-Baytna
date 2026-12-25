@@ -9,12 +9,12 @@ test('request API encodes tenant and request identifiers and exposes conflicts',
       calls.push({url,options});
       return new Response(JSON.stringify({updated:true}), {status: calls.length === 1 ? 409 : 200});
     };
-    await assert.rejects(requestApi.claim('family/a','request/b'), error => error instanceof RequestApiError && error.status === 409);
-    assert.equal(calls[0].url,'/api/families/family%2Fa/requests/request%2Fb/claim');
+    await assert.rejects(requestApi.purchase('family/a','request/b'), error => error instanceof RequestApiError && error.status === 409);
+    assert.equal(calls[0].url,'/api/families/family%2Fa/requests/request%2Fb/purchased');
     assert.equal(calls[0].options.method,'POST');
     assert.equal(calls[0].options.credentials,'same-origin');
-    await requestApi.release('f','r');
-    assert.equal(calls[1].url,'/api/families/f/requests/r/release');
+    await requestApi.purchase('f','r');
+    assert.equal(calls[1].url,'/api/families/f/requests/r/purchased');
     const controller = new AbortController();
     await requestApi.list('f',controller.signal);
     assert.equal(calls[2].options.signal,controller.signal);
