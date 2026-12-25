@@ -35,7 +35,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const columns: TableColumn<FamilyRequest>[] = [
-    { key: "identity", header: t("Item / Details", "الصنف / التفاصيل"), mobileHeaderFull: true, cell: item => <div className="family-member-identity"><span><strong><bdi>{item.title}</bdi></strong><small className="request-id">{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(item.createdAt * 1000)} · <bdi>{item.requestedByName}</bdi></small></span></div> },
+    { key: "identity", header: t("Item / Details", "الصنف / التفاصيل"), mobileHeaderFull: true, cell: item => <div className="family-member-identity"><span><strong><bdi>{item.title}</bdi></strong><small className="request-id"><bdi>{item.requestedByName}</bdi> · {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(item.createdAt * 1000)}</small></span></div> },
     { key: "quantity", header: t("Quantity", "الكمية"), cell: item => <>{item.quantity} {units.find(u => u[0] === item.unit)?.[locale === "ar" ? 2 : 1] ?? item.unit}</> },
     { key: "status", header: t("Status", "الحالة"), cell: item => <span className={"family-role entity-request-status " + item.status}>{statuses.find(s => s.key === item.status)?.label}</span> },
     { key: "actions", header: t("Actions", "الإجراءات"), cell: item => <RequestCard {...{ item, currentUserId, deleting, busy, t }}
