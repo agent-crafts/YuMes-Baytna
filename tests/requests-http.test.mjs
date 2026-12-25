@@ -19,7 +19,7 @@ test('request HTTP authorization, validation and conflict mapping', async () => 
     tenant: async (c,next) => { if (c.req.param('familyId') !== 'f') return c.json({error:'forbidden'},403); c.set('tenant',{familyId:'f',role:'member'}); await next(); },
     service: () => ({
       list: async (...args) => { calls.push(args); return []; },
-      create: async (...args) => { calls.push(args); return args[2] === 'Milk' ? 'ok' : 'invalid_request'; },
+      create: async (...args) => { calls.push(args); return args[2]?.title === 'Milk' ? 'ok' : 'invalid_request'; },
       transition: async (...args) => { calls.push(args); return args[3] === 'release' ? 'ok' : 'request_conflict'; },
     }),
   });

@@ -5,12 +5,12 @@ export function createRequestService(repository: RequestRepository) {
   return {
     list: (familyId: string, actorId: string) => repository.list(familyId, actorId),
     async create(familyId: string, actorId: string, raw: unknown) {
-      const input = normalizeTitle(raw);
+      const input = normalizeInput(raw);
       if (!input) return "invalid_request" as const;
       return await repository.create(familyId, actorId, input) ? "ok" as const : "forbidden" as const;
     },
     async transition(familyId: string, actorId: string, id: string, action: RequestAction, raw?: unknown) {
-      const input = action === "edit" ? normalizeTitle(raw) : undefined;
+      const input = action === "edit" ? normalizeInput(raw) : undefined;
       if (input === null) return "invalid_request" as const;
       return await repository.transition(familyId, actorId, id, action, input) ? "ok" as const : "request_conflict" as const;
     },

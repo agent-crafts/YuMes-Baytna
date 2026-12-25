@@ -1,16 +1,58 @@
-import type { FormEvent } from "react";
-import { Check, Plus, X } from "lucide-react";
-import { Panel } from "../../../components/ui";
-export function RequestForm({ title, setTitle, editing, busy, submit, reset, t }: {
-  title: string; setTitle: (value: string) => void; editing: string | null; busy: boolean;
-  submit: (event: FormEvent) => void; reset: () => void; t: (en: string, ar: string) => string;
-}) { return (<Panel>
-        <form className="entity-request-form" onSubmit={submit}>
-          <label htmlFor="entity-request-title">{editing ? t("Edit request", "تعديل الطلب") : t("New request", "طلب جديد")}</label>
-          <div className="entity-request-entry">
-            <input id="entity-request-title" value={title} onChange={e => setTitle(e.target.value)} maxLength={160} minLength={2} required disabled={busy} placeholder={t("What do you need?", "ماذا تحتاج؟")} />
-            <button type="submit" className="family-primary" disabled={busy || title.trim().length < 2}>{editing ? <Check size={17}/> : <Plus size={17}/>} {editing ? t("Save", "حفظ") : t("Add", "إضافة")}</button>
-            {editing && <button type="button" disabled={busy} onClick={reset} aria-label={t("Cancel edit", "إلغاء التعديل")}><X size={17}/></button>}
-          </div>
-        </form>
-      </Panel>); }
+import { useEffect, useRef, useState, useId, type FormEvent } from "react";
+import type { FamilyRequest, RequestInput } from "../../../../shared/contracts/requests";
+import { units } from "../request-copy";
+
+export function RequestForm({ item, requests, busy, onClose, onSave, t }: {
+  item: FamilyRequest | null;
+  requests: FamilyRequest[];
+  busy: boolean;
+  onClose: () => void;
+  onSave: (input: RequestInput) => void;
+  t: (en: string, ar: string) => string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [quantity, setQuantity] = useState(String(item?.quantity ?? 1));
+  const [unit, setUnit] = useState(item?.unit ?? "piece");
+  useEffect(() => {
+    const node = dialog.current;
+    node?.showModal();
+    return () => { if (node?.open) node.close(); };
+  }, []);
+  const suggestions = [...new Map(requests.map(r => [r.title, r])).values()]
+    .filter(r => r.title !== title && r.title.toLowerCase().includes(title.toLowerCase())).slice(0, 6);
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!busy && title.trim().length >= 2 && Number(quantity) > 0 && Number(quantity) <= 999999) {
+      onSave({ title: title.trim(), quantity: Number(quantity), unit });
+    }
+  }
+  return (
+    <dialog ref={dialog} className="family-dialog request-dialog" aria-labelledby={id} onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
+      <form className="family-dialog-form" onSubmit={submit}>
+        <h2 id={id}>{item ? t("Edit request", "تعديل الطلب") : t("New request", "طلب جديد")}</h2>
+        <label className="family-field">{t("Item", "الصنف")}
+          <input autoFocus required minLength={2} maxLength={160} value={title} disabled={busy} onChange={e => setTitle(e.target.value)} autoComplete="off" />
+        </label>
+        {suggestions.length > 0 && <div className="request-suggestions">
+          {suggestions.map(r => <button key={r.id} type="button" disabled={busy} onClick={() => { setTitle(r.title); setUnit(r.unit); }}>{r.title}</button>)}
+        </div>}
+        <div className="request-fields">
+          <label className="family-field">{t("Quantity", "الكمية المطلوبة")}
+            <input type="number" min="0.001" max="999999" step="any" required value={quantity} disabled={busy} onChange={e => setQuantity(e.target.value)} />
+          </label>
+          <label className="family-field">{t("Unit", "وحدة القياس")}
+            <select value={unit} disabled={busy} onChange={e => setUnit(e.target.value)}>
+              {units.map(([key, en, ar]) => <option key={key} value={key}>{t(en, ar)}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="family-dialog-actions">
+          <button type="button" disabled={busy} onClick={onClose}>{t("Cancel", "إلغاء")}</button>
+          <button className="family-primary" disabled={busy} type="submit">{t("Save", "حفظ")}</button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
