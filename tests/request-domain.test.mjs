@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canPerform, normalizeTitle } from '../src/server/modules/requests/domain/request.ts';
+import { canPerform, normalizeTitle, normalizeInput } from '../src/server/modules/requests/domain/request.ts';
 test('request lifecycle and ownership', () => {
   const open = { status: 'open', requestedById: 'owner' };
   const purchased = { ...open, status: 'purchased' };
@@ -14,4 +14,8 @@ test('request lifecycle and ownership', () => {
 test('request titles are trimmed and bounded', () => {
   assert.equal(normalizeTitle(' Milk '), 'Milk');
   for (const value of [null, 1, 'x', ' '.repeat(5), 'x'.repeat(161)]) assert.equal(normalizeTitle(value), null);
+});
+
+test('sack is a supported request unit', () => {
+  assert.deepEqual(normalizeInput({ title: 'Rice', quantity: 2, unit: 'sack' }), { title: 'Rice', quantity: 2, unit: 'sack' });
 });
