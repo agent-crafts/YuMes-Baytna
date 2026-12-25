@@ -73,3 +73,10 @@
   text-align: start;
 }
 
+
+@media (max-width: 720px) {
+  .entity-requests-page .responsive-table-cell:has(.entity-request-status) {
+    justify-self: end;
+    text-align: end;
+  }
+}
