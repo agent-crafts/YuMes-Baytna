@@ -89,3 +89,9 @@
     justify-content: flex-end;
   }
 }
+
+.request-quantity-badge {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text-muted) 10%, var(--color-surface));
+  white-space: nowrap;
+}
