@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ResponsiveTable, type TableColumn } from "../../../components/ResponsiveTable";
 import { PAGE_SIZES } from "../../../../shared/pagination";
 import { units } from "../request-copy";
-import { Panel } from "../../../components/ui";
 import "../../families/family.css";
 import { Plus } from "lucide-react";
 import type { FamilyRequest, RequestInput } from "../../../../shared/contracts/requests";
@@ -56,7 +55,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
         <button className="family-primary" disabled={busy} onClick={() => setEditing(null)}><Plus size={16}/>{t("New request", "طلب جديد")}</button>
       </header>
       <RequestFilters {...{ statuses, filter, requests, locale, t }} setFilter={value => { setFilter(value); setPage(1); }} />
-      <Panel><div className="request-panel">
+      <div className="request-panel">
         <div className="request-list-heading">
           <input type="search" aria-label={t("Search", "بحث")} placeholder={t("Search item or request ID", "البحث بالصنف أو رقم الطلب")} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           <select aria-label={t("Status", "الحالة")} value={filter} onChange={e => { setFilter(e.target.value as typeof filter); setPage(1); }}>
@@ -72,7 +71,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
           loading={loading} empty={t("No matching requests", "لا توجد طلبات مطابقة")}
           pagination={{ page: currentPage, pageSize, totalItems: visible.length, totalPages, sizes: PAGE_SIZES, onPageChange: setPage, onPageSizeChange: size => { setPageSize(size); setPage(1); } }}
           className="family-member-table" />
-      </div></Panel>
+      </div>
       {editing !== undefined && <RequestForm item={editing} {...{ catalog, busy, t }} onClose={() => setEditing(undefined)} onSave={save} />}
     </div>
   );
