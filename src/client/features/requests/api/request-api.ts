@@ -1,6 +1,7 @@
 import type { RequestListResponse } from "../../../../shared/contracts/requests";
 export class RequestApiError extends Error {
-  constructor(public status: number) { super("Request failed: " + status); }
+  readonly status: number;
+  constructor(status: number) { super("Request failed: " + status); this.status = status; }
 }
 async function send<T>(familyId: string, suffix = "", method = "GET", body?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch("/api/families/" + encodeURIComponent(familyId) + "/requests" + suffix, {
