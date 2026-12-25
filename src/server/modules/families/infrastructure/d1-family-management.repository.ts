@@ -18,7 +18,10 @@ export async function createFamily(env: Env, userId: string, name: string) {
     env.DB.prepare(CREATE_FAMILY).bind(id, name, userId),
     env.DB.prepare(CREATE_PARENT).bind(crypto.randomUUID(), userId, id),
   ]);
-  return results[0].meta.changes === 1
+  // Family insertion also seeds default categories through a database trigger.
+  // D1 may count those writes in its metadata; the creator membership is the
+  // authoritative success indicator for this atomic batch.
+  return results[0].meta.changes > 0 && results[1].meta.changes === 1
     ? { id, name, role: "responsible" as const }
     : null;
 }
