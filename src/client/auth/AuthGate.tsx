@@ -1,61 +1,16 @@
 import { useEffect, useState } from "react";
-import { createAuthClient } from "better-auth/react";
+import { useAuthentication } from "./hooks/useAuthentication";
 import { Globe, ArrowRight } from "lucide-react";
 
 import { App } from "../App";
-import { LoadingIndicator } from "../components/LoadingIndicator";
+import { SessionLoading } from "./components/SessionLoading";
 import { initialLocale, type Locale } from "../i18n";
 import { Brand } from "../../components/Brand";
 import "./auth.css";
 
-const auth = createAuthClient();
-
-function returnUrl(withError: boolean) {
-  const url = new URL(window.location.href);
-  url.searchParams.delete("authError");
-  if (withError) url.searchParams.set("authError", "1");
-  return url.pathname + url.search + url.hash;
-}
-
-function SessionLoading({ locale }: { locale: Locale }) {
-  return (
-    <main
-      className="session-loading-page"
-      lang={locale}
-      dir={locale === "ar" ? "rtl" : "ltr"}
-    >
-      {/* Only neutral placeholders are shown until the session is verified. */}
-      <div className="session-loading-preview" aria-hidden="true">
-        <div className="session-preview-header">
-          <Brand locale={locale} />
-          <span />
-        </div>
-        <div className="session-preview-content">
-          <div className="session-preview-title" />
-          <div className="session-preview-subtitle" />
-          <div className="session-preview-cards">
-            <div />
-            <div />
-          </div>
-          <div className="session-preview-list">
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
-      </div>
-      <div className="session-loading-backdrop">
-        <LoadingIndicator locale={locale} />
-      </div>
-    </main>
-  );
-}
-
 export function AuthGate() {
   const [locale, setLocale] = useState<Locale>(initialLocale);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const { data, isPending, error, refetch } = auth.useSession();
+  const { busy, failed, data, isPending, error, refetch, signIn, signOut } = useAuthentication();
   const ar = locale === "ar";
 
   useEffect(() => {
@@ -66,31 +21,6 @@ export function AuthGate() {
       localStorage.setItem("baytna.locale", locale);
     } catch {}
   }, [locale, ar]);
-
-  async function signIn() {
-    setBusy(true);
-    setFailed(false);
-
-    try {
-      const result = await auth.signIn.social({
-        provider: "google",
-        callbackURL: returnUrl(false),
-        errorCallbackURL: returnUrl(true),
-      });
-
-      if (result.error) setFailed(true);
-    } catch {
-      setFailed(true);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function signOut() {
-    const result = await auth.signOut();
-    if (result.error) throw new Error("Sign out failed");
-    await refetch();
-  }
 
   if (data?.user && !error) {
     return (
