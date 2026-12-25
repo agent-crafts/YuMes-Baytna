@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Route, Routes, Link, useLocation } from "react-router-dom";
 
 import { AvatarMenu, type AccountProfile } from "./components/AvatarMenu";
+import { RequestsPage } from "./features/requests";
 import { FamilyPage } from "./pages/family/FamilyPage";
 import { useFamilyWorkspace } from "./families/useFamilyWorkspace";
 import { LoadingIndicator } from "./components/LoadingIndicator";
@@ -200,6 +201,11 @@ export function App({
                 )
               }
             />
+            <Route path="/requests" element={
+              viewer === undefined || familyWorkspace.loading ? <LoadingIndicator locale={locale} /> :
+              viewer && familyWorkspace.selected ? <RequestsPage key={viewer.id + ":" + familyWorkspace.selected.id} familyId={familyWorkspace.selected.id} familyName={familyWorkspace.selected.name} currentUserId={viewer.id} locale={locale} /> :
+              <p role="status">{locale === "ar" ? "اختر كياناً أولاً." : "Select an entity first."} <Link to="/family">{t.myFamilies}</Link></p>
+            } />
             <Route
               path="/"
               element={
@@ -233,7 +239,7 @@ export function App({
                 (route) =>
                   route.path !== "/" &&
                   route.path !== "/settings" &&
-                  route.path !== "/family",
+                  route.path !== "/family" && route.path !== "/requests",
               )
               .map((route) => (
                 <Route

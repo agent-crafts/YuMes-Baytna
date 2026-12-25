@@ -1,0 +1,11 @@
+.entity-requests-page { display: grid; gap: 1rem; }
+.request-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+.request-filters button { display: flex; gap: .75rem; align-items: center; padding: .6rem; }
+.request-filters button[aria-pressed="true"] { outline: 2px solid currentColor; }
+.entity-request-form, .entity-request-main { display: grid; gap: .5rem; }
+.entity-request-entry, .request-list-heading, .entity-request-actions, .entity-request-title-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.entity-request-entry input { flex: 1; min-width: 8rem; }
+.entity-request-list { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.entity-request-card { border: 1px solid currentColor; border-radius: .75rem; padding: 1rem; display: grid; gap: .75rem; }
+.entity-request-status { font-size: .85rem; font-weight: 600; }
+.entity-request-title-row h2 { margin: 0; overflow-wrap: anywhere; }
