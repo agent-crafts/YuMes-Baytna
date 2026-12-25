@@ -17,5 +17,9 @@ test('request titles are trimmed and bounded', () => {
 });
 
 test('sack is a supported request unit', () => {
-  assert.deepEqual(normalizeInput({ title: 'Rice', quantity: 2, unit: 'sack' }), { title: 'Rice', quantity: 2, unit: 'sack' });
+  assert.deepEqual(normalizeInput({ itemId: 'rice', title: 'Rice', quantity: 2, unit: 'sack' }), { itemId: 'rice', title: 'Rice', quantity: 2, unit: 'sack' });
+});
+
+test('request requires an item identifier', () => {
+  assert.equal(normalizeInput({ title: 'Rice', quantity: 2, unit: 'sack' }), null);
 });

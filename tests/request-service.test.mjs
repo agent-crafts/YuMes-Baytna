@@ -7,7 +7,7 @@ test('invalid titles never reach persistence and conflicts propagate', async () 
   assert.equal(await service.create('f','u','x'), 'invalid_request');
   assert.equal(await service.transition('f','u','r','edit','x'), 'invalid_request');
   assert.equal(calls.length, 0);
-  assert.equal(await service.create('f','u',' Milk '), 'ok');
+  assert.equal(await service.create('f','u',{itemId:'milk',title:' Milk '}), 'ok');
   assert.equal(await service.transition('f','u','r','purchase'), 'request_conflict');
-  assert.deepEqual(calls, [['f','u',{title:'Milk',quantity:1,unit:'piece'}],['f','u','r','purchase',undefined]]);
+  assert.deepEqual(calls, [['f','u',{itemId:'milk',title:'Milk',quantity:1,unit:'piece'}],['f','u','r','purchase',undefined]]);
 });
