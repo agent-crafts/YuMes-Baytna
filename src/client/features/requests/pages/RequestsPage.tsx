@@ -7,6 +7,7 @@ import { Plus } from "lucide-react";
 import type { FamilyRequest, RequestInput } from "../../../../shared/contracts/requests";
 import { requestApi } from "../api/request-api";
 import { RequestForm } from "../components/RequestForm";
+import { PurchaseConfirmation } from "../components/PurchaseConfirmation";
 import { RequestCard } from "../components/RequestCard";
 import { useRequests } from "../hooks/useRequests";
 import type { Locale } from "../../../i18n";
@@ -18,6 +19,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
   const t = (en: string, ar: string) => locale === "ar" ? ar : en;
   const { requests, catalog, loading, busy, error, load, mutate } = useRequests(familyId);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
+  const [purchasing, setPurchasing] = useState<FamilyRequest | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | FamilyRequest["status"]>("all");
   const [search, setSearch] = useState("");
@@ -39,7 +41,7 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
     { key: "quantity", header: t("Quantity", "الكمية"), cell: item => <>{item.quantity} {units.find(u => u[0] === item.unit)?.[locale === "ar" ? 2 : 1] ?? item.unit}</> },
     { key: "status", header: t("Status", "الحالة"), cell: item => <span className={"family-role entity-request-status " + item.status}>{statuses.find(s => s.key === item.status)?.label}</span> },
     { key: "actions", header: t("Actions", "الإجراءات"), cell: item => <RequestCard {...{ item, currentUserId, deleting, busy, t }}
-      onAction={action => void mutate(() => requestApi[action](familyId, item.id))}
+      onAction={() => setPurchasing(item)}
       onEdit={() => setEditing(item)}
       onDelete={() => void mutate(() => requestApi.delete(familyId, item.id), () => setDeleting(null))}
       onCancelDelete={() => setDeleting(null)} onConfirmDelete={() => setDeleting(item.id)} /> },
@@ -67,6 +69,9 @@ export function EntityRequests({ familyId, familyName, currentUserId, locale }: 
           pagination={{ page: currentPage, pageSize, totalItems: visible.length, totalPages, sizes: PAGE_SIZES, onPageChange: setPage, onPageSizeChange: size => { setPageSize(size); setPage(1); } }}
           className="family-member-table" />
       </div>
+      {purchasing && <PurchaseConfirmation item={purchasing} busy={busy} error={error} t={t}
+        onClose={() => setPurchasing(null)}
+        onConfirm={() => void mutate(() => requestApi.purchase(familyId, purchasing.id), () => setPurchasing(null))} />}
       {editing !== undefined && <RequestForm item={editing} {...{ catalog, busy, t }} onClose={() => setEditing(undefined)} onSave={save} />}
     </div>
   );
