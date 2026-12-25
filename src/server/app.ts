@@ -4,6 +4,7 @@ import { isAuthConfigured, type AppEnv } from './env';
 import { createAuth } from './core/auth/auth';
 import { requireAuth } from './core/middleware/require-auth';
 import { familyRoutes } from './modules/families/family.routes';
+import { requestRoutes } from './modules/requests';
 import { userRoutes, appAdminRoutes } from './modules/users';
 import { listUserFamilies } from './modules/families/family.repository';
 
@@ -18,6 +19,7 @@ app.on(['GET', 'POST'], '/api/auth/*', (c) => {
 
 app.route('/api/users', userRoutes);
 app.route('/api/admin', appAdminRoutes);
+app.route('/api/families', requestRoutes);
 app.route('/api/families', familyRoutes);
 
 // Keep the existing profile endpoint available to the current client.
