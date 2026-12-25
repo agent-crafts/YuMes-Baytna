@@ -7,7 +7,7 @@ import { user } from '../../../core/db/auth.schema';
 import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from './app-role.sql';
 import { INSERT_STATUS_AUDIT, UPDATE_USER_STATUS } from './user-status.sql';
 
-export type UserFilters = { search?: string; role?: AppRole; active?: boolean };
+import type { UserFilters } from '../application/user-queries.service';
 
 function userFilterConditions(filters: UserFilters) {
   return and(

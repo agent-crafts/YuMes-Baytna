@@ -7,21 +7,7 @@ import { ResponsiveTable, type TableColumn } from '../../components/ResponsiveTa
 import { Avatar } from '../../components/AccountAvatar';
 import './admin-users.css';
 
-type AppUser = { id: string; name: string; email: string; image: string | null; appRole: AppRole; isActive: boolean };
-type Summary = { total: number; active: number; admins: number };
-type UserPage = { users: AppUser[]; pagination: { page: number; pageSize: PageSize; totalItems: number; totalPages: number }; summary: Summary };
-
-async function fetchUsers(filters: { search: string; role: string; status: string }, page: number, pageSize: PageSize, signal?: AbortSignal): Promise<UserPage> {
-  const params = new URLSearchParams();
-  params.set('page', String(page));
-  params.set('pageSize', String(pageSize));
-  if (filters.search.trim()) params.set('search', filters.search.trim());
-  if (filters.role !== 'all') params.set('role', filters.role);
-  if (filters.status !== 'all') params.set('active', filters.status);
-  const response = await fetch('/api/admin/users?' + params.toString(), { credentials: 'same-origin', signal });
-  if (!response.ok) throw new Error('Unable to load users');
-  return response.json() as Promise<UserPage>;
-}
+import { fetchUsers, patchUser, type AppUser, type Summary, type UserPage } from './admin-users.api';
 
 export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; currentUserId: string }) {
   const ar = locale === 'ar';
@@ -78,21 +64,14 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
     let saved = target;
     let changed = false;
     try {
-      async function patch(path: string, body: object) {
-        const response = await fetch('/api/admin/users/' + encodeURIComponent(saved.id) + path, {
-          method: 'PATCH', credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-        });
-        if (!response.ok) throw new Error('Unable to save change');
-      }
       if (draftRole !== saved.appRole) {
-        await patch('/role', { role: draftRole });
+        await patchUser(saved.id, '/role', { role: draftRole });
         saved = { ...saved, appRole: draftRole };
         changed = true;
         setTarget(saved);
       }
       if (draftActive !== saved.isActive) {
-        await patch('/active', { isActive: draftActive });
+        await patchUser(saved.id, '/active', { isActive: draftActive });
         saved = { ...saved, isActive: draftActive };
         changed = true;
         setTarget(saved);

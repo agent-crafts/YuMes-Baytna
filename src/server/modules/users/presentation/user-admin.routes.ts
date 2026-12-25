@@ -4,10 +4,8 @@ import { isAppRole } from '../../../../shared/app-role';
 import type { AppEnv } from '../../../env';
 import { requireAuth } from '../../../core/middleware/require-auth';
 import { requireAppAdmin } from '../../../core/middleware/require-app-admin';
-import { listStatusAudit, listRoleAudit } from '../infrastructure/d1-user-audit.repository';
-import { listAppUsers, getUserSummary } from '../infrastructure/d1-user.repository';
 
-import { userAdminService } from '../infrastructure/user-admin.factory';
+import { userAdminService, userQueries } from '../infrastructure/user-admin.factory';
 import { requireUserWriteRequest } from './user.schemas';
 
 export const appAdminRoutes = new Hono<AppEnv>();
@@ -21,12 +19,11 @@ appAdminRoutes.get('/users', async (c) => {
   const active = c.req.query('active');
   if ((search && search.length > 200) || (role && !isAppRole(role)) ||
       (active && active !== 'true' && active !== 'false')) return c.json({ error: 'invalid_filter' }, 400);
-  const result = await listAppUsers(c.env.DB, pagination, {
+  const result = await userQueries(c.env.DB).list(pagination, {
     search, role: isAppRole(role) ? role : undefined,
     active: active ? active === 'true' : undefined,
   });
-  const summary = await getUserSummary(c.env.DB);
-  return c.json({ ...result, summary });
+  return c.json(result);
 });
 
 appAdminRoutes.patch('/users/:id/role', requireUserWriteRequest, async (c) => {
@@ -44,7 +41,7 @@ appAdminRoutes.patch('/users/:id/role', requireUserWriteRequest, async (c) => {
   return c.json(result.value);
 });
 
-appAdminRoutes.get('/role-audit', async (c) => c.json({ entries: await listRoleAudit(c.env.DB) }));
+appAdminRoutes.get('/role-audit', async (c) => c.json({ entries: await userQueries(c.env.DB).roleAudit() }));
 
 appAdminRoutes.patch('/users/:id/active', requireUserWriteRequest, async (c) => {
   const body: unknown = await c.req.json().catch(() => null);
@@ -61,4 +58,4 @@ appAdminRoutes.patch('/users/:id/active', requireUserWriteRequest, async (c) => 
   return c.json(result.value);
 });
 
-appAdminRoutes.get('/status-audit', async (c) => c.json({ entries: await listStatusAudit(c.env.DB) }));
+appAdminRoutes.get('/status-audit', async (c) => c.json({ entries: await userQueries(c.env.DB).statusAudit() }));
