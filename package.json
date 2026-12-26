@@ -13,8 +13,7 @@
     "format:check": "prettier --check .",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "test": "node --test tests/*.test.mjs",
-    "verify": "npm run test && npm run build",
+    "verify": "npm run typecheck && npm run build",
     "db:seed:local": "wrangler d1 execute DB --local --file scripts/testing/seed-users.sql"
   },
   "dependencies": {

@@ -1,3 +1,3 @@
-export type { AppUser, Summary, UserPage } from './user.dto';
-export type { ChangeUserRoleRequest, ChangeUserStatusRequest } from './user.requests';
-export type { ChangeUserRoleResponse, ChangeUserStatusResponse } from './user.responses';
+export type { AppUser, CurrentUserResponse, Summary, UserPage, UserProfile } from './user.dto';
+export type { ChangeUserRoleRequest, ChangeUserStatusRequest, UpdateUserProfileRequest } from './user.requests';
+export type { ChangeUserRoleResponse, ChangeUserStatusResponse, UserProfileResponse } from './user.responses';

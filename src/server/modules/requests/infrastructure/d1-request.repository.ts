@@ -1,11 +1,54 @@
 import type { Env } from "../../../env";
-import type { FamilyRequest } from "../../../../shared/contracts/requests";
+import type {
+  FamilyRequest,
+  RequestPageResponse,
+} from "../../../../shared/contracts/requests";
 import type { RequestRepository } from "../application/request.repository";
+import { resolvePagination, type Pagination } from "../../../../shared/pagination";
 import * as sql from "./request.sql";
 export function createD1RequestRepository(env: Env): RequestRepository {
   return {
     async list(familyId, actorId, status, categoryId) {
       return (await env.DB.prepare(categoryId ? sql.LIST_REQUESTS_BY_CATEGORY : sql.LIST_REQUESTS).bind(...(categoryId ? [familyId, status, categoryId, familyId, actorId] : [familyId, status, familyId, actorId])).all<FamilyRequest>()).results;
+    },
+    async listPage(
+      familyId,
+      actorId,
+      status,
+      categoryId,
+      request,
+      search,
+    ): Promise<RequestPageResponse> {
+      const categoryBindings = categoryId
+        ? [familyId, status, categoryId, familyId, actorId]
+        : [familyId, status, familyId, actorId];
+      const countQuery = categoryId
+        ? sql.COUNT_REQUESTS_BY_CATEGORY
+        : sql.COUNT_REQUESTS;
+      const listQuery = categoryId
+        ? sql.LIST_REQUESTS_BY_CATEGORY_PAGED
+        : sql.LIST_REQUESTS_PAGED;
+      const countRow = await env.DB.prepare(countQuery)
+        .bind(...categoryBindings, search, search)
+        .first<{ total: number }>();
+      if (!countRow) throw new Error("Unable to count family requests");
+
+      const { offset, ...pagination } = resolvePagination(
+        request,
+        countRow.total,
+      );
+      const requests = (
+        await env.DB.prepare(listQuery)
+          .bind(
+            ...categoryBindings,
+            search,
+            search,
+            pagination.pageSize,
+            offset,
+          )
+          .all<FamilyRequest>()
+      ).results;
+      return { requests, pagination };
     },
     async create(familyId, actorId, input) {
         const result = await env.DB.prepare(sql.CREATE_LINKED_REQUEST).bind(crypto.randomUUID(), actorId, input.quantity, input.unit, familyId, input.itemId, familyId, actorId).run();

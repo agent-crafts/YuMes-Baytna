@@ -1,4 +1,4 @@
-import type { CSSProperties, Key, ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type Key, type ReactNode } from 'react';
 import type { Locale } from '../../i18n';
 import { LoadingIndicator } from '../LoadingIndicator';
 import './responsive-table.css';
@@ -18,6 +18,10 @@ export type TablePagination = {
   sizes: readonly number[];
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+  loadingMore: boolean;
+  failedMore: boolean;
+  onLoadMore: () => void;
+  onMobileChange: (mobile: boolean) => void;
 };
 
 type TableProps<T> = {
@@ -30,7 +34,7 @@ type TableProps<T> = {
   mobileLayout: { columns: string; areas: string };
   loading: boolean;
   empty: ReactNode;
-  pagination?: TablePagination | null;
+  pagination: TablePagination | null;
   className?: string;
 };
 
@@ -38,14 +42,78 @@ export function ResponsiveTable<T>({
   locale, label, columns, rows, rowKey, columnTemplate, mobileLayout,
   loading, empty, pagination, className = '',
 }: TableProps<T>) {
+  const sentinel = useRef<HTMLDivElement>(null);
+  const mobileChangeHandler = useRef(pagination?.onMobileChange);
+  const loadMoreHandler = useRef(pagination?.onLoadMore);
+  const [mobile, setMobile] = useState(() =>
+    window.matchMedia('(max-width: 720px)').matches,
+  );
+  const previousMobile = useRef(mobile);
+  const hasPagination = !!pagination;
+  const hasMore = !!pagination && pagination.page < pagination.totalPages;
+  const loadingMore = pagination?.loadingMore ?? false;
+  const failedMore = pagination?.failedMore ?? false;
   const layout = {
     '--table-columns': columnTemplate,
     '--table-mobile-columns': mobileLayout.columns,
     '--table-mobile-areas': mobileLayout.areas,
   } as CSSProperties;
 
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 720px)');
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    mobileChangeHandler.current = pagination?.onMobileChange;
+    loadMoreHandler.current = pagination?.onLoadMore;
+  }, [pagination?.onLoadMore, pagination?.onMobileChange]);
+
+  useEffect(() => {
+    if (!hasPagination || previousMobile.current === mobile) return;
+    previousMobile.current = mobile;
+    mobileChangeHandler.current?.(mobile);
+  }, [hasPagination, mobile]);
+
+  useEffect(() => {
+    const target = sentinel.current;
+    if (
+      !target ||
+      !mobile ||
+      !hasMore ||
+      loading ||
+      loadingMore ||
+      failedMore ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        loadMoreHandler.current?.();
+      }
+    }, { rootMargin: '160px 0px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [failedMore, hasMore, loading, loadingMore, mobile]);
+
+  const visibleRows = !mobile && pagination && rows.length > pagination.pageSize
+    ? rows.slice(
+      (pagination.page - 1) * pagination.pageSize,
+      pagination.page * pagination.pageSize,
+    )
+    : rows;
+
   return (
-    <div className={'responsive-table ' + className} style={layout} aria-label={label} aria-busy={loading}>
+    <div
+      className={'responsive-table ' + className}
+      style={layout}
+      aria-label={label}
+      aria-busy={loading || !!pagination?.loadingMore}
+    >
       <div className="responsive-table-header">
         {columns.map(column => <div key={column.key} className={[
           'responsive-table-heading',
@@ -55,7 +123,7 @@ export function ResponsiveTable<T>({
       </div>
       <div className="responsive-table-content">
         <ul className="responsive-table-list">
-          {rows.map(row => <li className="responsive-table-row" key={rowKey(row)}>
+          {visibleRows.map(row => <li className="responsive-table-row" key={rowKey(row)}>
             {columns.map(column => <div className="responsive-table-cell" key={column.key}
               style={{ '--cell-area': column.key } as CSSProperties}>
               {column.cell(row)}
@@ -63,8 +131,33 @@ export function ResponsiveTable<T>({
           </li>)}
         </ul>
         {!loading && rows.length === 0 && <div className="responsive-table-empty">{empty}</div>}
-        {pagination && <TablePagination locale={locale} pagination={pagination} loading={loading} />}
+        {pagination && <TablePagination locale={locale} pagination={pagination} loading={loading || pagination.loadingMore} />}
         {loading && <div className="responsive-table-loading"><LoadingIndicator locale={locale} /></div>}
+        {pagination && pagination.page < pagination.totalPages && (
+          <div
+            ref={sentinel}
+            className="responsive-table-infinite-scroll"
+            aria-live="polite"
+          >
+            {pagination.loadingMore ? (
+              <LoadingIndicator locale={locale} />
+            ) : pagination.failedMore ||
+              typeof IntersectionObserver === 'undefined' ? (
+              <button
+                type="button"
+                onClick={pagination.onLoadMore}
+              >
+                {pagination.failedMore
+                  ? locale === 'ar'
+                    ? 'إعادة المحاولة'
+                    : 'Retry'
+                  : locale === 'ar'
+                    ? 'تحميل المزيد'
+                    : 'Load more'}
+              </button>
+            ) : null}
+          </div>
+        )}
       </div>
     </div>
   );

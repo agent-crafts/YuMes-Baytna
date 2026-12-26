@@ -1,4 +1,5 @@
-import type { FamilyListResponse, FamilyMembersResponse, CreateFamilyResponse, RenameFamilyResponse, DeleteFamilyResponse, AddMemberResponse, ChangeMemberResponse, RemoveMemberResponse } from "../../../../shared/contracts/families";
+import type { FamilyListResponse, FamilyMembersResponse, FamilyMembersPageResponse, CreateFamilyResponse, RenameFamilyResponse, DeleteFamilyResponse, AddMemberResponse, ChangeMemberResponse, RemoveMemberResponse } from "../../../../shared/contracts/families";
+import { parsePagination } from "../../../../shared/pagination";
 import { Hono, type MiddlewareHandler } from "hono";
 import { requireWriteRequest, field, familyName, isFamilyRole } from "./family.schemas";
 import { familyService } from "../infrastructure/family.factory";
@@ -30,6 +31,17 @@ familyRoutes.post("/", requireWriteRequest, async (c) => {
 });
 
 familyRoutes.get("/:familyId/members", dependencies.tenant, async (c) => {
+  const page = c.req.query("page");
+  const pageSize = c.req.query("pageSize");
+  if (page !== undefined || pageSize !== undefined) {
+    const pagination = parsePagination(page, pageSize);
+    if (!pagination) return c.json({ error: "invalid_pagination" }, 400);
+    const result = await dependencies.service(c.env).membersPage(
+      c.get("tenant").familyId,
+      pagination,
+    );
+    return c.json<FamilyMembersPageResponse>(result);
+  }
   return c.json<FamilyMembersResponse>({
     members: await dependencies.service(c.env).members(c.get("tenant").familyId),
   });
@@ -82,12 +94,24 @@ familyRoutes.post(
       return c.json({ error: "invalid_email" }, 400);
     }
     if (!isFamilyRole(role)) return c.json({ error: "invalid_role" }, 400);
+    const rawTransfer = field(body, "transferResponsibility");
+    if (rawTransfer !== undefined && typeof rawTransfer !== "boolean") {
+      return c.json({ error: "invalid_transfer_confirmation" }, 400);
+    }
+    const transferResponsibility = rawTransfer === true;
+    if (
+      (role === "responsible" && !transferResponsibility) ||
+      (role === "member" && transferResponsibility)
+    ) {
+      return c.json({ error: "invalid_transfer_confirmation" }, 400);
+    }
     if (
       !(await dependencies.service(c.env).addMember(
         c.get("tenant").familyId,
         c.get("user").id,
         email,
         role,
+        transferResponsibility,
       ))
     ) {
       return c.json({ error: "member_add_conflict" }, 409);
@@ -105,15 +129,31 @@ familyRoutes.patch(
     const body: unknown = await c.req.json().catch(() => null);
     const role = field(body, "role");
     if (!isFamilyRole(role)) return c.json({ error: "invalid_role" }, 400);
+    const rawTransfer = field(body, "transferResponsibility");
+    if (rawTransfer !== undefined && typeof rawTransfer !== "boolean") {
+      return c.json({ error: "invalid_transfer_confirmation" }, 400);
+    }
+    const transferResponsibility = rawTransfer === true;
+    if (
+      (role === "responsible" && !transferResponsibility) ||
+      (role === "member" && transferResponsibility)
+    ) {
+      return c.json({ error: "invalid_transfer_confirmation" }, 400);
+    }
     if (
       !(await dependencies.service(c.env).changeRole(
         c.get("tenant").familyId,
         c.get("user").id,
         c.req.param("userId"),
         role,
+        transferResponsibility,
       ))
     ) {
-      return c.json({ error: "member_change_conflict" }, 409);
+      return c.json({
+        error: transferResponsibility
+          ? "responsibility_transfer_conflict"
+          : "member_change_conflict",
+      }, 409);
     }
     return c.json<ChangeMemberResponse>({ updated: true });
   },

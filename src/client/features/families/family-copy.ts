@@ -1,6 +1,6 @@
 export const entityCopy = {
   en: {
-    title: "My Homes",
+    title: "Homes",
     create: "Add home",
     name: "Home name",
     namePlaceholder: "e.g. Our home",
@@ -21,8 +21,14 @@ export const entityCopy = {
     add: "Add member",
     email: "Registered email",
     emailHint: "The account must already be registered and verified.",
-    role: "Home role",
+    role: "Role",
     editRole: "Edit role",
+    transferConfirm: (name: string) =>
+      `${name} will become responsible for this home, and your role will change to member. Continue?`,
+    confirmTransfer: "Transfer responsibility",
+    back: "Back",
+    transferConflict:
+      "Unable to transfer responsibility. Refresh the page and try again.",
     remove: "Remove member",
     removeConfirm: "Remove this person from the home?",
     removeHint: "They will lose access to this home's data.",
@@ -63,8 +69,14 @@ export const entityCopy = {
     add: "إضافة عضو",
     email: "البريد الإلكتروني المسجل",
     emailHint: "يجب أن يكون الحساب مسجلاً وتم التحقق منه مسبقاً.",
-    role: "صلاحية البيت",
+    role: "الصلاحية",
     editRole: "تعديل الصلاحية",
+    transferConfirm: (name: string) =>
+      `سيصبح ${name} مسؤولاً عن البيت، وستتغير صلاحيتك إلى عضو. هل تريد المتابعة؟`,
+    confirmTransfer: "نقل المسؤولية",
+    back: "رجوع",
+    transferConflict:
+      "تعذر نقل المسؤولية. حدّث الصفحة وحاول مرة أخرى.",
     remove: "إزالة العضو",
     removeConfirm: "هل تريد إزالة هذا العضو من البيت؟",
     removeHint: "لن يتمكن بعدها من الوصول إلى بيانات هذا البيت.",

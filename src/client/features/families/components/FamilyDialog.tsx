@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { House, Pencil, UserPlus, UserMinus, Shield, Trash2 } from "lucide-react";
 import type { Locale } from "../../../i18n";
+import { formatUserDisplayName } from "../../../utils/format-user-display-name";
 import {
   familyApi,
   FamilyApiError,
@@ -39,6 +40,7 @@ export function FamilyDialog({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirmingTransfer, setConfirmingTransfer] = useState(false);
 
   useEffect(() => {
     const node = dialog.current;
@@ -68,6 +70,12 @@ export function FamilyDialog({
   const destructive = action.kind === "delete" || action.kind === "remove";
   const nameForm = action.kind === "rename" || action.kind === "create";
   const roleForm = action.kind === "add" || action.kind === "role";
+  const transferTarget =
+    action.kind === "add"
+      ? email.trim()
+      : action.kind === "role"
+        ? formatUserDisplayName({ name: action.member.name })
+        : "";
   const valid = nameForm
     ? name.trim().length >= 2 &&
       name.trim().length <= 80 &&
@@ -81,6 +89,15 @@ export function FamilyDialog({
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (lock.current || !valid) return;
+    const transfersResponsibility =
+      role === "responsible" &&
+      (action.kind === "add" ||
+        (action.kind === "role" && action.member.role === "member"));
+    if (transfersResponsibility && !confirmingTransfer) {
+      setError("");
+      setConfirmingTransfer(true);
+      return;
+    }
     lock.current = true;
     setBusy(true);
     setError("");
@@ -97,13 +114,19 @@ export function FamilyDialog({
           await familyApi.delete(action.family.id);
           break;
         case "add":
-          await familyApi.addMember(action.family.id, email.trim(), role);
+          await familyApi.addMember(
+            action.family.id,
+            email.trim(),
+            role,
+            confirmingTransfer,
+          );
           break;
         case "role":
           await familyApi.changeRole(
             action.family.id,
             action.member.userId,
             role,
+            confirmingTransfer,
           );
           break;
         case "remove":
@@ -117,9 +140,12 @@ export function FamilyDialog({
         status === 403
           ? t.denied
           : status === 409
-            ? action.kind === "add"
-              ? t.addFailed
-              : t.conflict
+            ? failure instanceof FamilyApiError &&
+              failure.code === "responsibility_transfer_conflict"
+              ? t.transferConflict
+              : action.kind === "add"
+                ? t.addFailed
+                : t.conflict
             : t.actionFailed,
       );
     } finally {
@@ -147,7 +173,7 @@ export function FamilyDialog({
         </div>
         {(action.kind === "role" || action.kind === "remove") && (
           <strong className="family-dialog-member">
-            <bdi>{action.member.name}</bdi>
+            <bdi>{formatUserDisplayName({ name: action.member.name })}</bdi>
           </strong>
         )}
         {action.kind === "delete" && (
@@ -186,7 +212,7 @@ export function FamilyDialog({
               autoComplete="off"
               maxLength={254}
               required
-              disabled={busy}
+              disabled={busy || confirmingTransfer}
               aria-describedby={id + "-hint"}
             />
             <small id={id + "-hint"}>{t.emailHint}</small>
@@ -199,7 +225,7 @@ export function FamilyDialog({
               autoFocus={action.kind === "role"}
               value={role}
               onChange={(event) => setRole(event.target.value as FamilyRole)}
-              disabled={busy}
+              disabled={busy || confirmingTransfer}
             >
               <option value="member">{t.member}</option>
               <option value="responsible">{t.responsible}</option>
@@ -212,6 +238,9 @@ export function FamilyDialog({
             <small>{t.removeHint}</small>
           </div>
         )}
+        {confirmingTransfer && (
+          <p role="alert">{t.transferConfirm(transferTarget)}</p>
+        )}
         {error && (
           <p className="family-error" role="alert">
             {error}
@@ -221,10 +250,17 @@ export function FamilyDialog({
           <button
             type="button"
             autoFocus={destructive}
-            onClick={onClose}
+            onClick={() => {
+              if (confirmingTransfer) {
+                setConfirmingTransfer(false);
+                setError("");
+              } else {
+                onClose();
+              }
+            }}
             disabled={busy}
           >
-            {t.cancel}
+            {confirmingTransfer ? t.back : t.cancel}
           </button>
           <button
             type="submit"
@@ -237,6 +273,8 @@ export function FamilyDialog({
                 : action.kind === "remove"
                   ? t.removing
                   : t.saving
+                : confirmingTransfer
+                  ? t.confirmTransfer
               : destructive
                 ? titles[action.kind]
                 : t.save}

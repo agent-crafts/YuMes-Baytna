@@ -3,6 +3,8 @@ import type { AppEnv } from "../../../env";
 import { requireAuth } from "../../../core/middleware/require-auth";
 import { requireTenant } from "../../../core/middleware/require-tenant";
 import { requireWriteRequest } from "../../../core/middleware/require-write-request";
+import type { RequestItemPageResponse } from "../../../../shared/contracts/request-items";
+import { parsePagination } from "../../../../shared/pagination";
 import { normalizeItem } from "../domain/item";
 import { itemRepository } from "../infrastructure/item.repository";
 
@@ -12,6 +14,23 @@ const base = "/:familyId/request-items";
 itemRoutes.get(base, requireAuth, requireTenant, async c => {
   const categoryId = c.req.query("categoryId")?.trim();
   if (!categoryId || categoryId.length > 128) return c.json({ error: "invalid_category" }, 400);
+  const page = c.req.query("page");
+  const pageSize = c.req.query("pageSize");
+  const rawSearch = c.req.query("search");
+  const search = rawSearch?.trim() ?? "";
+  if (search.length > 160) return c.json({ error: "invalid_search" }, 400);
+  if (page !== undefined || pageSize !== undefined || rawSearch !== undefined) {
+    const pagination = parsePagination(page, pageSize);
+    if (!pagination) return c.json({ error: "invalid_pagination" }, 400);
+    const result = await itemRepository(c.env).listPage(
+      c.get("tenant").familyId,
+      c.get("user").id,
+      categoryId,
+      pagination,
+      search,
+    );
+    return c.json<RequestItemPageResponse>(result);
+  }
   const items = await itemRepository(c.env).list(c.get("tenant").familyId, c.get("user").id, categoryId);
   return c.json({ items });
 });

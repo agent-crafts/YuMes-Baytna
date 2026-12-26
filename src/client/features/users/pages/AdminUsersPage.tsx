@@ -6,7 +6,15 @@ import { UserEditor } from '../components/UserEditor';
 import { UserStatistics } from '../components/UserStatistics';
 import '../users.css';
 
-export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; currentUserId: string }) {
+export function AdminUsersPage({
+  locale,
+  currentUserId,
+  subtitle,
+}: {
+  locale: Locale;
+  currentUserId: string;
+  subtitle: string;
+}) {
   const ar = locale === 'ar';
   const state = useUsers();
   const editor = useUserEditor(currentUserId, state.refresh);
@@ -16,7 +24,7 @@ export function AdminUsersPage({ locale, currentUserId }: { locale: Locale; curr
       <div className="admin-users-heading">
         <div>
           <h1>{ar ? 'المستخدمون' : 'Users'}</h1>
-          <p>{ar ? 'إدارة صلاحيات المستخدمين وحالة حساباتهم.' : 'Manage user roles and account access.'}</p>
+          <p className="page-subtitle">{subtitle}</p>
         </div>
       </div>
 

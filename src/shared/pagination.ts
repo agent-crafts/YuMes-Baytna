@@ -1,6 +1,12 @@
 export const PAGE_SIZES = [10, 20, 50] as const;
 export type PageSize = (typeof PAGE_SIZES)[number];
 export type Pagination = { page: number; pageSize: PageSize };
+export type PaginationMetadata = {
+  page: number;
+  pageSize: PageSize;
+  totalItems: number;
+  totalPages: number;
+};
 
 export function parsePagination(page?: string, pageSize?: string): Pagination | null {
   if (page !== undefined && !/^[1-9][0-9]{0,5}$/.test(page)) return null;

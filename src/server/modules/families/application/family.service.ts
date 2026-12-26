@@ -4,6 +4,7 @@ export function createFamilyService(repository: FamilyRepository) {
   return {
     list: repository.list,
     members: repository.members,
+    membersPage: repository.membersPage,
     create: repository.create,
     rename: repository.rename,
     delete: (familyId: string, actorId: string) => deleteFamilyWithRetry(repository, familyId, actorId),

@@ -1,6 +1,12 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Avatar, type AccountProfile } from "../../components/AccountAvatar";
+import {
+  userProfileApi,
+  UserProfileApiError,
+  type UserProfile,
+} from "../../features/users";
+import { formatUserDisplayName } from "../../utils/format-user-display-name";
 import type { Locale } from "../../i18n";
 import { isAppRole, type AppRole } from "../../../shared/app-role";
 import "./profile.css";
@@ -8,15 +14,63 @@ import "./profile.css";
 export function ProfilePage({
   user,
   locale,
+  subtitle,
+  onProfileUpdated,
 }: {
   user: AccountProfile;
   locale: Locale;
+  subtitle: string;
+  onProfileUpdated: (profile: UserProfile) => void;
 }) {
   const ar = locale === "ar";
+  const [displayName, setDisplayName] = useState(() =>
+    formatUserDisplayName(user),
+  );
+  const [phone, setPhone] = useState(user.phone ?? "");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  useEffect(() => {
+    setDisplayName(formatUserDisplayName(user));
+    setPhone(user.phone ?? "");
+  }, [user.displayName, user.name, user.phone]);
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+
+    setSaving(true);
+    setSaved(false);
+    setSaveError("");
+    try {
+      const profile = await userProfileApi.update({
+        displayName: formatUserDisplayName({ name: displayName }),
+        phone,
+      });
+      onProfileUpdated(profile);
+      setSaved(true);
+    } catch (failure) {
+      setSaveError(
+        failure instanceof UserProfileApiError && failure.status === 400
+          ? ar
+            ? "راجع اسم العرض ورقم الهاتف وحاول مرة أخرى."
+            : "Check the display name and phone number, then try again."
+          : ar
+            ? "تعذر حفظ البيانات. حاول مرة أخرى."
+            : "Unable to save your details. Please try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="profile-page">
-      <h1>{ar ? "الملف الشخصي" : "Profile"}</h1>
+      <div className="page-heading-copy">
+        <h1>{ar ? "الملف الشخصي" : "Profile"}</h1>
+        <p className="page-subtitle">{subtitle}</p>
+      </div>
       <section
         className="profile-panel"
         aria-label={ar ? "بيانات الحساب" : "Account details"}
@@ -38,7 +92,7 @@ export function ProfilePage({
           <Avatar user={user} />
           <div className="profile-name">
             <h2>
-              <bdi>{user.name}</bdi>
+              <bdi>{formatUserDisplayName(user)}</bdi>
             </h2>
             <p>
               <bdi>{user.email}</bdi>
@@ -46,6 +100,86 @@ export function ProfilePage({
             <AppRoleLabel key={user.email} locale={locale} />
           </div>
         </div>
+      </section>
+      <section
+        className="panel profile-edit"
+        aria-labelledby="profile-edit-title"
+      >
+        <div className="profile-section-heading">
+          <h2 id="profile-edit-title">
+            {ar ? "بيانات الملف الشخصي" : "Profile details"}
+          </h2>
+        </div>
+        <form
+          className="profile-edit-form"
+          onSubmit={saveProfile}
+          aria-busy={saving}
+        >
+          <div className="profile-edit-fields">
+            <label>
+              {ar ? "اسم العرض" : "Display name"}
+              <input
+                type="text"
+                name="displayName"
+                autoComplete="nickname"
+                maxLength={80}
+                value={displayName}
+                onBlur={() =>
+                  setDisplayName((value) =>
+                    formatUserDisplayName({ name: value }),
+                  )
+                }
+                onChange={(event) => {
+                  setDisplayName(
+                    formatUserDisplayName({ name: event.target.value }),
+                  );
+                  setSaved(false);
+                  setSaveError("");
+                }}
+                disabled={saving}
+              />
+            </label>
+            <label>
+              {ar ? "رقم الهاتف" : "Phone number"}
+              <input
+                type="tel"
+                name="phone"
+                dir="ltr"
+                autoComplete="tel"
+                inputMode="tel"
+                maxLength={32}
+                value={phone}
+                onChange={(event) => {
+                  setPhone(event.target.value);
+                  setSaved(false);
+                  setSaveError("");
+                }}
+                disabled={saving}
+              />
+            </label>
+          </div>
+          {saveError && (
+            <p className="profile-edit-message profile-edit-error" role="alert">
+              {saveError}
+            </p>
+          )}
+          {saved && (
+            <p className="profile-edit-message" role="status">
+              {ar ? "تم تحديث بياناتك." : "Your profile details are updated."}
+            </p>
+          )}
+          <div className="profile-edit-actions">
+            <button type="submit" disabled={saving}>
+              {saving
+                ? ar
+                  ? "جارٍ الحفظ…"
+                  : "Saving…"
+                : ar
+                  ? "حفظ التغييرات"
+                  : "Save changes"}
+            </button>
+          </div>
+        </form>
       </section>
       <FamilyMemberships locale={locale} />
       <section className="panel profile-provider">
@@ -81,8 +215,8 @@ export function ProfilePage({
         </div>
         <p>
           {ar
-            ? "بيانات الحساب للعرض فقط حاليًا. تستخدم بيتنا حساب Google لتسجيل الدخول."
-            : "Account details are currently read-only. Baytna uses your Google account to sign in."}
+            ? "تستخدم بيتنا حساب Google لتسجيل الدخول، ويمكنك تعديل بيانات ملفك الشخصي هنا."
+            : "Baytna uses your Google account to sign in. You can edit your profile details here."}
         </p>
       </section>
     </div>

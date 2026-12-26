@@ -4,14 +4,34 @@ const activeMember = `EXISTS (
   WHERE m.family_id = ? AND m.user_id = ? AND u.is_active = 1
 )`;
 export const LIST_REQUESTS = `
- SELECT r.id, r.item_id AS itemId, item.category_id AS categoryId, r.title, r.quantity, r.unit, r.created_at AS createdAt, r.status, r.requested_by AS requestedById, requester.name AS requestedByName,
- r.purchased_by AS purchasedById, purchaser.name AS purchasedByName
+ SELECT r.id, r.item_id AS itemId, item.category_id AS categoryId, r.title, r.quantity, r.unit, r.created_at AS createdAt, r.status, r.requested_by AS requestedById, coalesce(nullif(trim(requester.display_name), ''), requester.name) AS requestedByName,
+ r.purchased_by AS purchasedById, coalesce(nullif(trim(purchaser.display_name), ''), purchaser.name) AS purchasedByName
  FROM family_request r JOIN "user" requester ON requester.id = r.requested_by
  JOIN request_item item ON item.id = r.item_id AND item.family_id = r.family_id
  LEFT JOIN "user" purchaser ON purchaser.id = r.purchased_by
  WHERE r.family_id = ? AND r.status = ? AND ${activeMember} ORDER BY r.created_at DESC, r.id DESC
 `;
 export const LIST_REQUESTS_BY_CATEGORY = LIST_REQUESTS.replace("AND r.status = ?", "AND r.status = ? AND item.category_id = ?");
+const pageFilter = "AND (? = '' OR instr(lower(r.title || ' ' || r.id), lower(?)) > 0)";
+const pageLimit = "ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?";
+export const LIST_REQUESTS_PAGED = LIST_REQUESTS.replace(
+  "ORDER BY r.created_at DESC, r.id DESC",
+  `${pageFilter} ${pageLimit}`,
+);
+export const LIST_REQUESTS_BY_CATEGORY_PAGED = LIST_REQUESTS_BY_CATEGORY.replace(
+  "ORDER BY r.created_at DESC, r.id DESC",
+  `${pageFilter} ${pageLimit}`,
+);
+export const COUNT_REQUESTS = `
+ SELECT COUNT(*) AS total
+ FROM family_request r
+ JOIN request_item item ON item.id = r.item_id AND item.family_id = r.family_id
+ WHERE r.family_id = ? AND r.status = ? AND ${activeMember} ${pageFilter}
+`;
+export const COUNT_REQUESTS_BY_CATEGORY = COUNT_REQUESTS.replace(
+  "AND r.status = ?",
+  "AND r.status = ? AND item.category_id = ?",
+);
 export const CREATE_LINKED_REQUEST = `INSERT INTO family_request (id, family_id, requested_by, title, quantity, unit, item_id)
  SELECT ?, i.family_id, ?, i.title, ?, ?, i.id FROM request_item i WHERE i.family_id = ? AND i.id = ? AND ${activeMember}`;
 const scope = `id = ? AND family_id = ? AND ${activeMember}`;

@@ -5,7 +5,12 @@ import { requireTenant } from "../../../core/middleware/require-tenant";
 import { requireWriteRequest } from "../../../core/middleware/require-write-request";
 import { createRequestService } from "../application/request.service";
 import { createD1RequestRepository } from "../infrastructure/d1-request.repository";
-import type { RequestAction, RequestListResponse } from "../../../../shared/contracts/requests";
+import type {
+  RequestAction,
+  RequestListResponse,
+  RequestPageResponse,
+} from "../../../../shared/contracts/requests";
+import { parsePagination } from "../../../../shared/pagination";
 
 async function input(request: Request) {
   const body: unknown = await request.json().catch(() => null);
@@ -26,6 +31,24 @@ export function createRequestRoutes(deps: {
     if (status !== "open" && status !== "purchased") return c.json({ error: "invalid_status" }, 400);
     const categoryId = c.req.query("categoryId");
     if (categoryId !== undefined && (!categoryId.trim() || categoryId.length > 128)) return c.json({ error: "invalid_category" }, 400);
+    const page = c.req.query("page");
+    const pageSize = c.req.query("pageSize");
+    const rawSearch = c.req.query("search");
+    const search = rawSearch?.trim() ?? "";
+    if (search.length > 200) return c.json({ error: "invalid_search" }, 400);
+    if (page !== undefined || pageSize !== undefined || rawSearch !== undefined) {
+      const pagination = parsePagination(page, pageSize);
+      if (!pagination) return c.json({ error: "invalid_pagination" }, 400);
+      const result = await service.listPage(
+        family,
+        actor,
+        status,
+        categoryId,
+        pagination,
+        search,
+      );
+      return c.json<RequestPageResponse>(result);
+    }
     const requests = await service.list(family, actor, status, categoryId);
     return c.json<RequestListResponse>({ requests });
   });

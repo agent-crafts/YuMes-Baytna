@@ -1,5 +1,13 @@
 import type { Env } from "../../../env";
-import type { RequestItem, RequestItemInput } from "../../../../shared/contracts/request-items";
+import type {
+  RequestItem,
+  RequestItemInput,
+  RequestItemPageResponse,
+} from "../../../../shared/contracts/request-items";
+import {
+  resolvePagination,
+  type Pagination,
+} from "../../../../shared/pagination";
 
 const member = `EXISTS (SELECT 1 FROM family_member m JOIN "user" u ON u.id = m.user_id
  WHERE m.family_id = ? AND m.user_id = ? AND u.is_active = 1)`;
@@ -12,6 +20,43 @@ export function itemRepository(env: Env) {
       return (await env.DB.prepare(`SELECT id, family_id AS familyId, category_id AS categoryId, title, default_unit AS defaultUnit
         FROM request_item WHERE family_id = ? AND category_id = ? AND ${member} ORDER BY title`)
         .bind(family, categoryId, family, actor).all<RequestItem>()).results;
+    },
+    async listPage(
+      family: string,
+      actor: string,
+      categoryId: string,
+      request: Pagination,
+      search: string,
+    ): Promise<RequestItemPageResponse> {
+      const searchClause = search
+        ? "AND instr(lower(title), lower(?)) > 0"
+        : "";
+      const filter = `family_id = ? AND category_id = ? AND ${member} ${searchClause}`;
+      const bindings = [
+        family,
+        categoryId,
+        family,
+        actor,
+        ...(search ? [search] : []),
+      ];
+      const countRow = await env.DB.prepare(
+        `SELECT COUNT(*) AS total FROM request_item WHERE ${filter}`,
+      )
+        .bind(...bindings)
+        .first<{ total: number }>();
+      if (!countRow) throw new Error("Unable to count request items");
+
+      const { offset, ...pagination } = resolvePagination(
+        request,
+        countRow.total,
+      );
+      const items = (
+        await env.DB.prepare(`SELECT id, family_id AS familyId, category_id AS categoryId, title, default_unit AS defaultUnit
+          FROM request_item WHERE ${filter} ORDER BY title, id LIMIT ? OFFSET ?`)
+          .bind(...bindings, pagination.pageSize, offset)
+          .all<RequestItem>()
+      ).results;
+      return { items, pagination };
     },
     async create(family: string, actor: string, input: RequestItemInput, fromRequest = false) {
       const id = crypto.randomUUID();

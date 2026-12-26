@@ -1,9 +1,18 @@
 import type { RequestRepository } from "./request.repository";
 import type { RequestAction, RequestStatus } from "../../../../shared/contracts/requests";
+import type { Pagination } from "../../../../shared/pagination";
 import { normalizeInput } from "../domain/request.ts";
 export function createRequestService(repository: RequestRepository) {
   return {
     list: (familyId: string, actorId: string, status: RequestStatus, categoryId?: string) => repository.list(familyId, actorId, status, categoryId),
+    listPage: (
+      familyId: string,
+      actorId: string,
+      status: RequestStatus,
+      categoryId: string | undefined,
+      pagination: Pagination,
+      search: string,
+    ) => repository.listPage(familyId, actorId, status, categoryId, pagination, search),
     async create(familyId: string, actorId: string, raw: unknown) {
       const input = normalizeInput(raw);
       if (!input) return "invalid_request" as const;

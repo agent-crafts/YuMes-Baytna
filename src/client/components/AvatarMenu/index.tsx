@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { LogOut, Settings, UserRound } from 'lucide-react';
 
 import type { Locale } from '../../i18n';
+import { formatUserDisplayName } from '../../utils/format-user-display-name';
 import { Avatar, type AccountProfile } from '../AccountAvatar';
 import { SignOutDialog } from '../SignOutDialog';
 import './avatar-menu.css';
@@ -76,7 +77,7 @@ export function AvatarMenu({ user, locale, onSignOut }: {
           <div className="account-summary">
             <Avatar user={user} />
             <div className="account-details">
-              <strong><bdi>{user.name}</bdi></strong>
+              <strong><bdi>{formatUserDisplayName(user)}</bdi></strong>
               <span className="account-email"><bdi>{user.email}</bdi></span>
             </div>
           </div>

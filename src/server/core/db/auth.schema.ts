@@ -4,6 +4,8 @@ import { APP_ROLES } from '../../../shared/app-role';
 export const user = sqliteTable('user', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
+  displayName: text('display_name'),
+  phone: text('phone'),
   email: text('email').notNull().unique(),
   isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
   appRole: text('app_role', { enum: APP_ROLES }).notNull().default('user'),

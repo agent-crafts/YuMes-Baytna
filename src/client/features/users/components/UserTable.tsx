@@ -3,6 +3,7 @@ import { PAGE_SIZES, type PageSize } from '../../../../shared/pagination';
 import type { Locale } from '../../../i18n';
 import { ResponsiveTable, type TableColumn } from '../../../components/ResponsiveTable';
 import { Avatar } from '../../../components/AccountAvatar';
+import { formatUserDisplayName } from '../../../utils/format-user-display-name';
 import type { AppUser } from '../users.types';
 import type { useUsers } from '../hooks/useUsers';
 import { userLabels } from '../users.labels';
@@ -10,7 +11,7 @@ import { userLabels } from '../users.labels';
 export function UserTable({ locale, state, openEditor }: { locale: Locale; state: ReturnType<typeof useUsers>; openEditor: (user: AppUser) => void }) {
   const ar = locale === 'ar';
   const { roleLabel, statusLabel } = userLabels(ar);
-  const { search, setSearch, setPage, roleFilter, setRoleFilter, statusFilter, setStatusFilter, users, loading, pagination, failed, setPageSize } = state;
+  const { search, setSearch, setPage, roleFilter, setRoleFilter, statusFilter, setStatusFilter, users, loading, pagination, failed, loadingMore, failedMore, loadMore, setPageSize } = state;
   const columns: TableColumn<AppUser>[] = [
     {
       key: 'identity', mobileHeaderFull: true,
@@ -23,7 +24,7 @@ export function UserTable({ locale, state, openEditor }: { locale: Locale; state
       </label>,
       cell: user => <div className="admin-user-identity">
         <Avatar user={user} />
-        <div className="admin-user-details"><strong><bdi>{user.name}</bdi></strong><span><bdi>{user.email}</bdi></span></div>
+        <div className="admin-user-details"><strong><bdi>{formatUserDisplayName({ name: user.name })}</bdi></strong><span><bdi>{user.email}</bdi></span></div>
       </div>,
     },
     {
@@ -54,7 +55,7 @@ export function UserTable({ locale, state, openEditor }: { locale: Locale; state
     },
     {
       key: 'actions',
-      cell: user => <button type="button" className="admin-user-more" aria-label={(ar ? 'إجراءات ' : 'Actions for ') + user.name} onClick={() => openEditor(user)}>
+      cell: user => <button type="button" className="admin-user-more" aria-label={(ar ? 'إجراءات ' : 'Actions for ') + formatUserDisplayName({ name: user.name })} onClick={() => openEditor(user)}>
         <MoreVertical aria-hidden="true" />
       </button>,
     },
@@ -73,9 +74,14 @@ export function UserTable({ locale, state, openEditor }: { locale: Locale; state
         loading={loading}
         empty={ar ? 'لا يوجد مستخدمون مطابقون.' : 'No matching users.'}
         pagination={pagination && !failed ? {
-          ...pagination, sizes: PAGE_SIZES,
+          ...pagination,
+          sizes: PAGE_SIZES,
           onPageChange: setPage,
           onPageSizeChange: size => { setPageSize(size as PageSize); setPage(1); },
+          loadingMore,
+          failedMore,
+          onLoadMore: loadMore,
+          onMobileChange: mobile => setPage(mobile ? 1 : pagination.page),
         } : null}
       />
 

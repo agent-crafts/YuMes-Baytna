@@ -1,36 +1,148 @@
-import { useEffect, useState, useRef } from "react";
-import { Check, Tags, Package, Pencil, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState, useRef } from "react";
+import {
+  Check,
+  Pencil,
+  Plus,
+  ShoppingBasket,
+  Tags,
+  Trash2,
+} from "lucide-react";
 import { Panel } from "../../../components/ui";
 import { LoadingIndicator } from "../../../components/LoadingIndicator";
 import { ResponsiveTable, type TableColumn } from "../../../components/ResponsiveTable";
 import { PAGE_SIZES } from "../../../../shared/pagination";
 import type { RequestCategory } from "../../../../shared/contracts/request-categories";
 import type { RequestItem } from "../../../../shared/contracts/request-items";
-import type { Locale } from "../../../i18n";
+import type { PaginationMetadata } from "../../../../shared/pagination";
+import { messages, type Locale } from "../../../i18n";
 import { units } from "../../requests/request-copy";
 import { catalogApi } from "../api/catalog-api";
 import { CatalogDialog, type CatalogAction } from "../components/CatalogDialog";
 import "../../families/family.css";
 
-export function CatalogPage({ familyId, responsible, locale }: { familyId: string; responsible: boolean; locale: Locale }) {
+export function CatalogPage({
+  familyId,
+  responsible,
+  locale,
+  subtitle,
+}: {
+  familyId: string;
+  responsible: boolean;
+  locale: Locale;
+  subtitle: string;
+}) {
   const t = (en: string, ar: string) => locale === "ar" ? ar : en;
   const [categories, setCategories] = useState<RequestCategory[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [items, setItems] = useState<RequestItem[]>([]);
+  const [itemPagination, setItemPagination] =
+    useState<PaginationMetadata | null>(null);
   const [categoryLoading, setCategoryLoading] = useState(true);
   const [itemLoading, setItemLoading] = useState(true);
+  const [itemLoadingMore, setItemLoadingMore] = useState(false);
   const [categoryFailed, setCategoryFailed] = useState(false);
   const [itemFailed, setItemFailed] = useState(false);
+  const [itemMoreFailed, setItemMoreFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [action, setAction] = useState<CatalogAction | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
   const lock = useRef(false);
+  const loadMoreLock = useRef(false);
+  const itemController = useRef<AbortController | null>(null);
   const selected = categories.find(category => category.id === selectedId) ?? categories[0];
   const categoryId = selected?.id;
+  const categoryHasItems =
+    searchQuery.length > 0 ||
+    (itemPagination?.totalItems ?? items.length) > 0;
+  const loadItems = useCallback(async (requestedPage: number, append = false) => {
+    if (!categoryId) {
+      itemController.current?.abort();
+      loadMoreLock.current = false;
+      setItems([]);
+      setItemPagination(null);
+      setItemLoading(false);
+      setItemLoadingMore(false);
+      setItemFailed(false);
+      setItemMoreFailed(false);
+      return;
+    }
+    if (append) {
+      if (loadMoreLock.current) return;
+      loadMoreLock.current = true;
+      setItemLoadingMore(true);
+      setItemMoreFailed(false);
+    } else {
+      itemController.current?.abort();
+      loadMoreLock.current = false;
+      setItemLoading(true);
+      setItemLoadingMore(false);
+      setItemFailed(false);
+      setItemMoreFailed(false);
+    }
+    const controller = new AbortController();
+    itemController.current = controller;
+    try {
+      const result = await catalogApi.itemsPage(
+        familyId,
+        categoryId,
+        requestedPage,
+        pageSize,
+        searchQuery,
+        controller.signal,
+      );
+      if (!controller.signal.aborted) {
+        setItems(previous => {
+          if (!append) return result.items;
+          const seen = new Set(previous.map(item => item.id));
+          const nextItems = result.items.filter(item => {
+            if (seen.has(item.id)) return false;
+            seen.add(item.id);
+            return true;
+          });
+          return [...previous, ...nextItems];
+        });
+        setItemPagination(result.pagination);
+        if (!append) setPage(result.pagination.page);
+        setItemFailed(false);
+        setItemMoreFailed(false);
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        if (append) {
+          setItemMoreFailed(true);
+        } else {
+          setItems([]);
+          setItemPagination(null);
+          setItemFailed(true);
+        }
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        if (append) {
+          loadMoreLock.current = false;
+          setItemLoadingMore(false);
+        } else {
+          setItemLoading(false);
+        }
+      }
+    }
+  }, [familyId, categoryId, pageSize, searchQuery]);
+  const loadMoreItems = useCallback(() => {
+    if (
+      itemLoading ||
+      itemLoadingMore ||
+      !itemPagination ||
+      itemPagination.page >= itemPagination.totalPages
+    ) {
+      return;
+    }
+    void loadItems(itemPagination.page + 1, true);
+  }, [itemLoading, itemLoadingMore, itemPagination, loadItems]);
   useEffect(() => {
     const controller = new AbortController();
     setCategoryLoading(true);
@@ -42,16 +154,17 @@ export function CatalogPage({ familyId, responsible, locale }: { familyId: strin
     return () => controller.abort();
   }, [familyId, revision]);
   useEffect(() => {
-    const controller = new AbortController();
-    setItems([]);
-    setItemFailed(false);
-    setItemLoading(!!categoryId);
-    if (categoryId) void catalogApi.items(familyId, categoryId, controller.signal).then(result => {
-      if (!controller.signal.aborted) setItems(result.items);
-    }).catch(() => { if (!controller.signal.aborted) setItemFailed(true); })
-      .finally(() => { if (!controller.signal.aborted) setItemLoading(false); });
-    return () => controller.abort();
-  }, [familyId, categoryId, revision]);
+    const timer = window.setTimeout(() => {
+      setSearchQuery(search.trim());
+      setPage(1);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+  useEffect(() => {
+    setPage(1);
+    void loadItems(1);
+    return () => itemController.current?.abort();
+  }, [loadItems, revision]);
   function open(next: CatalogAction) { setError(false); setAction(next); }
   async function save(name: string, unit: string) {
     if (!action || lock.current) return;
@@ -66,9 +179,6 @@ export function CatalogPage({ familyId, responsible, locale }: { familyId: strin
     } catch { setError(true); }
     finally { lock.current = false; setBusy(false); }
   }
-  const visible = items.filter(item => item.categoryId === categoryId && item.title.toLocaleLowerCase(locale).includes(search.trim().toLocaleLowerCase(locale)));
-  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
-  const currentPage = Math.min(page, totalPages);
   const columns: TableColumn<RequestItem>[] = [
     { key: "identity", header: t("Item", "الصنف"), mobileHeaderFull: true, cell: item => <div className="family-member-identity"><span><strong><bdi>{item.title}</bdi></strong></span></div> },
     { key: "unit", header: t("Unit", "الوحدة"), cell: item => <span className="family-role">{units.find(unit => unit[0] === item.defaultUnit)?.[locale === "ar" ? 2 : 1] ?? item.defaultUnit}</span> },
@@ -78,21 +188,89 @@ export function CatalogPage({ familyId, responsible, locale }: { familyId: strin
     <button type="button" disabled={busy || itemLoading} className="family-remove" title={t("Delete", "حذف")} aria-label={t("Delete", "حذف") + " — " + item.title} onClick={() => open({ resource: "request-items", id: item.id, name: item.title, remove: true })}><Trash2 size={16} aria-hidden="true" /></button>
   </div> });
   return <div className="family-page">
-    <header className="family-heading"><h1>{t("Categories and items", "التصنيفات والأصناف")}</h1>
-      {responsible && <button type="button" className="family-primary" disabled={categoryLoading || busy} onClick={() => open({ resource: "request-categories", name: "" })}><Plus size={18} aria-hidden="true" />{t("New category", "تصنيف جديد")}</button>}
+    <header className="family-heading family-compact-heading">
+      <div className="page-heading-copy">
+        <h1>{t("Categories", "التصنيفات")}</h1>
+        <p className="page-subtitle">{subtitle}</p>
+      </div>
+      {responsible && <button type="button" className="family-primary" aria-label={t("New category", "تصنيف جديد")} disabled={categoryLoading || busy} onClick={() => open({ resource: "request-categories", name: "" })}>
+        <span className="add-action-icon" aria-hidden="true">
+          <Tags size={18} />
+          <Plus size={11} className="add-action-icon-plus" />
+        </span>
+        <span className="family-action-label">{t("New category", "تصنيف جديد")}</span>
+      </button>}
     </header>
     {categoryLoading ? <Panel><div className="family-loading"><LoadingIndicator locale={locale} /></div></Panel> : categoryFailed ? <Panel><div className="family-feedback" role="alert"><p>{t("Unable to load categories", "تعذر تحميل التصنيفات")}</p><button onClick={() => setRevision(value => value + 1)}>{t("Retry", "إعادة المحاولة")}</button></div></Panel> : !selected ? <Panel><div className="family-empty"><Tags size={25} /><h2>{t("No categories", "لا توجد تصنيفات")}</h2></div></Panel> :
-      <div className="family-layout">
-        <Panel><ul className="family-list" aria-label={t("Categories", "التصنيفات")}>{categories.map(category => <li key={category.id}><button type="button" className={"family-choice" + (category.id === categoryId ? " is-selected" : "")} aria-pressed={category.id === categoryId} onClick={() => { setSelectedId(category.id); setSearch(""); setPage(1); }}>
+      <div className="family-layout family-selector-layout">
+        <Panel>
+          <select
+            className="family-picker-select"
+            aria-label={t("Categories", "التصنيفات")}
+            value={categoryId ?? ""}
+            onChange={event => {
+              setSelectedId(event.currentTarget.value);
+              setSearch("");
+              setSearchQuery("");
+              setPage(1);
+            }}
+          >
+            {categories.map(category => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          <ul className="family-list" aria-label={t("Categories", "التصنيفات")}>{categories.map(category => <li key={category.id}><button type="button" className={"family-choice" + (category.id === categoryId ? " is-selected" : "")} aria-pressed={category.id === categoryId} onClick={() => { setSelectedId(category.id); setSearch(""); setSearchQuery(""); setPage(1); }}>
           <span className="family-icon"><Tags size={21} aria-hidden="true" /></span><span className="family-choice-name"><strong><bdi>{category.name}</bdi></strong></span>{category.id === categoryId && <Check size={18} className="family-selected-check" aria-hidden="true" />}
-        </button></li>)}</ul></Panel>
+        </button></li>)}</ul>
+        </Panel>
         <section className="family-detail">
-          <Panel><div className="family-detail-heading"><span className="family-icon"><Package size={24} aria-hidden="true" /></span><div className="family-detail-title"><small>{t("Selected category", "التصنيف الحالي")}</small><h2><bdi>{selected.name}</bdi></h2></div>
-            {responsible && <div className="family-detail-actions"><button type="button" aria-label={t("Edit category", "تعديل التصنيف")} disabled={busy} onClick={() => open({ resource: "request-categories", id: selected.id, name: selected.name })}><Pencil size={16} /></button><button type="button" className="family-remove" aria-label={t("Delete category", "حذف التصنيف")} disabled={busy || itemLoading || items.length > 0} onClick={() => open({ resource: "request-categories", id: selected.id, name: selected.name, remove: true })}><Trash2 size={16} /></button></div>}
+          <Panel><div className="family-detail-heading"><span className="family-icon"><Tags size={24} aria-hidden="true" /></span><div className="family-detail-title"><small>{t("Selected category", "التصنيف الحالي")}</small><h2><bdi>{selected.name}</bdi></h2></div>
+            {responsible && <div className="family-detail-actions"><button type="button" aria-label={t("Edit category", "تعديل التصنيف")} disabled={busy} onClick={() => open({ resource: "request-categories", id: selected.id, name: selected.name })}><Pencil size={16} /></button><button type="button" className="family-remove" aria-label={t("Delete category", "حذف التصنيف")} disabled={busy || itemLoading || itemFailed || categoryHasItems} onClick={() => open({ resource: "request-categories", id: selected.id, name: selected.name, remove: true })}><Trash2 size={16} /></button></div>}
           </div></Panel>
-          <div className="family-members-heading"><h2>{t("Items", "الأصناف")} ({new Intl.NumberFormat(locale).format(items.length)})</h2>{responsible && <button type="button" className="family-primary" disabled={busy} onClick={() => open({ resource: "request-items", name: "" })}><Plus size={17} />{t("New item", "صنف جديد")}</button>}</div>
-          <label className="family-field"><input type="search" aria-label={t("Search items", "بحث الأصناف")} placeholder={t("Search items", "بحث الأصناف")} value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} /></label>
-          {itemFailed ? <Panel><div className="family-feedback" role="alert"><p>{t("Unable to load items", "تعذر تحميل الأصناف")}</p><button onClick={() => setRevision(value => value + 1)}>{t("Retry", "إعادة المحاولة")}</button></div></Panel> : <ResponsiveTable locale={locale} label={t("Items", "الأصناف")} columns={columns} rows={visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey={item => item.id} columnTemplate={responsible ? "minmax(0, 1fr) auto auto" : "minmax(0, 1fr) auto"} mobileLayout={{ columns: "minmax(0, 1fr) auto", areas: responsible ? '"identity identity" "unit actions"' : '"identity unit"' }} loading={itemLoading} empty={t("No items", "لا توجد أصناف")} className="family-member-table" pagination={{ page: currentPage, pageSize, totalItems: visible.length, totalPages, sizes: PAGE_SIZES, onPageChange: setPage, onPageSizeChange: size => { setPageSize(size); setPage(1); } }} />}
+          <div className="family-members-heading family-compact-heading">
+            <div className="page-heading-copy">
+              <h2>
+                {t("Items", "الأصناف")} (
+                {new Intl.NumberFormat(locale).format(itemPagination?.totalItems ?? items.length)})
+              </h2>
+              <p className="page-subtitle">
+                {messages[locale].catalogItemsSubtitle}
+              </p>
+            </div>
+            {responsible && <button type="button" className="family-primary" aria-label={t("New item", "صنف جديد")} disabled={busy} onClick={() => open({ resource: "request-items", name: "" })}>
+              <span className="add-action-icon" aria-hidden="true">
+                <ShoppingBasket size={17} />
+                <Plus size={11} className="add-action-icon-plus" />
+              </span>
+              <span className="family-action-label">{t("New item", "صنف جديد")}</span>
+            </button>}
+          </div>
+          <label className="family-field"><input type="search" aria-label={t("Search items", "بحث الأصناف")} placeholder={t("Search items", "بحث الأصناف")} value={search} onChange={event => setSearch(event.target.value)} /></label>
+          {itemFailed ? <Panel><div className="family-feedback" role="alert"><p>{t("Unable to load items", "تعذر تحميل الأصناف")}</p><button onClick={() => setRevision(value => value + 1)}>{t("Retry", "إعادة المحاولة")}</button></div></Panel> : <ResponsiveTable locale={locale} label={t("Items", "الأصناف")} columns={columns} rows={items} rowKey={item => item.id} columnTemplate={responsible ? "minmax(0, 1fr) auto auto" : "minmax(0, 1fr) auto"} mobileLayout={{ columns: "minmax(0, 1fr) auto", areas: responsible ? '"identity identity" "unit actions"' : '"identity unit"' }} loading={itemLoading} empty={t("No items", "لا توجد أصناف")} className="family-member-table" pagination={itemPagination ? {
+            page,
+            pageSize: itemPagination.pageSize,
+            totalItems: itemPagination.totalItems,
+            totalPages: itemPagination.totalPages,
+            sizes: PAGE_SIZES,
+            onPageChange: nextPage => {
+              setPage(nextPage);
+              void loadItems(nextPage);
+            },
+            onPageSizeChange: size => {
+              setPage(1);
+              setPageSize(size);
+            },
+            loadingMore: itemLoadingMore,
+            failedMore: itemMoreFailed,
+            onLoadMore: loadMoreItems,
+            onMobileChange: mobile => {
+              const targetPage = mobile ? 1 : itemPagination.page;
+              setPage(targetPage);
+              void loadItems(targetPage);
+            },
+          } : null} />}
         </section>
       </div>}
     {action && <CatalogDialog action={action} locale={locale} busy={busy} error={error} onClose={() => setAction(null)} onSave={(name, unit) => void save(name, unit)} />}

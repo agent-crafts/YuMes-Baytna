@@ -1,5 +1,8 @@
 import { useEffect, useId, useRef } from "react";
+import { Check, ShoppingCart, Trash2 } from "lucide-react";
 import type { FamilyRequest } from "../../../../shared/contracts/requests";
+import { units } from "../request-copy";
+import { formatUserDisplayName } from "../../../utils/format-user-display-name";
 
 export function PurchaseConfirmation({ item, busy, error, t, onClose, onConfirm, action = "purchase" }: {
   item: FamilyRequest;
@@ -12,6 +15,8 @@ export function PurchaseConfirmation({ item, busy, error, t, onClose, onConfirm,
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
+  const unit = units.find(([key]) => key === item.unit);
+  const unitLabel = unit ? t(unit[1], unit[2]) : item.unit;
   useEffect(() => {
     const node = dialog.current;
     node?.showModal();
@@ -23,12 +28,31 @@ export function PurchaseConfirmation({ item, busy, error, t, onClose, onConfirm,
       if (!busy) onClose();
     }}>
       <div className="family-dialog-form">
-        <h2 id={id}>{action === "delete" ? t("Confirm deletion", "تأكيد الحذف") : t("Confirm purchase", "تأكيد الشراء")}</h2>
-        <p>{action === "delete" ? t("Are you sure you want to delete", "هل أنت متأكد من حذف") : t("Confirm that you purchased", "هل تؤكد شراء")} <strong><bdi>{item.title}</bdi></strong>?</p>
+        <div className="family-dialog-heading purchase-confirmation-heading">
+          <span className={"family-icon purchase-confirmation-icon" + (action === "delete" ? " is-delete" : "")} aria-hidden="true">
+            {action === "delete" ? <Trash2 size={20} /> : <ShoppingCart size={20} />}
+          </span>
+          <h2 id={id}>{action === "delete" ? t("Confirm deletion", "تأكيد الحذف") : t("Confirm purchase", "تأكيد الشراء")}</h2>
+        </div>
+        <p className="purchase-confirmation-message">
+          {action === "delete"
+            ? t("This request will be deleted.", "سيتم حذف هذا الطلب.")
+            : t("This request will be marked as purchased.", "سيتم تسجيل هذا الطلب كمشتَرى.")}
+        </p>
+        <div className="purchase-confirmation-summary">
+          <div className="purchase-confirmation-copy">
+            <strong><bdi>{item.title}</bdi></strong>
+            <span className="purchase-confirmation-quantity">{item.quantity} {unitLabel}</span>
+            <small>{t("Requested by", "طلب بواسطة")} <bdi>{formatUserDisplayName({ name: item.requestedByName })}</bdi></small>
+          </div>
+        </div>
         {error && <p className="family-error" role="alert">{t("Request operation failed.", "تعذر تنفيذ العملية.")}</p>}
         <div className="family-dialog-actions">
           <button type="button" autoFocus disabled={busy} onClick={onClose}>{t("Cancel", "إلغاء")}</button>
-          <button type="button" className={action === "delete" ? "family-remove" : "family-primary"} disabled={busy} onClick={onConfirm}>{t("Confirm purchase", "تأكيد الشراء")}</button>
+          <button type="button" className={action === "delete" ? "family-danger" : "family-primary"} disabled={busy} onClick={onConfirm}>
+            {action === "delete" ? <Trash2 size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
+            {action === "delete" ? t("Delete request", "حذف الطلب") : t("Confirm purchase", "تأكيد الشراء")}
+          </button>
         </div>
       </div>
     </dialog>

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "YuMes Baytna",
-  "short_name": "YuMes Baytna",
+  "name": "بيتنا",
+  "short_name": "بيتنا",
   "description": "إدارة البيت والعائلة مع YuMes",
   "start_url": "/",
   "scope": "/",

@@ -1,37 +1,108 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FamilyRequest, RequestStatus } from "../../../../shared/contracts/requests";
+import type { PaginationMetadata } from "../../../../shared/pagination";
 import { requestApi, RequestApiError } from "../api/request-api";
-export function useRequests(familyId: string, status: RequestStatus, categoryId?: string) {
+export function useRequests(
+  familyId: string,
+  status: RequestStatus,
+  categoryId: string | undefined,
+  pageSize: number,
+  search: string,
+) {
   const [requests, setRequests] = useState<FamilyRequest[]>([]);
+  const [pagination, setPagination] = useState<PaginationMetadata | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<"load" | "save" | "conflict" | null>(null);
   const lock = useRef(false);
+  const loadMoreLock = useRef(false);
   const active = useRef(false);
   const controller = useRef<AbortController | null>(null);
-  const load = useCallback(async () => {
-    controller.current?.abort();
+  const [revision, setRevision] = useState(0);
+  const loadPage = useCallback(async (page: number, append = false) => {
+    setError(null);
+    if (append) {
+      if (loadMoreLock.current) return;
+      loadMoreLock.current = true;
+      setLoadingMore(true);
+    } else {
+      controller.current?.abort();
+      loadMoreLock.current = false;
+      setLoading(true);
+      setLoadingMore(false);
+    }
     const next = new AbortController();
     controller.current = next;
-    setLoading(true);
     try {
-      const result = await requestApi.list(familyId, status, next.signal, categoryId);
-      if (!next.signal.aborted) { setRequests(result.requests); setError(null); }
+      const result = await requestApi.listPage(
+        familyId,
+        status,
+        page,
+        pageSize,
+        search,
+        next.signal,
+        categoryId,
+      );
+      if (!next.signal.aborted) {
+        setRequests(previous => {
+          if (!append) return result.requests;
+          const seen = new Set(previous.map(request => request.id));
+          const nextRequests = result.requests.filter(request => {
+            if (seen.has(request.id)) return false;
+            seen.add(request.id);
+            return true;
+          });
+          return [...previous, ...nextRequests];
+        });
+        setPagination(result.pagination);
+        setError(null);
+      }
     } catch {
-      if (!next.signal.aborted) { setRequests([]); setError("load"); }
-    } finally { if (!next.signal.aborted) setLoading(false); }
-  }, [familyId, status, categoryId]);
+      if (!next.signal.aborted) {
+        if (!append) {
+          setRequests([]);
+          setPagination(null);
+        }
+        setError("load");
+      }
+    } finally {
+      if (!next.signal.aborted) {
+        if (append) {
+          loadMoreLock.current = false;
+          setLoadingMore(false);
+        } else {
+          setLoading(false);
+        }
+      }
+    }
+  }, [familyId, status, categoryId, pageSize, search]);
+  const load = useCallback(() => loadPage(1), [loadPage]);
+  const loadMore = useCallback(() => {
+    if (
+      loading ||
+      loadingMore ||
+      !pagination ||
+      pagination.page >= pagination.totalPages
+    ) {
+      return;
+    }
+    void loadPage(pagination.page + 1, true);
+  }, [loadPage, loading, loadingMore, pagination]);
   useEffect(() => {
     active.current = true;
-    void load();
+    void loadPage(1);
     return () => { active.current = false; controller.current?.abort(); };
-  }, [load]);
+  }, [loadPage, revision]);
   async function mutate(action: () => Promise<unknown>, done?: () => void) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError(null);
     try {
       await action();
-      if (active.current) { done?.(); await load(); }
+      if (active.current) {
+        done?.();
+        setRevision(value => value + 1);
+      }
     } catch (failure) {
       if (!active.current) return;
       if (failure instanceof RequestApiError && failure.status === 409) {
@@ -40,5 +111,16 @@ export function useRequests(familyId: string, status: RequestStatus, categoryId?
       } else setError("save");
     } finally { lock.current = false; if (active.current) setBusy(false); }
   }
-  return { requests, loading, busy, error, load, mutate };
+  return {
+    requests,
+    pagination,
+    loading,
+    loadingMore,
+    busy,
+    error,
+    load,
+    loadPage,
+    loadMore,
+    mutate,
+  };
 }

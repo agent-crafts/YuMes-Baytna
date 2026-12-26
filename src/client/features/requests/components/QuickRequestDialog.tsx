@@ -36,5 +36,5 @@ export function QuickRequestDialog({ familyId, locale, onClose, onSaved }: {
       if (active.current) setBusy(false);
     }
   }
-  return <RequestForm item={null} familyId={familyId} busy={busy} error={error} t={t} onClose={onClose} onSave={input => void save(input)} />;
+  return <RequestForm item={null} familyId={familyId} locale={locale} busy={busy} error={error} t={t} onClose={onClose} onSave={input => void save(input)} />;
 }

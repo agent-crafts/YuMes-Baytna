@@ -5,7 +5,6 @@
   color: var(--color-text);
 }
 .admin-users-page h1, .admin-users-page h2, .admin-users-page p { margin: 0; }
-.admin-users-heading h1 { margin-block-end: 5px; }
 .admin-users-heading p, .admin-user-details span { color: var(--color-text-muted); }
 .admin-user-stats {
   display: grid;
