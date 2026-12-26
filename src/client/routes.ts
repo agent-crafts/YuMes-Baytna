@@ -1,7 +1,7 @@
 import {
   LayoutDashboard,
   ClipboardList,
-  Tags,
+  LayoutGrid,
   ShoppingCart,
   Wallet,
   CreditCard,
@@ -40,7 +40,7 @@ export const routes: readonly NavRoute[] = [
     path: "/request-catalog",
     label: "requestCatalog",
     subtitle: "requestCatalogSubtitle",
-    icon: Tags,
+    icon: LayoutGrid,
     group: "needsGroup",
   },
   {

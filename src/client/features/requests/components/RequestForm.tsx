@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useId, type FormEvent } from 'react';
-import { Plus, ShoppingBasket, Trash2 } from 'lucide-react';
+import { Plus, Package, Trash2 } from 'lucide-react';
 import type { FamilyRequest, RequestInput } from '../../../../shared/contracts/requests';
 import { CatalogDialog, catalogApi } from '../../request-categories';
 import type { RequestCategory } from '../../../../shared/contracts/request-categories';
@@ -271,7 +271,7 @@ export function RequestForm({
                     }}
                   >
                     <span className="add-action-icon" aria-hidden="true">
-                      <ShoppingBasket size={17} />
+                      <Package size={17} />
                       <Plus size={11} className="add-action-icon-plus" />
                     </span>
                   </button>
@@ -329,7 +329,7 @@ export function RequestForm({
                     }}
                   >
                     <span className="add-action-icon" aria-hidden="true">
-                      <ShoppingBasket size={17} />
+                      <Package size={17} />
                       <Plus size={11} className="add-action-icon-plus" />
                     </span>
                   </button>
