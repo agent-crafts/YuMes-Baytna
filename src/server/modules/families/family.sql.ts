@@ -26,10 +26,39 @@ export const FAMILY_EXISTS = `
 export const DELETE_FAMILY = `
   DELETE FROM family WHERE id = ? AND ${parent}
 `;
-export const ADD_MEMBER = `
+
+const normalizedPhone = (alias: string) =>
+  `replace(replace(replace(replace(replace(replace(trim(${alias}.phone), ' ', ''), '+', ''), '-', ''), '(', ''), ')', ''), '.', '')`;
+
+export const FIND_MEMBER_BY_EMAIL = `
+  SELECT id FROM "user"
+  WHERE lower(email) = lower(?) AND is_active = 1 AND email_verified = 1
+  LIMIT 2
+`;
+export const FIND_MEMBER_BY_PHONE = `
+  SELECT id FROM "user" AS u
+  WHERE ${normalizedPhone("u")} = ? AND u.is_active = 1 AND u.email_verified = 1
+  LIMIT 2
+`;
+
+export const ADD_MEMBER_BY_EMAIL = `
   INSERT INTO family_member (id, family_id, user_id, role)
   SELECT ?, ?, u.id, 'member' FROM "user" AS u
-  WHERE lower(u.email) = lower(?) AND u.is_active = 1 AND u.email_verified = 1
+  WHERE u.id = ? AND lower(u.email) = lower(?)
+    AND u.is_active = 1 AND u.email_verified = 1
+    AND ${parent}
+    AND NOT EXISTS (SELECT 1 FROM family_member WHERE family_id = ? AND user_id = u.id)
+`;
+export const ADD_MEMBER_BY_PHONE = `
+  INSERT INTO family_member (id, family_id, user_id, role)
+  SELECT ?, ?, u.id, 'member' FROM "user" AS u
+  WHERE u.id = ? AND ${normalizedPhone("u")} = ?
+    AND u.is_active = 1 AND u.email_verified = 1
+    AND (
+      SELECT count(*) FROM "user" AS matched
+      WHERE ${normalizedPhone("matched")} = ?
+        AND matched.is_active = 1 AND matched.email_verified = 1
+    ) = 1
     AND ${parent}
     AND NOT EXISTS (SELECT 1 FROM family_member WHERE family_id = ? AND user_id = u.id)
 `;

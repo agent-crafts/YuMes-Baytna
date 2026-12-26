@@ -1,19 +1,26 @@
 import type { Env } from "../../../env";
 import {
-  ADD_MEMBER,
+  ADD_MEMBER_BY_EMAIL,
+  ADD_MEMBER_BY_PHONE,
   CHANGE_MEMBER_ROLE,
   CREATE_FAMILY,
   CREATE_PARENT,
   CREATE_REQUEST_CATEGORY,
   DELETE_FAMILY,
   FAMILY_EXISTS,
+  FIND_MEMBER_BY_EMAIL,
+  FIND_MEMBER_BY_PHONE,
   REMOVE_MEMBER,
   RENAME_FAMILY,
   TRANSFER_MEMBER_RESPONSIBILITY,
   TRANSFER_NEW_MEMBER_RESPONSIBILITY,
 } from "../family.sql";
 
-import type { FamilyRole } from "../domain/family";
+import type {
+  AddMemberResult,
+  FamilyMemberIdentifier,
+  FamilyRole,
+} from "../domain/family";
 
 const DEFAULT_REQUEST_CATEGORIES = [
   "بقالة",
@@ -79,22 +86,56 @@ export async function addFamilyMember(
   env: Env,
   familyId: string,
   actorId: string,
-  email: string,
+  identifier: FamilyMemberIdentifier,
   role: FamilyRole,
   transferResponsibility: boolean,
-) {
+): Promise<AddMemberResult> {
+  if (
+    (transferResponsibility && role !== "responsible") ||
+    (!transferResponsibility && role !== "member")
+  ) {
+    return "conflict";
+  }
+
+  const findQuery =
+    identifier.kind === "email" ? FIND_MEMBER_BY_EMAIL : FIND_MEMBER_BY_PHONE;
+  const matches = (
+    await env.DB.prepare(findQuery)
+      .bind(identifier.value)
+      .all<{ id: string }>()
+  ).results;
+
+  if (matches.length === 0) return "not_found";
+  if (matches.length > 1) return "ambiguous";
+
+  const memberId = crypto.randomUUID();
+  const addQuery =
+    identifier.kind === "email" ? ADD_MEMBER_BY_EMAIL : ADD_MEMBER_BY_PHONE;
+  const addBindings =
+    identifier.kind === "email"
+      ? [
+          memberId,
+          familyId,
+          matches[0].id,
+          identifier.value,
+          familyId,
+          actorId,
+          familyId,
+        ]
+      : [
+          memberId,
+          familyId,
+          matches[0].id,
+          identifier.value,
+          identifier.value,
+          familyId,
+          actorId,
+          familyId,
+        ];
+
   if (transferResponsibility) {
-    if (role !== "responsible") return false;
-    const memberId = crypto.randomUUID();
     const results = await env.DB.batch([
-      env.DB.prepare(ADD_MEMBER).bind(
-        memberId,
-        familyId,
-        email,
-        familyId,
-        actorId,
-        familyId,
-      ),
+      env.DB.prepare(addQuery).bind(...addBindings),
       env.DB.prepare(TRANSFER_NEW_MEMBER_RESPONSIBILITY).bind(
         actorId,
         familyId,
@@ -106,21 +147,15 @@ export async function addFamilyMember(
         memberId,
       ),
     ]);
-    return results[0].meta.changes === 1 && results[1].meta.changes === 2;
+    return results[0].meta.changes === 1 && results[1].meta.changes === 2
+      ? "added"
+      : "conflict";
   }
 
-  if (role !== "member") return false;
-  const result = await env.DB.prepare(ADD_MEMBER)
-    .bind(
-      crypto.randomUUID(),
-      familyId,
-      email,
-      familyId,
-      actorId,
-      familyId,
-    )
+  const result = await env.DB.prepare(addQuery)
+    .bind(...addBindings)
     .run();
-  return result.meta.changes === 1;
+  return result.meta.changes === 1 ? "added" : "conflict";
 }
 
 export async function changeFamilyRole(

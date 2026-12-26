@@ -7,6 +7,7 @@ import type { AppEnv } from "../../../env";
 import { requireAuth } from "../../../core/middleware/require-auth";
 import { requireTenant } from "../../../core/middleware/require-tenant";
 import { requireRole } from "../../../core/middleware/require-role";
+import { parseFamilyMemberIdentifier } from "../domain/family";
 
 export function createFamilyRoutes(dependencies: {
   authenticate: MiddlewareHandler<AppEnv>;
@@ -87,11 +88,14 @@ familyRoutes.post(
   requireRole("responsible"),
   async (c) => {
     const body: unknown = await c.req.json().catch(() => null);
-    const rawEmail = field(body, "email");
-    const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+    const rawIdentifier = field(body, "identifier");
+    const identifier =
+      typeof rawIdentifier === "string"
+        ? parseFamilyMemberIdentifier(rawIdentifier)
+        : null;
     const role = field(body, "role") ?? "member";
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return c.json({ error: "invalid_email" }, 400);
+    if (!identifier) {
+      return c.json({ error: "invalid_member_identifier" }, 400);
     }
     if (!isFamilyRole(role)) return c.json({ error: "invalid_role" }, 400);
     const rawTransfer = field(body, "transferResponsibility");
@@ -105,15 +109,20 @@ familyRoutes.post(
     ) {
       return c.json({ error: "invalid_transfer_confirmation" }, 400);
     }
-    if (
-      !(await dependencies.service(c.env).addMember(
-        c.get("tenant").familyId,
-        c.get("user").id,
-        email,
-        role,
-        transferResponsibility,
-      ))
-    ) {
+    const result = await dependencies.service(c.env).addMember(
+      c.get("tenant").familyId,
+      c.get("user").id,
+      identifier,
+      role,
+      transferResponsibility,
+    );
+    if (result !== "added") {
+      if (result === "not_found") {
+        return c.json({ error: "member_not_found" }, 404);
+      }
+      if (result === "ambiguous") {
+        return c.json({ error: "member_ambiguous" }, 409);
+      }
       return c.json({ error: "member_add_conflict" }, 409);
     }
     return c.json<AddMemberResponse>({ added: true }, 201);

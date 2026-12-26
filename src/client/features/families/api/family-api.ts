@@ -84,11 +84,15 @@ export const familyApi = {
     request<DeleteFamilyResponse>(familyPath(id), { method: "DELETE" }),
   addMember: (
     id: string,
-    email: string,
+    identifier: string,
     role: FamilyRole,
     transferResponsibility: boolean,
   ) => {
-    const body: AddMemberRequest = { email, role, transferResponsibility };
+    const body: AddMemberRequest = {
+      identifier,
+      role,
+      transferResponsibility,
+    };
     return request<AddMemberResponse>(familyPath(id) + "/members", {
       method: "POST",
       body: JSON.stringify(body),
