@@ -12,7 +12,8 @@ export function familyService(env: Env) {
     rename: (id, actor, name) => writes.renameFamily(env, id, actor, name),
     delete: (id, actor) => writes.deleteFamily(env, id, actor),
     exists: id => writes.familyExists(env, id),
-    addMember: (id, actor, email, role, transfer) => writes.addFamilyMember(env, id, actor, email, role, transfer),
+    addMember: (id, actor, identifier, role, transfer) =>
+      writes.addFamilyMember(env, id, actor, identifier, role, transfer),
     changeRole: (id, actor, user, role, transfer) => writes.changeFamilyRole(env, id, actor, user, role, transfer),
     removeMember: (id, actor, user) => writes.removeFamilyMember(env, id, actor, user),
   });

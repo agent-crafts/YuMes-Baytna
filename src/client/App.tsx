@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Route, Routes, Link, useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
 
 import { AvatarMenu, type AccountProfile } from "./components/AvatarMenu";
 import { CatalogPage } from "./features/request-categories";
@@ -152,6 +153,17 @@ export function App({
         />
 
         <header className="topbar">
+          <button
+            type="button"
+            className="desktop-menu-toggle"
+            aria-label={collapsed ? t.expandSidebar : t.collapseSidebar}
+            title={collapsed ? t.expandSidebar : t.collapseSidebar}
+            aria-expanded={!collapsed}
+            aria-controls="navigation"
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            <Menu size={20} aria-hidden="true" />
+          </button>
           <span className="breadcrumb">
             {accountLabel ?? (current ? t[current.label] : t.notFound)}
           </span>

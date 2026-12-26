@@ -22,7 +22,20 @@ export function CatalogDialog({ action, locale, busy, error, onClose, onSave }: 
     <dialog ref={ref} className="family-dialog" aria-labelledby={id} onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
       <form className="family-dialog-form" onSubmit={event => { event.preventDefault(); if (!busy) onSave(name.trim(), unit); }}>
         <h2 id={id}>{action.remove ? t("Confirm deletion", "تأكيد الحذف") : action.id ? t("Edit", "تعديل") : item ? t("New item", "صنف جديد") : t("New category", "تصنيف جديد")}</h2>
-        {action.remove ? <p>{t("Delete", "هل تريد حذف")} <bdi>{action.name}</bdi>?</p> : <>
+        {action.remove ? (
+          <p>
+            {item
+              ? t(
+                  "Are you sure you want to delete the item",
+                  "هل تريد حذف الصنف",
+                )
+              : t(
+                  "Are you sure you want to delete the category",
+                  "هل تريد حذف التصنيف",
+                )}{" "}
+            <bdi>{action.name}</bdi>?
+          </p>
+        ) : <>
           <label className="family-field">{t("Name", "الاسم")}
             <input autoFocus required minLength={2} maxLength={160} value={name} disabled={busy} onChange={event => setName(event.target.value)} />
           </label>

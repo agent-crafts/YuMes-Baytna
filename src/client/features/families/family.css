@@ -89,7 +89,7 @@
 
 .family-layout {
   display: grid;
-  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.6fr);
+  grid-template-columns: minmax(180px, 0.55fr) minmax(0, 1.95fr);
   align-items: start;
   gap: var(--space-4);
 }
@@ -144,6 +144,18 @@
 
 .family-list .family-choice:hover:not(.is-selected) {
   background: var(--color-background);
+}
+
+@media (min-width: 901px) {
+  .family-list .family-choice {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .family-list .family-choice .family-icon {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 .family-icon {
@@ -332,9 +344,15 @@
   border-color: var(--color-account-danger);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 720px) {
   .family-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .family-layout {
+    grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.6fr);
   }
 }
 

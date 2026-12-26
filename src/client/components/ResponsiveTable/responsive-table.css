@@ -26,6 +26,9 @@
   font-weight: 600;
 }
 .responsive-table-heading, .responsive-table-cell { min-width: 0; }
+.responsive-table-actions-heading {
+  text-align: end;
+}
 .responsive-table-content { position: relative; }
 .responsive-table-content:has(.responsive-table-loading) { min-height: 120px; }
 .responsive-table-list { list-style: none; margin: 0; padding: 0; }

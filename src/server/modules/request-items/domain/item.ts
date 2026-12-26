@@ -1,6 +1,6 @@
 import type { RequestItemInput } from "../../../../shared/contracts/request-items";
 
-const units = new Set(["piece", "kg", "g", "liter", "ml", "pack", "tray", "box", "bottle", "bag", "sack"]);
+const units = new Set(["piece", "kg", "g", "liter", "ml", "pack", "tray", "box", "bottle", "bag", "sack", "egp"]);
 
 export function normalizeItem(value: unknown): RequestItemInput | null {
   if (!value || typeof value !== "object") return null;
