@@ -6,8 +6,7 @@ import {
   Plus,
   Trash2,
   UserMinus,
-  UserPlus,
-  UsersRound,
+  UserRound,
 } from "lucide-react";
 import { Avatar } from "../../../components/AccountAvatar";
 import { LoadingIndicator } from "../../../components/LoadingIndicator";
@@ -16,9 +15,11 @@ import {
   ResponsiveTable,
   type TableColumn,
 } from "../../../components/ResponsiveTable";
+import { PAGE_SIZES, type PageSize } from "../../../../shared/pagination";
 import { type FamilyMember } from "../api/family-api";
 import type { FamilyWorkspace } from "../hooks/useFamilyWorkspace";
-import type { Locale } from "../../../i18n";
+import { messages, type Locale } from "../../../i18n";
+import { formatUserDisplayName } from "../../../utils/format-user-display-name";
 import { FamilyDialog, type FamilyAction } from "../components/FamilyDialog";
 import { entityCopy } from "../family-copy";
 import "../family.css";
@@ -28,20 +29,33 @@ export function FamilyPage({
   locale,
   workspace,
   currentUserId,
+  subtitle,
 }: {
   locale: Locale;
   workspace: FamilyWorkspace;
   currentUserId: string;
+  subtitle: string;
 }) {
   const t = entityCopy[locale];
   const { families, selected, loading, failed, select, refresh } = workspace;
   const familyId = selected?.id;
   const [action, setAction] = useState<FamilyAction | null>(null);
-  const { members, rows, memberLoading, reload } = useFamilyMembers(familyId);
+  const {
+    members,
+    rows,
+    pagination,
+    memberLoading,
+    loadingMore,
+    failedMore,
+    loadPage,
+    loadMore,
+    setPageSize,
+    reload,
+  } = useFamilyMembers(familyId);
   useEffect(() => { refresh(); }, [refresh]);
 
   const isParent = selected?.role === "responsible";
-  const parents = rows.filter((row) => row.role === "responsible").length;
+  const parents = members?.responsibleCount ?? 0;
   const number = (value: number) => new Intl.NumberFormat(locale).format(value);
 
   const columns: TableColumn<FamilyMember>[] = [
@@ -54,7 +68,7 @@ export function FamilyPage({
           <Avatar user={{ name: row.name, email: "" }} />
           <span>
             <strong>
-              <bdi>{row.name}</bdi>
+              <bdi>{formatUserDisplayName({ name: row.name })}</bdi>
             </strong>
             {row.userId === currentUserId && <small>{t.you}</small>}
           </span>
@@ -80,7 +94,11 @@ export function FamilyPage({
             <button
               type="button"
               title={protectedParent ? t.lastParent : t.editRole}
-              aria-label={t.editRole + " — " + row.name}
+              aria-label={
+                t.editRole +
+                " — " +
+                formatUserDisplayName({ name: row.name })
+              }
               disabled={protectedParent || memberLoading}
               onClick={() =>
                 setAction({ kind: "role", family: selected, member: row })
@@ -91,7 +109,11 @@ export function FamilyPage({
             <button
               type="button"
               title={protectedParent ? t.lastParent : t.remove}
-              aria-label={t.remove + " — " + row.name}
+              aria-label={
+                t.remove +
+                " — " +
+                formatUserDisplayName({ name: row.name })
+              }
               disabled={protectedParent || memberLoading}
               className="family-remove"
               onClick={() =>
@@ -114,17 +136,24 @@ export function FamilyPage({
 
   return (
     <div className="family-page">
-      <header className="family-heading">
-        <h1>{t.title}</h1>
+      <header className="family-heading family-compact-heading family-home-heading">
+        <div className="page-heading-copy">
+          <h1>{t.title}</h1>
+          <p className="page-subtitle">{subtitle}</p>
+        </div>
         <div className="family-actions">
           <button
             type="button"
             className="family-primary"
+            aria-label={t.create}
             disabled={loading}
             onClick={() => setAction({ kind: "create" })}
           >
-            <Plus size={18} aria-hidden="true" />
-            {t.create}
+            <span className="add-action-icon" aria-hidden="true">
+              <House size={18} />
+              <Plus size={11} className="add-action-icon-plus" />
+            </span>
+            <span className="family-action-label">{t.create}</span>
           </button>
         </div>
       </header>
@@ -154,8 +183,21 @@ export function FamilyPage({
           </div>
         </Panel>
       ) : (
-        <div className="family-layout">
+        <div className="family-layout family-selector-layout">
           <Panel>
+            <select
+              className="family-picker-select"
+              aria-label={locale === "ar" ? "اختيار البيت" : "Select home"}
+              value={familyId ?? ""}
+              onChange={(event) => select(event.currentTarget.value)}
+            >
+              {families.map((family) => (
+                <option key={family.id} value={family.id}>
+                  {family.name} · {t[family.role]} · {t.members} (
+                  {number(family.memberCount)})
+                </option>
+              ))}
+            </select>
             <ul className="family-list" aria-label={t.title}>
               {families.map((family) => {
                 const active = family.id === familyId;
@@ -202,16 +244,13 @@ export function FamilyPage({
               <Panel>
                 <div className="family-detail-heading">
                   <span className="family-icon">
-                    <UsersRound size={24} aria-hidden="true" />
+                    <House size={24} aria-hidden="true" />
                   </span>
                   <div className="family-detail-title">
                     <small>{t.current}</small>
                     <h2 id="current-family-heading">
                       <bdi>{selected.name}</bdi>
                     </h2>
-                    <span className={"family-role " + selected.role}>
-                      {t[selected.role]}
-                    </span>
                   </div>
                   {isParent && (
                     <div className="family-detail-actions">
@@ -240,18 +279,27 @@ export function FamilyPage({
                   )}
                 </div>
               </Panel>
-              <div className="family-members-heading">
-                <h2>
-                  {t.members} ({number(selected.memberCount)})
-                </h2>
+              <div className="family-members-heading family-compact-heading">
+                <div className="page-heading-copy">
+                  <h2>
+                    {t.members} ({number(selected.memberCount)})
+                  </h2>
+                  <p className="page-subtitle">
+                    {messages[locale].familyMembersSubtitle}
+                  </p>
+                </div>
                 {isParent && (
                   <button
                     type="button"
                     className="family-primary"
+                    aria-label={t.add}
                     onClick={() => setAction({ kind: "add", family: selected })}
                   >
-                    <UserPlus size={17} aria-hidden="true" />
-                    {t.add}
+                    <span className="add-action-icon" aria-hidden="true">
+                      <UserRound size={17} />
+                      <Plus size={11} className="add-action-icon-plus" />
+                    </span>
+                    <span className="family-action-label">{t.add}</span>
                   </button>
                 )}
               </div>
@@ -290,10 +338,22 @@ export function FamilyPage({
                   loading={memberLoading}
                   empty={t.noMembers}
                   className="family-member-table"
+                  pagination={pagination && !members?.failed ? {
+                    page: pagination.page,
+                    pageSize: pagination.pageSize,
+                    totalItems: pagination.totalItems,
+                    totalPages: pagination.totalPages,
+                    sizes: PAGE_SIZES,
+                    onPageChange: page => void loadPage(page),
+                    onPageSizeChange: size => setPageSize(size as PageSize),
+                    loadingMore,
+                    failedMore,
+                    onLoadMore: loadMore,
+                    onMobileChange: mobile => {
+                      void loadPage(mobile ? 1 : pagination.page);
+                    },
+                  } : null}
                 />
-              )}
-              {isParent && members && !members.failed && parents <= 1 && (
-                <small className="family-parent-note">{t.lastParent}</small>
               )}
             </section>
           )}

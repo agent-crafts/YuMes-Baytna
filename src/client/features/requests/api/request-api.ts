@@ -1,4 +1,9 @@
-import type { RequestListResponse } from "../../../../shared/contracts/requests";
+import type {
+  RequestListResponse,
+  RequestInput,
+  RequestPageResponse,
+  RequestStatus,
+} from "../../../../shared/contracts/requests";
 export class RequestApiError extends Error {
   readonly status: number;
   constructor(status: number) { super("Request failed: " + status); this.status = status; }
@@ -13,11 +18,33 @@ async function send<T>(familyId: string, suffix = "", method = "GET", body?: unk
 }
 const id = (value: string) => "/" + encodeURIComponent(value);
 export const requestApi = {
-  list: (family: string, signal?: AbortSignal) => send<RequestListResponse>(family, "", "GET", undefined, signal),
-  create: (family: string, title: string) => send(family, "", "POST", { title }),
-  edit: (family: string, request: string, title: string) => send(family, id(request), "PATCH", { title }),
+  list: (family: string, status: RequestStatus = "open", signal?: AbortSignal, categoryId?: string) => send<RequestListResponse>(family, "?status=" + status + (categoryId ? "&categoryId=" + encodeURIComponent(categoryId) : ""), "GET", undefined, signal),
+  listPage: (
+    family: string,
+    status: RequestStatus,
+    page: number,
+    pageSize: number,
+    search: string,
+    signal: AbortSignal,
+    categoryId?: string,
+  ) => {
+    const query = new URLSearchParams({
+      status,
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (search) query.set("search", search);
+    if (categoryId) query.set("categoryId", categoryId);
+    return send<RequestPageResponse>(
+      family,
+      "?" + query.toString(),
+      "GET",
+      undefined,
+      signal,
+    );
+  },
+  create: (family: string, input: RequestInput) => send(family, "", "POST", input),
+  edit: (family: string, request: string, input: RequestInput) => send(family, id(request), "PATCH", input),
   delete: (family: string, request: string) => send(family, id(request), "DELETE"),
-  claim: (family: string, request: string) => send(family, id(request) + "/claim", "POST"),
-  release: (family: string, request: string) => send(family, id(request) + "/release", "POST"),
   purchase: (family: string, request: string) => send(family, id(request) + "/purchased", "POST"),
 };

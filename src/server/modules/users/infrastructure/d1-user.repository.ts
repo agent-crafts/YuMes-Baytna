@@ -10,9 +10,12 @@ import { INSERT_STATUS_AUDIT, UPDATE_USER_STATUS } from './user-status.sql';
 
 import type { UserFilters } from '../application/user-queries.service';
 
+const userDisplayName = sql<string>`coalesce(nullif(trim(${user.displayName}), ''), ${user.name})`;
+
 function userFilterConditions(filters: UserFilters) {
   return and(
     filters.search ? or(
+      sql`instr(lower(${userDisplayName}), lower(${filters.search})) > 0`,
       sql`instr(lower(${user.name}), lower(${filters.search})) > 0`,
       sql`instr(lower(${user.email}), lower(${filters.search})) > 0`,
     ) : undefined,
@@ -27,7 +30,7 @@ export async function listAppUsers(database: D1Database, request: Pagination, fi
   const [countRow] = await db.select({ total: count() }).from(user).where(conditions);
   const { offset, ...pagination } = resolvePagination(request, countRow.total);
   const users = await db.select({
-    id: user.id, name: user.name, email: user.email, image: user.image, appRole: user.appRole, isActive: user.isActive,
+    id: user.id, name: userDisplayName, email: user.email, image: user.image, appRole: user.appRole, isActive: user.isActive,
   }).from(user).where(conditions).orderBy(asc(user.id)).limit(pagination.pageSize).offset(offset);
   return { users, pagination };
 }

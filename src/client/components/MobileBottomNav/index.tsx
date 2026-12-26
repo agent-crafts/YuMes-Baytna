@@ -17,7 +17,7 @@ import { messages, type Locale } from '../../i18n';
 
 const actionIcons = [ClipboardPlus, Receipt, Wallet, CreditCard, HandCoins, CalendarPlus] as const;
 
-export function MobileBottomNav({ locale }: { locale: Locale }) {
+export function MobileBottomNav({ locale, onNewRequest, canCreateRequest }: { locale: Locale; onNewRequest: () => void; canCreateRequest: boolean }) {
   const t = messages[locale];
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -118,6 +118,17 @@ export function MobileBottomNav({ locale }: { locale: Locale }) {
             {quickActions.map((action, i) => {
               const Icon = actionIcons[i];
 
+              if (action.label === 'newRequest') return (
+                <NavLink key={action.label} to={location.pathname + location.search} aria-disabled={!canCreateRequest} onClick={event => {
+                  event.preventDefault();
+                  if (!canCreateRequest) return;
+                  setOpen(false);
+                  onNewRequest();
+                }}>
+                  <Icon aria-hidden="true" />
+                  <span>{t[action.label]}</span>
+                </NavLink>
+              );
               return (
                 <NavLink key={action.label} to={action.path} onClick={() => setOpen(false)}>
                   <Icon aria-hidden="true" />

@@ -1,6 +1,8 @@
 CREATE TABLE user (
   id TEXT PRIMARY KEY NOT NULL,
   name TEXT NOT NULL,
+  display_name TEXT,
+  phone TEXT,
   email TEXT NOT NULL UNIQUE,
   email_verified INTEGER NOT NULL,
   image TEXT,

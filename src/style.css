@@ -157,10 +157,26 @@ h1,h2,p {
 }
 
 h1 {
-  font-size: var(--font-size-heading);
+  font-size: var(--font-size-page-title);
   font-weight: var(--weight-bold);
   line-height: var(--line-height-heading);
   margin-block-end: var(--space-page-title);
+}
+
+.page-heading-copy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.page-heading-copy h1 {
+  margin: 0;
+}
+
+.page-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
 h2 {

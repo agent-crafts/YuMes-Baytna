@@ -1,6 +1,7 @@
 import type { AppRole } from '../../../../shared/app-role';
 import type { Locale } from '../../../i18n';
 import { Avatar } from '../../../components/AccountAvatar';
+import { formatUserDisplayName } from '../../../utils/format-user-display-name';
 import type { useUserEditor } from '../hooks/useUserEditor';
 import { userLabels } from '../users.labels';
 
@@ -14,7 +15,7 @@ export function UserEditor({ locale, currentUserId, editor }: { locale: Locale; 
         onClose={() => { if (!busy) setTarget(null); }}>
         {target && <>
           <div className="admin-dialog-identity"><Avatar user={target} /><div className="admin-user-details">
-            <strong id="admin-dialog-title"><bdi>{target.name}</bdi></strong><span><bdi>{target.email}</bdi></span>
+            <strong id="admin-dialog-title"><bdi>{formatUserDisplayName({ name: target.name })}</bdi></strong><span><bdi>{target.email}</bdi></span>
           </div></div>
           <form className="admin-user-edit-form" onSubmit={event => { event.preventDefault(); void saveUser(); }}>
             <h2>{ar ? 'تعديل المستخدم' : 'Edit user'}</h2>

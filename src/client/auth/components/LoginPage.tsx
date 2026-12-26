@@ -19,15 +19,17 @@ export function LoginPage({ locale, setLocale, busy, failed, signIn }: {
 
           <div className="auth-identity-copy">
             <p className="auth-kicker">
-              {ar ? "01 / إدارة البيت" : "01 / HOUSEHOLD SPACE"}
+              {ar ? "01 / إدارة البيت" : "01 / HOME MANAGEMENT"}
             </p>
             <h2 id="auth-identity-heading">
-              {ar ? "بيتك كله، في مكان واحد." : "Your home, all in one place."}
+              {ar
+                ? "بيتك أوضح، وإدارته أسهل."
+                : "See your home clearly. Manage it with ease."}
             </h2>
             <p>
               {ar
-                ? "احتياجات البيت، المصاريف والالتزامات، مع كل العيلة."
-                : "Household needs, finances and commitments, together with your family."}
+                ? "تابع الاحتياجات والمصاريف والمهام اليومية من مكان واحد."
+                : "Keep track of household needs, expenses, and daily tasks in one place."}
             </p>
           </div>
 
@@ -61,7 +63,7 @@ export function LoginPage({ locale, setLocale, busy, failed, signIn }: {
                 <path d="M86 103 139 78 191 102" strokeDasharray="4 5" />
               </g>
             </svg>
-            <p>YUMES BAYTNA / HOME 01</p>
+            <p>YUMES BAYTNA / HOME MANAGEMENT</p>
           </div>
         </section>
 

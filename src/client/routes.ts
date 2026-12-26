@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   ClipboardList,
+  Tags,
   ShoppingCart,
   Wallet,
   CreditCard,
@@ -16,52 +17,85 @@ type NavGroup = "needsGroup" | "financeGroup" | "planningGroup" | "systemGroup";
 type NavRoute = {
   path: string;
   label: MessageKey;
+  subtitle: MessageKey;
   icon: LucideIcon;
   group: NavGroup | null;
 };
 export const routes: readonly NavRoute[] = [
-  { path: "/", label: "overview", icon: LayoutDashboard, group: null },
+  {
+    path: "/",
+    label: "overview",
+    subtitle: "overviewSubtitle",
+    icon: LayoutDashboard,
+    group: null,
+  },
   {
     path: "/requests",
     label: "requests",
+    subtitle: "requestsSubtitle",
     icon: ClipboardList,
+    group: "needsGroup",
+  },
+  {
+    path: "/request-catalog",
+    label: "requestCatalog",
+    subtitle: "requestCatalogSubtitle",
+    icon: Tags,
     group: "needsGroup",
   },
   {
     path: "/shopping",
     label: "shopping",
+    subtitle: "shoppingSubtitle",
     icon: ShoppingCart,
     group: "needsGroup",
   },
-  { path: "/finances", label: "finances", icon: Wallet, group: "financeGroup" },
+  {
+    path: "/finances",
+    label: "finances",
+    subtitle: "financesSubtitle",
+    icon: Wallet,
+    group: "financeGroup",
+  },
   {
     path: "/installments",
     label: "installments",
+    subtitle: "installmentsSubtitle",
     icon: CreditCard,
     group: "financeGroup",
   },
   {
     path: "/gam-eyat",
     label: "gamEyat",
+    subtitle: "gamEyatSubtitle",
     icon: HandCoins,
     group: "financeGroup",
   },
   {
     path: "/calendar",
     label: "calendar",
+    subtitle: "calendarSubtitle",
     icon: CalendarDays,
     group: "planningGroup",
   },
   {
     path: "/reports",
     label: "reports",
+    subtitle: "reportsSubtitle",
     icon: ChartNoAxesCombined,
     group: "planningGroup",
   },
-  { path: "/family", label: "myFamilies", icon: House, group: "systemGroup" },
+  {
+    path: "/family",
+    label: "myFamilies",
+    subtitle: "myFamiliesSubtitle",
+    icon: House,
+    group: "systemGroup",
+  },
   {
     path: "/settings",
     label: "settings",
+    subtitle: "settingsSubtitle",
     icon: Settings,
     group: "systemGroup",
   },

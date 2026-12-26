@@ -13,10 +13,11 @@ import './settings.css';
 const auth = createAuthClient();
 type SessionRow = { id: string; createdAt: string | Date; userAgent?: string | null };
 
-export function SettingsPage({ locale, setLocale, onSignOut }: {
+export function SettingsPage({ locale, setLocale, onSignOut, subtitle }: {
   locale: Locale;
   setLocale: (locale: Locale) => void;
   onSignOut: () => Promise<void>;
+  subtitle: string;
 }) {
   const ar = locale === 'ar';
   const prefs = usePreferences();
@@ -74,7 +75,10 @@ export function SettingsPage({ locale, setLocale, onSignOut }: {
 
   return (
     <div className="settings-page">
-      <h1>{ar ? 'الإعدادات' : 'Settings'}</h1>
+      <div className="page-heading-copy">
+        <h1>{ar ? 'الإعدادات' : 'Settings'}</h1>
+        <p className="page-subtitle">{subtitle}</p>
+      </div>
       {notice && <p className="settings-notice" role="status">{notice}</p>}
       <section className="panel settings-group">
         <h2><UserRound size={19} aria-hidden="true" />{ar ? 'الحساب' : 'Account'}</h2>

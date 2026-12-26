@@ -1,4 +1,18 @@
-import type { FamilyRole, FamilyListResponse, FamilyMembersResponse, CreateFamilyResponse, RenameFamilyResponse, DeleteFamilyResponse, AddMemberResponse, ChangeMemberResponse, RemoveMemberResponse } from "../../../../shared/contracts/families";
+import type {
+  AddMemberRequest,
+  AddMemberResponse,
+  ChangeMemberResponse,
+  ChangeMemberRoleRequest,
+  CreateFamilyResponse,
+  DeleteFamilyResponse,
+  FamilyListResponse,
+  FamilyMembersResponse,
+  FamilyMembersPageResponse,
+  FamilyRole,
+  RemoveMemberResponse,
+  RenameFamilyResponse,
+} from "../../../../shared/contracts/families";
+import type { PageSize } from "../../../../shared/pagination";
 export type { FamilyRole, Family, FamilyMember } from "../../../../shared/contracts/families";
 
 export class FamilyApiError extends Error {
@@ -41,6 +55,21 @@ export const familyApi = {
     request<FamilyMembersResponse>(familyPath(id) + "/members", {
       signal,
     }),
+  membersPage: (
+    id: string,
+    page: number,
+    pageSize: PageSize,
+    signal?: AbortSignal,
+  ) => {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    return request<FamilyMembersPageResponse>(
+      familyPath(id) + "/members?" + query.toString(),
+      { signal },
+    );
+  },
   create: (name: string) =>
     request<CreateFamilyResponse>("", {
       method: "POST",
@@ -53,16 +82,30 @@ export const familyApi = {
     }),
   delete: (id: string) =>
     request<DeleteFamilyResponse>(familyPath(id), { method: "DELETE" }),
-  addMember: (id: string, email: string, role: FamilyRole) =>
-    request<AddMemberResponse>(familyPath(id) + "/members", {
+  addMember: (
+    id: string,
+    email: string,
+    role: FamilyRole,
+    transferResponsibility: boolean,
+  ) => {
+    const body: AddMemberRequest = { email, role, transferResponsibility };
+    return request<AddMemberResponse>(familyPath(id) + "/members", {
       method: "POST",
-      body: JSON.stringify({ email, role }),
-    }),
-  changeRole: (id: string, userId: string, role: FamilyRole) =>
-    request<ChangeMemberResponse>(memberPath(id, userId), {
+      body: JSON.stringify(body),
+    });
+  },
+  changeRole: (
+    id: string,
+    userId: string,
+    role: FamilyRole,
+    transferResponsibility: boolean,
+  ) => {
+    const body: ChangeMemberRoleRequest = { role, transferResponsibility };
+    return request<ChangeMemberResponse>(memberPath(id, userId), {
       method: "PATCH",
-      body: JSON.stringify({ role }),
-    }),
+      body: JSON.stringify(body),
+    });
+  },
   removeMember: (id: string, userId: string) =>
     request<RemoveMemberResponse>(memberPath(id, userId), { method: "DELETE" }),
 };

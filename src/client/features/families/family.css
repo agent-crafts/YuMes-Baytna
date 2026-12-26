@@ -26,6 +26,24 @@
   margin: 0;
 }
 
+.family-compact-heading .page-heading-copy {
+  gap: 0;
+}
+
+.family-compact-heading .page-subtitle {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-heading);
+}
+
+.family-home-heading .family-actions {
+  align-self: stretch;
+  align-items: stretch;
+}
+
+.family-compact-heading > .family-primary {
+  align-self: stretch;
+}
+
 .family-page button,
 .family-dialog button {
   display: inline-flex;
@@ -51,6 +69,24 @@
   border-color: var(--color-action);
 }
 
+.add-action-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.add-action-icon-plus {
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-end: -4px;
+  padding: 1px;
+  border: 1px solid var(--color-action);
+  border-radius: 50%;
+  background: var(--color-on-brand);
+  color: var(--color-action);
+  stroke-width: 3;
+}
+
 .family-layout {
   display: grid;
   grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.6fr);
@@ -60,6 +96,27 @@
 
 .family-layout > .panel {
   padding: var(--space-2);
+}
+
+.family-picker-select {
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-touch);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.family-picker-select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .family-list {
@@ -290,6 +347,10 @@
     min-height: 40px;
   }
 
+  .family-page .family-action-label {
+    display: none;
+  }
+
   .family-row-actions button {
     width: 40px;
   }
@@ -300,6 +361,20 @@
 
   .family-layout {
     gap: var(--space-3);
+  }
+
+  .family-selector-layout .family-picker-select {
+    display: block;
+  }
+
+  .family-selector-layout > .panel {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .family-selector-layout .family-list {
+    display: none;
   }
 
   .family-dialog {

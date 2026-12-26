@@ -28,6 +28,7 @@
   --font-size-body: 14px;
   --font-size-small: 12px;
   --font-size-brand: 27px;
+  --font-size-page-title: 22px;
   --font-size-heading: 22px;
   --font-size-card: 16px;
   --font-size-nav: 14px;
@@ -111,6 +112,7 @@
 
 @media(min-width:721px) {
   :root {
+    --font-size-page-title: 24px;
     --font-size-heading: 26px;
     --font-size-section: 20px;
     --font-size-metric: 32px;
@@ -162,4 +164,11 @@
   --color-hero-text: #cfdfd0;
   --color-bottom-glass: rgb(33 49 41 / 85%);
   --color-bottom-glass-border: #3b5043;
+}
+
+:root {
+  --color-request-new: #326ab0;
+}
+:root[data-theme="dark"] {
+  --color-request-new: #91bfff;
 }

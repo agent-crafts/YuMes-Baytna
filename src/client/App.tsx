@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Route, Routes, Link, useLocation } from "react-router-dom";
 
 import { AvatarMenu, type AccountProfile } from "./components/AvatarMenu";
-import { RequestsPage } from "./features/requests";
+import { CatalogPage } from "./features/request-categories";
+import { RequestsPage, QuickRequestDialog } from "./features/requests";
 import { FamilyPage } from "./pages/family/FamilyPage";
 import { useFamilyWorkspace } from "./families/useFamilyWorkspace";
 import { LoadingIndicator } from "./components/LoadingIndicator";
@@ -14,7 +15,11 @@ import { MobileHeader } from "./components/MobileHeader";
 import { messages, type Locale } from "./i18n";
 import { routes } from "./routes";
 import { EmptyState, Metric } from "./components/ui";
-import { AdminUsersPage } from "./pages/admin/AdminUsersPage";
+import {
+  AdminUsersPage,
+  userProfileApi,
+  type UserProfile,
+} from "./features/users";
 import { isAppRole, type AppRole } from "../shared/app-role";
 
 export function App({
@@ -29,33 +34,41 @@ export function App({
   onSignOut: () => Promise<void>;
 }) {
   const [viewer, setViewer] = useState<
-    { id: string; appRole: AppRole } | null | undefined
+    {
+      id: string;
+      appRole: AppRole;
+      displayName: string | null;
+      phone: string | null;
+    } | null | undefined
   >(undefined);
   useEffect(() => {
     const controller = new AbortController();
     setViewer(undefined);
-    fetch("/api/users/me", {
-      credentials: "same-origin",
-      signal: controller.signal,
-    })
-      .then((response) => {
-        if (!response.ok) throw new Error("Unable to load account");
-        return response.json() as Promise<{
-          user: { id: string; appRole: unknown };
-        }>;
-      })
+    userProfileApi.current(controller.signal)
       .then(({ user: account }) => {
         if (!isAppRole(account.appRole)) throw new Error("Invalid app role");
         if (!controller.signal.aborted)
-          setViewer({ id: account.id, appRole: account.appRole });
+          setViewer({
+            id: account.id,
+            appRole: account.appRole,
+            displayName: account.displayName,
+            phone: account.phone,
+          });
       })
       .catch(() => {
         if (!controller.signal.aborted) setViewer(null);
       });
     return () => controller.abort();
   }, [user.email]);
+  const accountProfile = {
+    ...user,
+    displayName: viewer?.displayName ?? null,
+    phone: viewer?.phone ?? null,
+  };
 
   const familyWorkspace = useFamilyWorkspace(viewer?.id);
+  const [quickFamilyId, setQuickFamilyId] = useState<string | null>(null);
+  const [requestRevision, setRequestRevision] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -113,6 +126,7 @@ export function App({
       </a>
 
       <Sidebar
+        workspace={familyWorkspace}
         locale={locale}
         isAppAdmin={viewer?.appRole === "admin"}
         collapsed={collapsed}
@@ -122,11 +136,12 @@ export function App({
 
       <div className="shell">
         <MobileHeader
+          workspace={familyWorkspace}
           isAppAdmin={viewer?.appRole === "admin"}
           locale={locale}
           accountMenu={
             <AvatarMenu
-              user={user}
+              user={accountProfile}
               locale={locale}
               onLocaleChange={setLocale}
               onSignOut={onSignOut}
@@ -141,7 +156,7 @@ export function App({
             {accountLabel ?? (current ? t[current.label] : t.notFound)}
           </span>
           <AvatarMenu
-            user={user}
+            user={accountProfile}
             locale={locale}
             onLocaleChange={setLocale}
             onSignOut={onSignOut}
@@ -158,7 +173,11 @@ export function App({
                     {locale === "ar" ? "جاري التحميل…" : "Loading…"}
                   </p>
                 ) : viewer?.appRole === "admin" ? (
-                  <AdminUsersPage locale={locale} currentUserId={viewer.id} />
+                  <AdminUsersPage
+                    locale={locale}
+                    currentUserId={viewer.id}
+                    subtitle={t.userManagementSubtitle}
+                  />
                 ) : (
                   <p role="alert">
                     {locale === "ar" ? "غير مصرح بالوصول." : "Access denied."}
@@ -173,12 +192,24 @@ export function App({
                   locale={locale}
                   setLocale={setLocale}
                   onSignOut={onSignOut}
+                  subtitle={t.settingsSubtitle}
                 />
               }
             />
             <Route
               path="/profile"
-              element={<ProfilePage user={user} locale={locale} />}
+              element={
+                <ProfilePage
+                  user={accountProfile}
+                  locale={locale}
+                  subtitle={t.profileSubtitle}
+                  onProfileUpdated={(profile: UserProfile) => {
+                    setViewer((current) =>
+                      current ? { ...current, ...profile } : current,
+                    );
+                  }}
+                />
+              }
             />
             <Route
               path="/family"
@@ -191,6 +222,7 @@ export function App({
                     locale={locale}
                     workspace={familyWorkspace}
                     currentUserId={viewer.id}
+                    subtitle={t.myFamiliesSubtitle}
                   />
                 ) : (
                   <p role="alert">
@@ -201,17 +233,65 @@ export function App({
                 )
               }
             />
-            <Route path="/requests" element={
-              viewer === undefined || (viewer && familyWorkspace.loading) ? <LoadingIndicator locale={locale} /> :
-              viewer && familyWorkspace.selected ? <RequestsPage key={viewer.id + ":" + familyWorkspace.selected.id} familyId={familyWorkspace.selected.id} familyName={familyWorkspace.selected.name} currentUserId={viewer.id} locale={locale} /> :
-              <p role="status">{locale === "ar" ? "اختر كياناً أولاً." : "Select an entity first."} <Link to="/family">{t.myFamilies}</Link></p>
-            } />
+            <Route
+              path="/request-catalog"
+              element={
+                viewer === undefined || familyWorkspace.loading ? (
+                  <LoadingIndicator locale={locale} />
+                ) : viewer && familyWorkspace.selected ? (
+                  <CatalogPage
+                    key={viewer.id + ":" + familyWorkspace.selected.id}
+                    familyId={familyWorkspace.selected.id}
+                    responsible={
+                      familyWorkspace.selected.role === "responsible"
+                    }
+                    locale={locale}
+                    subtitle={t.requestCatalogSubtitle}
+                  />
+                ) : (
+                  <p role="status">
+                    {locale === "ar"
+                      ? "اختر بيتاً أولاً."
+                      : "Select a home first."}{" "}
+                    <Link to="/family">{t.myFamilies}</Link>
+                  </p>
+                )
+              }
+            />
+            <Route
+              path="/requests"
+              element={
+                viewer === undefined ||
+                (viewer && familyWorkspace.loading) ? (
+                  <LoadingIndicator locale={locale} />
+                ) : viewer && familyWorkspace.selected ? (
+                  <RequestsPage
+                    key={viewer.id + ":" + familyWorkspace.selected.id}
+                    familyId={familyWorkspace.selected.id}
+                    currentUserId={viewer.id}
+                    locale={locale}
+                    revision={requestRevision}
+                    subtitle={t.requestsSubtitle}
+                  />
+                ) : (
+                  <p role="status">
+                    {locale === "ar"
+                      ? "اختر بيتاً أولاً."
+                      : "Select a home first."}{" "}
+                    <Link to="/family">{t.myFamilies}</Link>
+                  </p>
+                )
+              }
+            />
             <Route
               path="/"
               element={
                 <>
                   <p className="kicker">{t.workspace}</p>
-                  <h1>{t.overview}</h1>
+                  <div className="page-heading-copy">
+                    <h1>{t.overview}</h1>
+                    <p className="page-subtitle">{t.overviewSubtitle}</p>
+                  </div>
 
                   <section className="hero">
                     <h2>{t.welcome}</h2>
@@ -239,7 +319,7 @@ export function App({
                 (route) =>
                   route.path !== "/" &&
                   route.path !== "/settings" &&
-                  route.path !== "/family" && route.path !== "/requests",
+                  route.path !== "/family" && route.path !== "/requests" && route.path !== "/request-catalog",
               )
               .map((route) => (
                 <Route
@@ -247,7 +327,10 @@ export function App({
                   path={route.path}
                   element={
                     <>
-                      <h1>{t[route.label]}</h1>
+                      <div className="page-heading-copy">
+                        <h1>{t[route.label]}</h1>
+                        <p className="page-subtitle">{t[route.subtitle]}</p>
+                      </div>
                       <EmptyState title={t.pending} description={t.empty} />
                     </>
                   }
@@ -266,7 +349,12 @@ export function App({
           </Routes>
         </main>
 
-        <MobileBottomNav locale={locale} />
+        <MobileBottomNav locale={locale} canCreateRequest={!!viewer && !!familyWorkspace.selected && !familyWorkspace.loading && !familyWorkspace.failed} onNewRequest={() => setQuickFamilyId(familyWorkspace.selected?.id ?? null)} />
+        {viewer && quickFamilyId && quickFamilyId === familyWorkspace.selected?.id && (
+          <QuickRequestDialog key={viewer.id + ":" + quickFamilyId} familyId={quickFamilyId} locale={locale}
+            onClose={() => setQuickFamilyId(null)}
+            onSaved={() => { setQuickFamilyId(null); setRequestRevision(value => value + 1); }} />
+        )}
       </div>
     </div>
   );

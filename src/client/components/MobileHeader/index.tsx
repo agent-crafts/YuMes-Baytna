@@ -6,15 +6,18 @@ import { Brand } from '../../../components/Brand';
 import { VERSION } from '../../../shared/version';
 import { messages, type Locale } from '../../i18n';
 import { Navigation } from '../Sidebar';
+import type { FamilyWorkspace } from '../../features/families/hooks/useFamilyWorkspace';
 
 export function MobileHeader({
   locale,
+  workspace,
   accountMenu,
   isAppAdmin,
   open,
   onOpenChange,
 }: {
   locale: Locale;
+  workspace: FamilyWorkspace;
   accountMenu: ReactNode;
   isAppAdmin: boolean;
   open: boolean;
@@ -107,7 +110,7 @@ export function MobileHeader({
             </button>
           </div>
 
-          <Navigation locale={locale} isAppAdmin={isAppAdmin} onNavigate={() => onOpenChange(false)} />
+          <Navigation locale={locale} workspace={workspace} isAppAdmin={isAppAdmin} onNavigate={() => onOpenChange(false)} />
           <small className="mobile-drawer-version">v{VERSION}</small>
         </div>
       </dialog>

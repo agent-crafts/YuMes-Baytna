@@ -1,9 +1,12 @@
 import './account-avatar.css';
 import { useEffect, useState } from 'react';
 import { UserRound } from 'lucide-react';
+import { formatUserDisplayName } from '../../utils/format-user-display-name';
 
 export type AccountProfile = {
   name: string;
+  displayName?: string | null;
+  phone?: string | null;
   email: string;
   image?: string | null;
 };
@@ -13,7 +16,8 @@ export function Avatar({ user }: { user: AccountProfile }) {
 
   useEffect(() => setFailed(false), [user.image]);
 
-  const initials = (user.name.trim() || user.email)
+  const displayName = formatUserDisplayName(user);
+  const initials = (displayName.trim() || user.email)
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => Array.from(part)[0])

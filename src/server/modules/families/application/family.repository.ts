@@ -1,12 +1,22 @@
-import type { Family, FamilyMember, FamilyRole } from "../../../../shared/contracts/families";
+import type {
+  Family,
+  FamilyMember,
+  FamilyMembersPageResponse,
+  FamilyRole,
+} from "../../../../shared/contracts/families";
+import type { Pagination } from "../../../../shared/pagination";
 export interface FamilyRepository {
   list(userId: string): Promise<Family[]>;
   members(familyId: string): Promise<FamilyMember[]>;
+  membersPage(
+    familyId: string,
+    pagination: Pagination,
+  ): Promise<FamilyMembersPageResponse>;
   create(userId: string, name: string): Promise<Omit<Family, "memberCount"> | null>;
   rename(familyId: string, actorId: string, name: string): Promise<boolean>;
   delete(familyId: string, actorId: string): Promise<boolean>;
   exists(familyId: string): Promise<boolean>;
-  addMember(familyId: string, actorId: string, email: string, role: FamilyRole): Promise<boolean>;
-  changeRole(familyId: string, actorId: string, userId: string, role: FamilyRole): Promise<boolean>;
+  addMember(familyId: string, actorId: string, email: string, role: FamilyRole, transferResponsibility: boolean): Promise<boolean>;
+  changeRole(familyId: string, actorId: string, userId: string, role: FamilyRole, transferResponsibility: boolean): Promise<boolean>;
   removeMember(familyId: string, actorId: string, userId: string): Promise<boolean>;
 }
