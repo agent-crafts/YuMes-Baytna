@@ -21,7 +21,7 @@ export function CatalogDialog({ action, locale, busy, error, onClose, onSave }: 
   return (
     <dialog ref={ref} className="family-dialog" aria-labelledby={id} onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
       <form className="family-dialog-form" onSubmit={event => { event.preventDefault(); if (!busy) onSave(name.trim(), unit); }}>
-        <h2 id={id}>{action.remove ? t("Confirm deletion", "تأكيد الحذف") : action.id ? t("Edit", "تعديل") : item ? t("New item", "صنف جديد") : t("New category", "تصنيف جديد")}</h2>
+        <h2 id={id}>{action.remove ? t("Confirm deletion", "تأكيد الحذف") : action.id ? t("Edit", "تعديل") : item ? t("New item", "صنف جديد") : t("New category", "قسم جديد")}</h2>
         {action.remove ? (
           <p>
             {item
@@ -31,7 +31,7 @@ export function CatalogDialog({ action, locale, busy, error, onClose, onSave }: 
                 )
               : t(
                   "Are you sure you want to delete the category",
-                  "هل تريد حذف التصنيف",
+                  "هل تريد حذف القسم",
                 )}{" "}
             <bdi>{action.name}</bdi>?
           </p>

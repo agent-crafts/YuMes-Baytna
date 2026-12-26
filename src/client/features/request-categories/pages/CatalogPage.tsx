@@ -3,8 +3,8 @@ import {
   Check,
   Pencil,
   Plus,
-  ShoppingBasket,
-  Tags,
+  Package,
+  LayoutGrid,
   Trash2,
 } from "lucide-react";
 import { Panel } from "../../../components/ui";
@@ -191,23 +191,23 @@ export function CatalogPage({
   return <div className="family-page">
     <header className="family-heading family-compact-heading">
       <div className="page-heading-copy">
-        <h1>{t("Categories", "التصنيفات")}</h1>
+        <h1>{t("Categories", "الأقسام")}</h1>
         <p className="page-subtitle">{subtitle}</p>
       </div>
-      {responsible && <button type="button" className="family-primary" aria-label={t("New category", "تصنيف جديد")} disabled={categoryLoading || busy} onClick={() => open({ resource: "request-categories", name: "" })}>
+      {responsible && <button type="button" className="family-primary" aria-label={t("New category", "قسم جديد")} disabled={categoryLoading || busy} onClick={() => open({ resource: "request-categories", name: "" })}>
         <span className="add-action-icon" aria-hidden="true">
-          <Tags size={18} />
+          <LayoutGrid size={18} />
           <Plus size={11} className="add-action-icon-plus" />
         </span>
-        <span className="family-action-label">{t("New category", "تصنيف جديد")}</span>
+        <span className="family-action-label">{t("New category", "قسم جديد")}</span>
       </button>}
     </header>
-    {categoryLoading ? <Panel><div className="family-loading"><LoadingIndicator locale={locale} /></div></Panel> : categoryFailed ? <Panel><div className="family-feedback" role="alert"><p>{t("Unable to load categories", "تعذر تحميل التصنيفات")}</p><button onClick={() => setRevision(value => value + 1)}>{t("Retry", "إعادة المحاولة")}</button></div></Panel> : !selected ? <Panel><div className="family-empty"><Tags size={25} /><h2>{t("No categories", "لا توجد تصنيفات")}</h2></div></Panel> :
+    {categoryLoading ? <Panel><div className="family-loading"><LoadingIndicator locale={locale} /></div></Panel> : categoryFailed ? <Panel><div className="family-feedback" role="alert"><p>{t("Unable to load categories", "تعذر تحميل الأقسام")}</p><button onClick={() => setRevision(value => value + 1)}>{t("Retry", "إعادة المحاولة")}</button></div></Panel> : !selected ? <Panel><div className="family-empty"><LayoutGrid size={25} /><h2>{t("No categories", "لا توجد أقسام")}</h2></div></Panel> :
       <div className="family-layout family-selector-layout">
         <Panel>
           <select
             className="family-picker-select"
-            aria-label={t("Categories", "التصنيفات")}
+            aria-label={t("Categories", "الأقسام")}
             value={categoryId ?? ""}
             onChange={event => {
               setSelectedId(event.currentTarget.value);
@@ -222,17 +222,18 @@ export function CatalogPage({
               </option>
             ))}
           </select>
-          <ul className="family-list" aria-label={t("Categories", "التصنيفات")}>{categories.map(category => <li key={category.id}><button type="button" className={"family-choice" + (category.id === categoryId ? " is-selected" : "")} aria-pressed={category.id === categoryId} onClick={() => { setSelectedId(category.id); setSearch(""); setSearchQuery(""); setPage(1); }}>
-          <span className="family-icon"><Tags size={21} aria-hidden="true" /></span><span className="family-choice-name"><strong><bdi>{category.name}</bdi></strong></span>{category.id === categoryId && <Check size={18} className="family-selected-check" aria-hidden="true" />}
+          <ul className="family-list" aria-label={t("Categories", "الأقسام")}>{categories.map(category => <li key={category.id}><button type="button" className={"family-choice" + (category.id === categoryId ? " is-selected" : "")} aria-pressed={category.id === categoryId} onClick={() => { setSelectedId(category.id); setSearch(""); setSearchQuery(""); setPage(1); }}>
+          <span className="family-icon"><LayoutGrid size={21} aria-hidden="true" /></span><span className="family-choice-name"><strong><bdi>{category.name}</bdi></strong></span>{category.id === categoryId && <Check size={18} className="family-selected-check" aria-hidden="true" />}
         </button></li>)}</ul>
         </Panel>
         <section className="family-detail">
-          <Panel><div className="family-detail-heading"><span className="family-icon"><Tags size={24} aria-hidden="true" /></span><div className="family-detail-title"><small>{t("Selected category", "التصنيف الحالي")}</small><h2><bdi>{selected.name}</bdi></h2></div>
-            {responsible && <div className="family-detail-actions"><button type="button" aria-label={t("Edit category", "تعديل التصنيف")} disabled={busy} onClick={() => open({ resource: "request-categories", id: selected.id, name: selected.name })}><Pencil size={16} /></button><button type="button" className="family-remove" aria-label={t("Delete category", "حذف التصنيف")} disabled={busy || itemLoading || itemFailed || categoryHasItems} onClick={() => open({ resource: "request-categories", id: selected.id, name: selected.name, remove: true })}><Trash2 size={16} /></button></div>}
+          <Panel><div className="family-detail-heading"><span className="family-icon"><LayoutGrid size={24} aria-hidden="true" /></span><div className="family-detail-title"><small>{t("Selected category", "القسم المحدد")}</small><h2><bdi>{selected.name}</bdi></h2></div>
+            {responsible && <div className="family-detail-actions"><button type="button" aria-label={t("Edit category", "تعديل القسم")} disabled={busy} onClick={() => open({ resource: "request-categories", id: selected.id, name: selected.name })}><Pencil size={16} /></button><button type="button" className="family-remove" aria-label={t("Delete category", "حذف القسم")} disabled={busy || itemLoading || itemFailed || categoryHasItems} onClick={() => open({ resource: "request-categories", id: selected.id, name: selected.name, remove: true })}><Trash2 size={16} /></button></div>}
           </div></Panel>
           <div className="family-members-heading family-compact-heading">
             <div className="page-heading-copy">
               <h2>
+                <Package size={18} aria-hidden="true" style={{ verticalAlign: "middle" }} />{" "}
                 {t("Items", "الأصناف")} (
                 {new Intl.NumberFormat(locale).format(itemPagination?.totalItems ?? items.length)})
               </h2>
@@ -242,7 +243,7 @@ export function CatalogPage({
             </div>
             {responsible && <button type="button" className="family-primary" aria-label={t("New item", "صنف جديد")} disabled={busy} onClick={() => open({ resource: "request-items", name: "" })}>
               <span className="add-action-icon" aria-hidden="true">
-                <ShoppingBasket size={17} />
+                <Package size={17} />
                 <Plus size={11} className="add-action-icon-plus" />
               </span>
               <span className="family-action-label">{t("New item", "صنف جديد")}</span>
