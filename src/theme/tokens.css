@@ -61,6 +61,7 @@
   --color-nav-active-text: var(--palette-dark);
   --space-6: 32px;
   --size-sidebar: 220px;
+  --size-sidebar-tablet: 184px;
   --size-sidebar-collapsed: 56px;
   --size-sidebar-item: 36px;
   --radius-sidebar-item: 6px;

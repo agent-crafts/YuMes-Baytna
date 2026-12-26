@@ -332,9 +332,15 @@
   border-color: var(--color-account-danger);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 720px) {
   .family-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .family-layout {
+    grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.6fr);
   }
 }
 
