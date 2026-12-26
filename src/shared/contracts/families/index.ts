@@ -14,7 +14,7 @@ export type CreateFamilyResponse = { family: Omit<Family, "memberCount"> };
 export type RenameFamilyResponse = { family: { id: string; name: string } };
 export type DeleteFamilyResponse = { deleted: boolean };
 export type AddMemberRequest = {
-  email: string;
+  identifier: string;
   role: FamilyRole;
   transferResponsibility: boolean;
 };

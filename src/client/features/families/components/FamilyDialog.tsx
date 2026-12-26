@@ -34,7 +34,7 @@ export function FamilyDialog({
   const [name, setName] = useState(
     action.kind === "rename" ? action.family.name : "",
   );
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [role, setRole] = useState<FamilyRole>(
     action.kind === "role" ? action.member.role : "member",
   );
@@ -72,7 +72,7 @@ export function FamilyDialog({
   const roleForm = action.kind === "add" || action.kind === "role";
   const transferTarget =
     action.kind === "add"
-      ? email.trim()
+      ? identifier.trim()
       : action.kind === "role"
         ? formatUserDisplayName({ name: action.member.name })
         : "";
@@ -81,7 +81,7 @@ export function FamilyDialog({
       name.trim().length <= 80 &&
       (action.kind !== "rename" || name.trim() !== action.family.name)
     : action.kind === "add"
-      ? email.trim().length > 0
+      ? identifier.trim().length > 0
       : action.kind === "role"
         ? role !== action.member.role
         : true;
@@ -116,7 +116,7 @@ export function FamilyDialog({
         case "add":
           await familyApi.addMember(
             action.family.id,
-            email.trim(),
+            identifier.trim(),
             role,
             confirmingTransfer,
           );
@@ -135,19 +135,27 @@ export function FamilyDialog({
       }
       onSaved(preferredId);
     } catch (failure) {
-      const status = failure instanceof FamilyApiError ? failure.status : 0;
-      setError(
-        status === 403
-          ? t.denied
-          : status === 409
-            ? failure instanceof FamilyApiError &&
-              failure.code === "responsibility_transfer_conflict"
-              ? t.transferConflict
-              : action.kind === "add"
-                ? t.addFailed
-                : t.conflict
-            : t.actionFailed,
-      );
+      const apiError =
+        failure instanceof FamilyApiError ? failure : undefined;
+      if (apiError?.code === "invalid_member_identifier") {
+        setError(t.invalidIdentifier);
+      } else if (apiError?.code === "member_not_found") {
+        setError(t.memberNotFound);
+      } else if (apiError?.code === "member_ambiguous") {
+        setError(t.memberAmbiguous);
+      } else if (apiError?.status === 403) {
+        setError(t.denied);
+      } else if (apiError?.status === 409) {
+        setError(
+          apiError.code === "responsibility_transfer_conflict"
+            ? t.transferConflict
+            : action.kind === "add"
+              ? t.addFailed
+              : t.conflict,
+        );
+      } else {
+        setError(t.actionFailed);
+      }
     } finally {
       lock.current = false;
       setBusy(false);
@@ -202,20 +210,22 @@ export function FamilyDialog({
         )}
         {action.kind === "add" && (
           <label className="family-field">
-            {t.email}
+            {t.identifier}
             <input
               autoFocus
-              type="email"
+              type="text"
+              inputMode="text"
               dir="ltr"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              value={identifier}
+              onChange={(event) => setIdentifier(event.target.value)}
+              placeholder={t.identifierPlaceholder}
               autoComplete="off"
               maxLength={254}
               required
               disabled={busy || confirmingTransfer}
               aria-describedby={id + "-hint"}
             />
-            <small id={id + "-hint"}>{t.emailHint}</small>
+            <small id={id + "-hint"}>{t.identifierHint}</small>
           </label>
         )}
         {roleForm && (

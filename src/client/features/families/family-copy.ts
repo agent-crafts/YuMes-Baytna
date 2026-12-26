@@ -6,7 +6,7 @@ export const entityCopy = {
     namePlaceholder: "e.g. Our home",
     empty: "You haven't joined a home yet.",
     emptyHint:
-      "Create your first home or ask a responsible member to add your registered email.",
+      "Create your first home or ask a responsible member to add your registered email or phone number.",
     current: "Current home",
     responsible: "Responsible",
     member: "Member",
@@ -19,8 +19,14 @@ export const entityCopy = {
       "All members will lose access to this home. All data recorded for it will be permanently deleted and cannot be recovered. Their accounts and other homes will not be deleted.",
     deleting: "Deleting…",
     add: "Add member",
-    email: "Registered email",
-    emailHint: "The account must already be registered and verified.",
+    identifier: "Registered email or phone number",
+    identifierHint: "Use the email or phone number registered on the account.",
+    identifierPlaceholder: "Email address or phone number",
+    invalidIdentifier: "Enter a valid email address or phone number.",
+    memberNotFound:
+      "No active, verified account was found for this email or phone number.",
+    memberAmbiguous:
+      "More than one account matches this identifier. Try using another identifier.",
     role: "Role",
     editRole: "Edit role",
     transferConfirm: (name: string) =>
@@ -42,7 +48,7 @@ export const entityCopy = {
     membersFailed: "Unable to load members.",
     actionFailed: "Unable to save the change. Please try again.",
     addFailed:
-      "Unable to add this account. Check that the email is registered, verified, active and not already a member.",
+      "Unable to add this account. It may already be a member or no longer be active.",
     conflict: "The change could not be applied. Refresh and try again.",
     denied: "Your home permissions may have changed. Refresh and try again.",
     noMembers: "No members to display.",
@@ -54,7 +60,8 @@ export const entityCopy = {
     name: "اسم البيت",
     namePlaceholder: "مثلاً: بيتنا",
     empty: "أنت غير مرتبط بأي بيت حتى الآن.",
-    emptyHint: "أنشئ عائلتك الأولى أو اطلب من مسؤول إضافتك بالبريد المسجل.",
+    emptyHint:
+      "أنشئ بيتك الأول أو اطلب من مسؤول إضافة حسابك بالبريد الإلكتروني أو رقم الهاتف المسجل.",
     current: "البيت الحالي",
     responsible: "مسؤول",
     member: "عضو",
@@ -67,8 +74,14 @@ export const entityCopy = {
       "سيفقد جميع الأعضاء الوصول إلى هذا البيت. ستُحذف جميع البيانات المسجلة لهذا البيت نهائياً ولن يمكن استعادتها. لن تُحذف حساباتهم أو بيوتهم الأخرى.",
     deleting: "جاري الحذف",
     add: "إضافة عضو",
-    email: "البريد الإلكتروني المسجل",
-    emailHint: "يجب أن يكون الحساب مسجلاً وتم التحقق منه مسبقاً.",
+    identifier: "البريد الإلكتروني أو رقم الهاتف المسجل",
+    identifierHint: "استخدم البريد الإلكتروني أو رقم الهاتف المسجل في الحساب.",
+    identifierPlaceholder: "البريد الإلكتروني أو رقم الهاتف",
+    invalidIdentifier: "أدخل بريداً إلكترونياً أو رقم هاتف صالحاً.",
+    memberNotFound:
+      "لم يُعثر على حساب نشط وموثّق بهذا البريد الإلكتروني أو رقم الهاتف.",
+    memberAmbiguous:
+      "تطابق هذا المُعرّف مع أكثر من حساب. جرّب استخدام مُعرّف آخر.",
     role: "الصلاحية",
     editRole: "تعديل الصلاحية",
     transferConfirm: (name: string) =>
@@ -90,7 +103,7 @@ export const entityCopy = {
     membersFailed: "تعذر تحميل الأعضاء.",
     actionFailed: "تعذر حفظ التغيير. حاول مرة أخرى.",
     addFailed:
-      "تعذرت إضافة الحساب. تأكد من أن البريد مسجل وموثق والحساب نشط وليس عضواً بالفعل.",
+      "تعذرت إضافة الحساب. ربما يكون عضواً بالفعل أو لم يعد نشطاً.",
     conflict: "تعذر تطبيق التغيير. حدّث الصفحة وحاول مرة أخرى.",
     denied: "ربما تغيرت صلاحيتك في البيت. حدّث الصفحة وحاول مرة أخرى.",
     noMembers: "لا يوجد أعضاء للعرض.",
