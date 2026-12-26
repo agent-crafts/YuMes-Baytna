@@ -203,14 +203,14 @@ export function RequestForm({
         <form className="family-dialog-form" onSubmit={submit}>
           <h2 id={id}>{item ? t('Edit request', 'تعديل الطلب') : t('New request', 'طلب جديد')}</h2>
           <div className="family-field">
-            <span>{t('Category', 'التصنيف')}</span>
+            <span>{t('Category', 'القسم')}</span>
             {categoryLoading ? (
-              <p>{t('Loading categories...', 'جاري تحميل التصنيفات...')}</p>
+              <p>{t('Loading categories...', 'جاري تحميل الأقسام...')}</p>
             ) : categories.length > 0 ? (
               <div
                 className="request-category-list"
                 role="group"
-                aria-label={t('Category', 'التصنيف')}
+                aria-label={t('Category', 'القسم')}
               >
                 {categories.map((category) => (
                   <button
@@ -226,7 +226,7 @@ export function RequestForm({
                 ))}
               </div>
             ) : !failed ? (
-              <p>{t('No categories available', 'لا توجد تصنيفات متاحة')}</p>
+              <p>{t('No categories available', 'لا توجد أقسام متاحة')}</p>
             ) : null}
           </div>
           {item ? (

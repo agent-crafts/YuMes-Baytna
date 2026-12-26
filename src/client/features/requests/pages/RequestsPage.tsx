@@ -242,7 +242,7 @@ export function EntityRequests({
         <div
           className="request-category-list"
           role="group"
-          aria-label={t('Filter requests by category', 'تصفية الطلبات حسب التصنيف')}
+          aria-label={t('Filter requests by category', 'تصفية الطلبات حسب القسم')}
         >
           <button
             type="button"
@@ -251,7 +251,7 @@ export function EntityRequests({
             disabled={busy || categoryFailed}
             onClick={() => setCategoryId('')}
           >
-            {t('All categories', 'كل التصنيفات')}
+            {t('All categories', 'كل الأقسام')}
           </button>
           {categories.map((category) => (
             <button
@@ -268,7 +268,7 @@ export function EntityRequests({
         </div>
         {categoryFailed && (
           <p className="family-error" role="alert">
-            {t('Unable to load categories', 'تعذر تحميل التصنيفات')}
+            {t('Unable to load categories', 'تعذر تحميل الأقسام')}
           </p>
         )}
         {error && (
