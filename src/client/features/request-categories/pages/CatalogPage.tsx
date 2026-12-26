@@ -161,10 +161,11 @@ export function CatalogPage({
     return () => window.clearTimeout(timer);
   }, [search]);
   useEffect(() => {
+    if (categoryLoading) return;
     setPage(1);
     void loadItems(1);
     return () => itemController.current?.abort();
-  }, [loadItems, revision]);
+  }, [categoryLoading, loadItems, revision]);
   function open(next: CatalogAction) { setError(false); setAction(next); }
   async function save(name: string, unit: string) {
     if (!action || lock.current) return;

@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ResponsiveTable, type TableColumn } from "../../../components/ResponsiveTable";
 import { PAGE_SIZES } from "../../../../shared/pagination";
 import { catalogApi } from "../../request-categories/api/catalog-api";
 import type { RequestCategory } from "../../../../shared/contracts/request-categories";
 import { units } from "../request-copy";
 import "../../families/family.css";
-import { ClipboardList, Plus, Search } from "lucide-react";
+import { ClipboardList, Filter, Plus, Search } from "lucide-react";
 import type { FamilyRequest, RequestInput } from "../../../../shared/contracts/requests";
 import { requestApi } from "../api/request-api";
 import { RequestForm } from "../components/RequestForm";
@@ -30,7 +30,9 @@ export function EntityRequests({
   subtitle: string;
 }) {
   const t = (en: string, ar: string) => locale === "ar" ? ar : en;
+  const filtersId = useId();
   const [filter, setFilter] = useState<FamilyRequest["status"]>("open");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [categoryId, setCategoryId] = useState("");
   const [categories, setCategories] = useState<RequestCategory[]>([]);
   const [categoryFailed, setCategoryFailed] = useState(false);
@@ -81,6 +83,9 @@ export function EntityRequests({
     { key: "open", label: t("New", "جديد") },
     { key: "purchased", label: t("Purchased", "تم الشراء") },
   ] as const;
+  const categoryNames = new Map(
+    categories.map(category => [category.id, category.name] as const),
+  );
   function save(input: RequestInput) {
     void mutate(() => editing ? requestApi.edit(familyId, editing.id, input) : requestApi.create(familyId, input), () => {
       setEditing(undefined);
@@ -92,7 +97,28 @@ export function EntityRequests({
   }
   const columns: TableColumn<FamilyRequest>[] = [
     { key: "identity", header: t("Item / Details", "الصنف / التفاصيل"), mobileHeaderFull: true, cell: item => <div className="family-member-identity"><span><strong><bdi>{item.title}</bdi></strong><small className="request-id"><bdi>{formatUserDisplayName({ name: item.requestedByName })}</bdi> · {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(item.createdAt * 1000)}</small></span></div> },
-    { key: "quantity", header: t("Quantity", "الكمية"), cell: item => <span className="family-role request-quantity-badge">{item.quantity} {units.find(u => u[0] === item.unit)?.[locale === "ar" ? 2 : 1] ?? item.unit}</span> },
+    {
+      key: "quantity",
+      header: t("Quantity", "الكمية"),
+      cell: item => {
+        const categoryName = categoryNames.get(item.categoryId);
+        return (
+          <div className="request-quantity-meta">
+            <span className="family-role request-quantity-badge">
+              {item.quantity}{" "}
+              {units.find(unit => unit[0] === item.unit)?.[
+                locale === "ar" ? 2 : 1
+              ] ?? item.unit}
+            </span>
+            {categoryName && (
+              <span className="family-role request-category-badge">
+                {categoryName}
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
     { key: "status", header: t("Status", "الحالة"), cell: item => <span className={"family-role entity-request-status " + item.status}>{statuses.find(s => s.key === item.status)?.label}</span> },
     { key: "actions", header: t("Actions", "الإجراءات"), cell: item => <RequestCard {...{ item, currentUserId, busy, t }}
       onAction={() => setPurchasing(item)}
@@ -106,24 +132,41 @@ export function EntityRequests({
           <h1>{t("Requests", "الطلبات")}</h1>
           <p className="page-subtitle">{subtitle}</p>
         </div>
-        <button
-          type="button"
-          className="family-primary"
-          aria-label={t("New request", "طلب جديد")}
-          disabled={busy}
-          onClick={() => setEditing(null)}
-        >
-          <span className="add-action-icon" aria-hidden="true">
-            <ClipboardList size={18} />
-            <Plus size={11} className="add-action-icon-plus" />
-          </span>
-          <span className="family-action-label">
-            {t("New request", "طلب جديد")}
-          </span>
-        </button>
+        <div className="request-heading-actions">
+          <button
+            type="button"
+            className="request-filter-toggle"
+            aria-label={filtersOpen
+              ? t("Hide filters", "إخفاء الفلاتر")
+              : t("Show filters", "إظهار الفلاتر")}
+            aria-expanded={filtersOpen}
+            aria-controls={filtersId}
+            onClick={() => setFiltersOpen(open => !open)}
+          >
+            <Filter size={19} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="family-primary"
+            aria-label={t("New request", "طلب جديد")}
+            disabled={busy}
+            onClick={() => setEditing(null)}
+          >
+            <span className="add-action-icon" aria-hidden="true">
+              <ClipboardList size={18} />
+              <Plus size={11} className="add-action-icon-plus" />
+            </span>
+            <span className="family-action-label">
+              {t("New request", "طلب جديد")}
+            </span>
+          </button>
+        </div>
       </header>
       <div className="request-panel">
-        <div className="request-filters">
+        <div
+          id={filtersId}
+          className={"request-filters" + (filtersOpen ? " is-open" : "")}
+        >
           <label className="request-search">
             <Search size={17} aria-hidden="true" />
             <input
@@ -134,7 +177,13 @@ export function EntityRequests({
               onChange={e => setSearch(e.target.value)}
             />
           </label>
-          <select disabled={busy || categoryFailed} aria-label={t("Category", "التصنيف")} value={categoryId} onChange={e => setCategoryId(e.target.value)}>
+          <select
+            className="request-category-select"
+            disabled={busy || categoryFailed}
+            aria-label={t("Category", "التصنيف")}
+            value={categoryId}
+            onChange={e => setCategoryId(e.target.value)}
+          >
             <option value="">{t("All categories", "كل التصنيفات")}</option>
             {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
           </select>
@@ -152,6 +201,33 @@ export function EntityRequests({
               </button>
             ))}
           </div>
+        </div>
+        <div
+          className="request-category-list"
+          role="group"
+          aria-label={t("Filter requests by category", "تصفية الطلبات حسب التصنيف")}
+        >
+          <button
+            type="button"
+            className="request-category-chip"
+            aria-pressed={!categoryId}
+            disabled={busy || categoryFailed}
+            onClick={() => setCategoryId("")}
+          >
+            {t("All categories", "كل التصنيفات")}
+          </button>
+          {categories.map(category => (
+            <button
+              key={category.id}
+              type="button"
+              className="request-category-chip"
+              aria-pressed={categoryId === category.id}
+              disabled={busy || categoryFailed}
+              onClick={() => setCategoryId(category.id)}
+            >
+              <bdi>{category.name}</bdi>
+            </button>
+          ))}
         </div>
         {categoryFailed && <p className="family-error" role="alert">{t("Unable to load categories", "تعذر تحميل التصنيفات")}</p>}
         {error && <p className="family-error" role="alert">

@@ -119,6 +119,7 @@ export function ResponsiveTable<T>({
           'responsive-table-heading',
           column.mobileHeaderFull ? 'mobile-header-full' : '',
           column.header == null ? 'empty-header' : '',
+          column.key === 'actions' ? 'responsive-table-actions-heading' : '',
         ].join(' ')}>{column.header}</div>)}
       </div>
       <div className="responsive-table-content">
@@ -133,7 +134,7 @@ export function ResponsiveTable<T>({
         {!loading && rows.length === 0 && <div className="responsive-table-empty">{empty}</div>}
         {pagination && <TablePagination locale={locale} pagination={pagination} loading={loading || pagination.loadingMore} />}
         {loading && <div className="responsive-table-loading"><LoadingIndicator locale={locale} /></div>}
-        {pagination && pagination.page < pagination.totalPages && (
+        {pagination && !loading && pagination.page < pagination.totalPages && (
           <div
             ref={sentinel}
             className="responsive-table-infinite-scroll"
