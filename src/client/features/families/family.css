@@ -44,20 +44,20 @@
   align-self: stretch;
 }
 
-.family-page button,
-.family-dialog button {
+.family-page button:not(.category-selector-card),
+.family-dialog button:not(.category-selector-card) {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--space-2);
-  min-height: 36px;
+  min-height: 40px;
   padding: 6px 12px;
   cursor: pointer;
   line-height: 1.4;
 }
 
-.family-page button:disabled,
-.family-dialog button:disabled {
+.family-page button:disabled:not(.category-selector-card),
+.family-dialog button:disabled:not(.category-selector-card) {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -164,11 +164,7 @@
   flex: none;
   width: 42px;
   height: 42px;
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 12%,
-    var(--color-surface)
-  );
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
   color: var(--color-primary);
   border-radius: var(--radius-panel);
 }
@@ -232,11 +228,7 @@
 }
 
 .family-role.parent {
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 12%,
-    var(--color-surface)
-  );
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
   color: var(--color-primary);
 }
 
@@ -245,6 +237,15 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+}
+
+.catalog-item-icon {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.catalog-mobile-unit {
+  display: none;
 }
 
 .family-row-actions {
@@ -261,6 +262,32 @@
 .family-detail-actions {
   flex-wrap: wrap;
   align-self: flex-end;
+}
+
+@media (max-width: 720px) {
+  .family-page .catalog-items-table .responsive-table-heading:has(.catalog-unit-header) {
+    display: none;
+  }
+
+  .family-page .catalog-items-table .catalog-mobile-unit {
+    display: block;
+  }
+
+  .family-page .catalog-items-table .responsive-table-cell:has(.catalog-table-unit) {
+    display: none;
+  }
+
+  .family-page .catalog-items-table .responsive-table-row,
+  .family-page .catalog-items-table .responsive-table-row + .responsive-table-row {
+    gap: 2px var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .family-page .catalog-items-table .family-member-identity strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .family-page .family-remove,
@@ -311,6 +338,34 @@
   gap: var(--space-3);
 }
 
+.catalog-delete-heading h2 {
+  margin: 0;
+}
+
+.family-dialog .catalog-delete-icon {
+  color: var(--color-account-danger);
+  background: color-mix(in srgb, var(--color-account-danger) 12%, var(--color-surface));
+}
+
+.catalog-delete-message {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.catalog-delete-summary {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+}
+
+.catalog-delete-summary strong {
+  overflow-wrap: anywhere;
+}
+
 .family-dialog-member {
   overflow-wrap: anywhere;
 }
@@ -334,7 +389,25 @@
   gap: var(--space-2);
 }
 
-[dir="rtl"] .family-dialog-actions {
+.family-dialog.request-form-dialog .family-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+}
+
+.family-dialog.request-form-dialog .family-dialog-actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  flex: 0 0 auto;
+  margin-block-start: auto;
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+[dir='rtl'] .family-dialog-actions {
   flex-direction: row-reverse;
 }
 
@@ -396,6 +469,27 @@
   }
 
   .family-dialog {
+    padding: var(--space-4);
+  }
+}
+
+.family-dialog.request-form-dialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(820px, calc(100vw - 48px));
+  max-width: none;
+  height: min(820px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: var(--space-5);
+}
+
+@media (max-width: 720px) {
+  .family-dialog.request-form-dialog {
+    width: calc(100vw - 40px);
+    height: calc(100dvh - 40px);
+    max-height: calc(100dvh - 40px);
     padding: var(--space-4);
   }
 }
