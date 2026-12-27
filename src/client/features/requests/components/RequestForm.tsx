@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, useId, type FormEvent } from 'react';
-import { Plus, Package, Trash2 } from 'lucide-react';
+import { Minus, Plus, Package, ShoppingCart, Trash2 } from 'lucide-react';
 import type { FamilyRequest, RequestInput } from '../../../../shared/contracts/requests';
 import { CatalogDialog, catalogApi } from '../../request-categories';
+import { CategorySelector } from '../../../components/CategorySelector';
 import type { RequestCategory } from '../../../../shared/contracts/request-categories';
 import type { RequestItem } from '../../../../shared/contracts/request-items';
 import { units } from '../request-copy';
 import type { Locale } from '../../../i18n';
 
 type CartItem = Omit<RequestInput, 'quantity'> & { quantity: string };
+type RequestStep = 'items' | 'cart';
 export type RequestFormSubmission =
   | { type: 'create'; inputs: RequestInput[] }
   | { type: 'edit'; input: RequestInput };
@@ -39,6 +41,7 @@ export function RequestForm({
   const [itemId, setItemId] = useState(item?.itemId ?? '');
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [requestStep, setRequestStep] = useState<RequestStep>('items');
   const [categoryLoading, setCategoryLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -84,6 +87,21 @@ export function RequestForm({
       previous.map((entry) => (entry.itemId === itemId ? { ...entry, ...update } : entry)),
     );
   }
+  function adjustCartQuantity(itemId: string, step: -1 | 1) {
+    setCart((previous) =>
+      previous.map((entry) => {
+        if (entry.itemId !== itemId) return entry;
+
+        const current = Number(entry.quantity);
+        const quantity = Number.isFinite(current) ? current : 0;
+
+        return {
+          ...entry,
+          quantity: String(Math.min(999999, Math.max(1, quantity + step))),
+        };
+      }),
+    );
+  }
   useEffect(() => {
     const controller = new AbortController();
     setCategoryLoading(true);
@@ -91,7 +109,16 @@ export function RequestForm({
     void catalogApi
       .categories(familyId, controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) setCategories(result.categories);
+        if (!controller.signal.aborted) {
+          setCategories(result.categories);
+          if (!item) {
+            setCategoryId((current) =>
+              result.categories.some((category) => category.id === current)
+                ? current
+                : (result.categories[0]?.id ?? ''),
+            );
+          }
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
@@ -132,9 +159,15 @@ export function RequestForm({
   }
   useEffect(() => {
     const node = dialog.current;
-    node?.showModal();
+    if (!node) return;
+
+    const previousOverflow = document.body.style.overflow;
+    node.showModal();
+    document.body.style.overflow = 'hidden';
+
     return () => {
-      if (node?.open) node.close();
+      if (node.open) node.close();
+      document.body.style.overflow = previousOverflow;
     };
   }, []);
 
@@ -175,6 +208,15 @@ export function RequestForm({
   function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || creating || newItem) return;
+    if (!item) {
+      const submitter =
+        event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
+      if (
+        requestStep !== 'cart' ||
+        submitter?.getAttribute('data-request-action') !== 'save'
+      )
+        return;
+    }
     if (item) {
       if (selected && !loading && !failed && Number(quantity) > 0 && Number(quantity) <= 999999) {
         onSave({
@@ -193,7 +235,10 @@ export function RequestForm({
     <>
       <dialog
         ref={dialog}
-        className="family-dialog request-dialog"
+        className={
+          'family-dialog request-dialog request-form-dialog' +
+          (item ? '' : ' request-create-dialog')
+        }
         aria-labelledby={id}
         onCancel={(e) => {
           e.preventDefault();
@@ -201,36 +246,66 @@ export function RequestForm({
         }}
       >
         <form className="family-dialog-form" onSubmit={submit}>
-          <h2 id={id}>{item ? t('Edit request', 'تعديل الطلب') : t('New request', 'طلب جديد')}</h2>
-          <div className="family-field">
-            <span>{t('Category', 'القسم')}</span>
-            {categoryLoading ? (
-              <p>{t('Loading categories...', 'جاري تحميل الأقسام...')}</p>
-            ) : categories.length > 0 ? (
+          <header className="request-dialog-heading">
+            <h2 id={id}>
+              {item ? t('Edit request', 'تعديل الطلب') : t('New request', 'طلب جديد')}
+            </h2>
+            {!item && (
               <div
-                className="request-category-list"
+                className="request-step-navigation"
                 role="group"
-                aria-label={t('Category', 'القسم')}
+                aria-label={t('Request steps', 'خطوات الطلب')}
               >
-                {categories.map((category) => (
-                  <button
-                    key={category.id}
-                    type="button"
-                    className="request-category-chip"
-                    aria-pressed={categoryId === category.id}
-                    disabled={busy || creating}
-                    onClick={() => selectCategory(category.id)}
-                  >
-                    <bdi>{category.name}</bdi>
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  className="request-step-button"
+                  aria-label={t('Choose items', 'اختيار الأصناف')}
+                  title={t('Choose items', 'اختيار الأصناف')}
+                  aria-pressed={requestStep === 'items'}
+                  disabled={busy || creating}
+                  onClick={() => setRequestStep('items')}
+                >
+                  <Package size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="request-step-button"
+                  aria-label={t(
+                    `Open cart, ${cart.length} items`,
+                    `فتح السلة، ${cart.length} أصناف`,
+                  )}
+                  title={t('Open cart', 'فتح السلة')}
+                  aria-pressed={requestStep === 'cart'}
+                  disabled={busy || creating || cart.length === 0}
+                  onClick={() => setRequestStep('cart')}
+                >
+                  <ShoppingCart size={20} aria-hidden="true" />
+                  {cart.length > 0 && (
+                    <span className="request-step-count" aria-hidden="true">
+                      {cart.length}
+                    </span>
+                  )}
+                </button>
               </div>
-            ) : !failed ? (
-              <p>{t('No categories available', 'لا توجد أقسام متاحة')}</p>
-            ) : null}
-          </div>
+            )}
+          </header>
           {item ? (
             <>
+              <div className="family-field">
+                {categoryLoading ? (
+                  <p>{t('Loading categories...', 'جاري تحميل الأقسام...')}</p>
+                ) : categories.length > 0 ? (
+                  <CategorySelector
+                    categories={categories}
+                    selectedId={categoryId}
+                    ariaLabel={t('Category', 'القسم')}
+                    disabled={busy || creating}
+                    onSelect={selectCategory}
+                  />
+                ) : !failed ? (
+                  <p>{t('No categories available', 'لا توجد أقسام متاحة')}</p>
+                ) : null}
+              </div>
               <div className="request-item-picker">
                 <label className="family-field">
                   {t('Item', 'الصنف')}
@@ -305,132 +380,194 @@ export function RequestForm({
             </>
           ) : (
             <>
-              <div className="request-product-toolbar">
-                <label className="family-field">
-                  {t('Search items', 'ابحث عن صنف')}
-                  <input
-                    type="search"
-                    value={search}
-                    disabled={busy || creating || !categoryId}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder={t('Search by item name', 'ابحث باسم الصنف')}
-                  />
-                </label>
-                {categoryId && !loading && !failed && !newItem && (
-                  <button
-                    type="button"
-                    className="family-primary request-add-item"
-                    aria-label={t('Create catalog item', 'إضافة صنف للكتالوج')}
-                    title={t('Create catalog item', 'إضافة صنف للكتالوج')}
-                    disabled={busy || creating}
-                    onClick={() => {
-                      setNewItem(true);
-                      setCreateError(false);
-                    }}
-                  >
-                    <span className="add-action-icon" aria-hidden="true">
-                      <Package size={17} />
-                      <Plus size={11} className="add-action-icon-plus" />
-                    </span>
-                  </button>
-                )}
-              </div>
-              {categoryId && !loading && !failed && !newItem && (
-                <div
-                  className="request-product-grid"
-                  role="group"
-                  aria-label={t('Items', 'الأصناف')}
-                >
-                  {visibleItems.length > 0 ? (
-                    visibleItems.map((value) => (
-                      <button
-                        key={value.id}
-                        type="button"
-                        className="request-product-card"
-                        aria-pressed={cart.some((entry) => entry.itemId === value.id)}
+              {requestStep === 'items' ? (
+                <>
+                  <div className="family-field">
+                    {categoryLoading ? (
+                      <p>{t('Loading categories...', 'جاري تحميل الأقسام...')}</p>
+                    ) : categories.length > 0 ? (
+                      <CategorySelector
+                        categories={categories}
+                        selectedId={categoryId}
+                        ariaLabel={t('Category', 'القسم')}
                         disabled={busy || creating}
-                        onClick={() => addToCart(value)}
+                        onSelect={selectCategory}
+                      />
+                    ) : !failed ? (
+                      <p>{t('No categories available', 'لا توجد أقسام متاحة')}</p>
+                    ) : null}
+                  </div>
+                  <div className="request-product-toolbar">
+                    <label className="family-field">
+                      <input
+                        type="search"
+                        aria-label={t('Search items', 'ابحث عن صنف')}
+                        value={search}
+                        disabled={busy || creating || !categoryId}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder={t('Search by item name', 'ابحث باسم الصنف')}
+                      />
+                    </label>
+                    {categoryId && !loading && !failed && !newItem && (
+                      <button
+                        type="button"
+                        className="family-primary request-add-item"
+                        aria-label={t('Create catalog item', 'إضافة صنف للكتالوج')}
+                        title={t('Create catalog item', 'إضافة صنف للكتالوج')}
+                        disabled={busy || creating}
+                        onClick={() => {
+                          setNewItem(true);
+                          setCreateError(false);
+                        }}
                       >
-                        <span className="request-product-title">
-                          <bdi>{value.title}</bdi>
+                        <span className="add-action-icon" aria-hidden="true">
+                          <Package size={17} />
+                          <Plus size={11} className="add-action-icon-plus" />
                         </span>
-                        <span className="request-product-unit">
-                          {units.find((unitOption) => unitOption[0] === value.defaultUnit)?.[
-                            locale === 'ar' ? 2 : 1
-                          ] ?? value.defaultUnit}
-                        </span>
-                        <Plus size={17} aria-hidden="true" />
                       </button>
-                    ))
-                  ) : (
-                    <p className="request-empty-products">
-                      {t('No matching items', 'لا توجد أصناف مطابقة')}
-                    </p>
-                  )}
-                </div>
-              )}
-              {cart.length > 0 && (
+                    )}
+                  </div>
+                  <div className="request-items-scroll">
+                    {categoryId && !loading && !failed && !newItem && (
+                      <div
+                        className="request-product-grid"
+                        role="group"
+                        aria-label={t('Items', 'الأصناف')}
+                      >
+                        {visibleItems.length > 0 ? (
+                          visibleItems.map((value) => (
+                            <button
+                              key={value.id}
+                              type="button"
+                              className="request-product-card"
+                              aria-pressed={cart.some((entry) => entry.itemId === value.id)}
+                              disabled={busy || creating}
+                              onClick={() => addToCart(value)}
+                            >
+                              <span className="request-product-identity">
+                                <Package
+                                  className="request-product-icon"
+                                  size={20}
+                                  aria-hidden="true"
+                                />
+                                <span className="request-product-title">
+                                  <bdi>{value.title}</bdi>
+                                </span>
+                              </span>
+                              <Plus className="request-product-add" size={18} aria-hidden="true" />
+                            </button>
+                          ))
+                        ) : (
+                          <p className="request-empty-products">
+                            {t('No matching items', 'لا توجد أصناف مطابقة')}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
                 <section
-                  className="request-cart"
+                  className="request-items-scroll request-cart-review-scroll"
                   aria-label={t('Selected items', 'الأصناف المختارة')}
                 >
-                  <div className="request-cart-heading">
-                    <strong>{t('Cart', 'السلة')}</strong>
-                    <span>
-                      {cart.length} {t('items', 'أصناف')}
-                    </span>
-                  </div>
-                  {cart.map((entry) => (
-                    <div className="request-cart-line" key={entry.itemId}>
-                      <strong className="request-cart-title">
-                        <bdi>{entry.title}</bdi>
-                      </strong>
-                      <div className="request-cart-controls">
-                        <div className="request-cart-quantity">
-                          <input
-                            type="number"
-                            min="0.001"
-                            max="999999"
-                            step="any"
-                            required
-                            aria-label={t(`Quantity for ${entry.title}`, `كمية ${entry.title}`)}
-                            value={entry.quantity}
-                            disabled={busy || creating}
-                            onChange={(event) =>
-                              updateCart(entry.itemId, { quantity: event.target.value })
-                            }
-                          />
-                        </div>
-                        <select
-                          aria-label={t(`Unit for ${entry.title}`, `وحدة ${entry.title}`)}
-                          value={entry.unit}
-                          disabled={busy || creating}
-                          onChange={(event) =>
-                            updateCart(entry.itemId, { unit: event.target.value })
-                          }
-                        >
-                          {units.map(([key, en, ar]) => (
-                            <option key={key} value={key}>
-                              {t(en, ar)}
-                            </option>
-                          ))}
-                        </select>
-                        <button
-                          type="button"
-                          className="request-cart-remove"
-                          aria-label={t(`Remove ${entry.title}`, `حذف ${entry.title}`)}
-                          disabled={busy || creating}
-                          onClick={() =>
-                            setCart((previous) =>
-                              previous.filter((value) => value.itemId !== entry.itemId),
-                            )
-                          }
-                        >
-                          <Trash2 size={17} aria-hidden="true" />
-                        </button>
+                  {cart.length > 0 ? (
+                    <div className="request-cart request-cart-review">
+                      <div className="request-cart-heading">
+                        <strong>{t('Cart', 'السلة')}</strong>
+                        <span>
+                          {cart.length} {t('items', 'أصناف')}
+                        </span>
                       </div>
+                      {cart.map((entry) => {
+                        const quantityValue = Number(entry.quantity);
+                        return (
+                          <div className="request-cart-line" key={entry.itemId}>
+                            <strong className="request-cart-title" title={entry.title}>
+                              <bdi>{entry.title}</bdi>
+                            </strong>
+                            <div className="request-cart-quantity">
+                              <button
+                                type="button"
+                                className="request-cart-step"
+                                aria-label={t(
+                                  `Increase quantity for ${entry.title}`,
+                                  `زيادة كمية ${entry.title}`,
+                                )}
+                                title={t('Increase quantity', 'زيادة الكمية')}
+                                disabled={busy || creating || quantityValue >= 999999}
+                                onClick={() => adjustCartQuantity(entry.itemId, 1)}
+                              >
+                                <Plus size={13} aria-hidden="true" />
+                              </button>
+                              <input
+                                type="number"
+                                min="0.001"
+                                max="999999"
+                                step="any"
+                                required
+                                aria-label={t(`Quantity for ${entry.title}`, `كمية ${entry.title}`)}
+                                value={entry.quantity}
+                                disabled={busy || creating}
+                                onChange={(event) =>
+                                  updateCart(entry.itemId, { quantity: event.target.value })
+                                }
+                              />
+                              <button
+                                type="button"
+                                className="request-cart-step"
+                                aria-label={t(
+                                  `Decrease quantity for ${entry.title}`,
+                                  `تقليل كمية ${entry.title}`,
+                                )}
+                                title={t('Decrease quantity', 'تقليل الكمية')}
+                                disabled={
+                                  busy ||
+                                  creating ||
+                                  !Number.isFinite(quantityValue) ||
+                                  quantityValue <= 1
+                                }
+                                onClick={() => adjustCartQuantity(entry.itemId, -1)}
+                              >
+                                <Minus size={13} aria-hidden="true" />
+                              </button>
+                            </div>
+                            <select
+                              aria-label={t(`Unit for ${entry.title}`, `وحدة ${entry.title}`)}
+                              value={entry.unit}
+                              disabled={busy || creating}
+                              onChange={(event) =>
+                                updateCart(entry.itemId, { unit: event.target.value })
+                              }
+                            >
+                              {units.map(([key, en, ar]) => (
+                                <option key={key} value={key}>
+                                  {t(en, ar)}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              className="request-cart-remove"
+                              aria-label={t(`Remove ${entry.title}`, `حذف ${entry.title}`)}
+                              disabled={busy || creating}
+                              onClick={() =>
+                                setCart((previous) =>
+                                  previous.filter((value) => value.itemId !== entry.itemId),
+                                )
+                              }
+                            >
+                              <Trash2 size={16} aria-hidden="true" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
-                  ))}
+                  ) : (
+                    <p className="request-empty-products">
+                      {t('No items selected', 'لم يتم اختيار أصناف')}
+                    </p>
+                  )}
                 </section>
               )}
             </>
@@ -452,15 +589,36 @@ export function RequestForm({
             <button type="button" disabled={busy} onClick={onClose}>
               {t('Cancel', 'إلغاء')}
             </button>
-            <button
-              className="family-primary"
-              disabled={
-                busy || creating || newItem || (item ? loading || failed || !selected : !validCart)
-              }
-              type="submit"
-            >
-              {item ? t('Save', 'حفظ') : t('Save requests', 'حفظ الطلبات')}
-            </button>
+            {item ? (
+              <button
+                className="family-primary"
+                disabled={busy || creating || loading || failed || !selected}
+                type="submit"
+              >
+                {t('Save', 'حفظ')}
+              </button>
+            ) : requestStep === 'items' ? (
+              <button
+                type="button"
+                className="family-primary"
+                disabled={busy || creating || newItem || !validCart}
+                onClick={(event) => {
+                  event.preventDefault();
+                  setRequestStep('cart');
+                }}
+              >
+                {t('View cart', 'عرض السلة')} ({cart.length})
+              </button>
+            ) : (
+              <button
+                className="family-primary"
+                data-request-action="save"
+                disabled={busy || creating || newItem || !validCart}
+                type="submit"
+              >
+                {t('Save requests', 'حفظ الطلبات')}
+              </button>
+            )}
           </div>
         </form>
       </dialog>

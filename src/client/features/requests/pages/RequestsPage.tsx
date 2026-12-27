@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ResponsiveTable, type TableColumn } from '../../../components/ResponsiveTable';
+import { CategorySelector } from '../../../components/CategorySelector';
 import { PAGE_SIZES } from '../../../../shared/pagination';
 import { catalogApi } from '../../request-categories/api/catalog-api';
 import type { RequestCategory } from '../../../../shared/contracts/request-categories';
@@ -239,33 +240,14 @@ export function EntityRequests({
             ))}
           </div>
         </div>
-        <div
-          className="request-category-list"
-          role="group"
-          aria-label={t('Filter requests by category', 'تصفية الطلبات حسب القسم')}
-        >
-          <button
-            type="button"
-            className="request-category-chip"
-            aria-pressed={!categoryId}
-            disabled={busy || categoryFailed}
-            onClick={() => setCategoryId('')}
-          >
-            {t('All categories', 'كل الأقسام')}
-          </button>
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              className="request-category-chip"
-              aria-pressed={categoryId === category.id}
-              disabled={busy || categoryFailed}
-              onClick={() => setCategoryId(category.id)}
-            >
-              <bdi>{category.name}</bdi>
-            </button>
-          ))}
-        </div>
+        <CategorySelector
+          categories={categories}
+          selectedId={categoryId}
+          ariaLabel={t('Filter requests by category', 'تصفية الطلبات حسب القسم')}
+          allLabel={t('All categories', 'كل الأقسام')}
+          disabled={busy || categoryFailed}
+          onSelect={setCategoryId}
+        />
         {categoryFailed && (
           <p className="family-error" role="alert">
             {t('Unable to load categories', 'تعذر تحميل الأقسام')}
