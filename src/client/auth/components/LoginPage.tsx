@@ -3,8 +3,14 @@ import type { Locale } from "../../i18n";
 import { localizeDigits } from "../../utils/localized-numbers";
 import { Brand } from "../../../components/Brand";
 
-export function LoginPage({ locale, setLocale, busy, failed, signIn }: {
-  locale: Locale; setLocale: (locale: Locale) => void; busy: boolean; failed: boolean; signIn: () => void;
+export function LoginPage({ locale, setLocale, busy, failed, signIn, sessionError = false, retrySession }: {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  busy: boolean;
+  failed: boolean;
+  signIn: () => void;
+  sessionError?: boolean;
+  retrySession?: () => void;
 }) {
   const ar = locale === "ar";
   return (
@@ -138,6 +144,25 @@ export function LoginPage({ locale, setLocale, busy, failed, signIn }: {
                 aria-hidden="true"
               />
             </button>
+
+            {sessionError && (
+              <div className="auth-error" role="alert">
+                <p>
+                  {ar
+                    ? "تعذر التحقق من جلستك. سجّل الدخول مرة أخرى أو أعد المحاولة."
+                    : "We couldn’t verify your session. Sign in again or retry."}
+                </p>
+                {retrySession && (
+                  <button
+                    className="auth-session-retry"
+                    type="button"
+                    onClick={retrySession}
+                  >
+                    {ar ? "إعادة المحاولة" : "Retry session check"}
+                  </button>
+                )}
+              </div>
+            )}
 
             {(failed ||
               new URLSearchParams(location.search).has("authError")) && (
