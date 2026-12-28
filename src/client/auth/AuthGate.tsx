@@ -36,18 +36,6 @@ export function AuthGate() {
 
   if (isPending && !error) return <SessionLoading locale={locale} />;
 
-  if (error) {
-    return (
-      <LoginPage
-        locale={locale}
-        setLocale={setLocale}
-        busy={busy}
-        failed={failed}
-        signIn={signIn}
-        sessionError
-        retrySession={() => void refetch()}
-      />
-    );
-  }
+  if (error) return <LoginPage locale={locale} setLocale={setLocale} busy={busy} failed={failed} signIn={signIn} />;
   return <LoginPage locale={locale} setLocale={setLocale} busy={busy} failed={failed} signIn={signIn} />;
 }
