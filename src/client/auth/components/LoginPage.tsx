@@ -4,7 +4,11 @@ import { localizeDigits } from "../../utils/localized-numbers";
 import { Brand } from "../../../components/Brand";
 
 export function LoginPage({ locale, setLocale, busy, failed, signIn }: {
-  locale: Locale; setLocale: (locale: Locale) => void; busy: boolean; failed: boolean; signIn: () => void;
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  busy: boolean;
+  failed: boolean;
+  signIn: () => void;
 }) {
   const ar = locale === "ar";
   return (

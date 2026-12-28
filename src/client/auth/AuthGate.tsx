@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuthentication } from "./hooks/useAuthentication";
 import { LoginPage } from "./components/LoginPage";
-import { SessionError } from "./components/SessionError";
 
 import { App } from "../App";
 import { SessionLoading } from "./components/SessionLoading";
@@ -37,6 +36,6 @@ export function AuthGate() {
 
   if (isPending && !error) return <SessionLoading locale={locale} />;
 
-  if (error) return <SessionError locale={locale} retry={() => refetch()} />;
+  if (error) return <LoginPage locale={locale} setLocale={setLocale} busy={busy} failed={failed} signIn={signIn} />;
   return <LoginPage locale={locale} setLocale={setLocale} busy={busy} failed={failed} signIn={signIn} />;
 }
