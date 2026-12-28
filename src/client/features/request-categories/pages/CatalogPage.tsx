@@ -252,13 +252,16 @@ export function CatalogPage({
     }
     void loadItemSelection(nextCategoryId);
   }
-  function toggleItemSelection(item: RequestItemCatalogEntry) {
-    if (lock.current || (!item.isActive && !item.selected)) return;
+  function changeItemSelection(itemIds: readonly string[], selected: boolean) {
+    if (lock.current || itemSelectionLoading) return;
+    const affectedIds = new Set(itemIds);
     setItemSelectionError(false);
     setSelectionItemsByCategory((previous) => ({
       ...previous,
       [itemSelectionCategoryId]: (previous[itemSelectionCategoryId] ?? []).map((entry) =>
-        entry.id === item.id ? { ...entry, selected: !item.selected } : entry,
+        affectedIds.has(entry.id) && (!selected || entry.isActive)
+          ? { ...entry, selected }
+          : entry,
       ),
     }));
   }
@@ -633,7 +636,7 @@ export function CatalogPage({
             setItemSelectionLoading(false);
             setItemSelectionOpen(false);
           }}
-          onToggle={toggleItemSelection}
+          onSelectionChange={changeItemSelection}
           onSave={() => void saveItemSelection()}
         />
       )}
