@@ -7,18 +7,25 @@ import type {
 import {
   resolvePagination,
   type Pagination,
-} from "../../../../shared/pagination";
+} from "../../../../shared/pagination.ts";
 
 const member = `EXISTS (SELECT 1 FROM family_member m JOIN "user" u ON u.id = m.user_id
  WHERE m.family_id = ? AND m.user_id = ? AND u.is_active = 1)`;
 const manager = member.replace("AND u.is_active", "AND m.role = 'responsible' AND u.is_active");
-const category = "EXISTS (SELECT 1 FROM request_category c WHERE c.family_id = ? AND c.id = ?)";
+const selectedCategory = `EXISTS (
+  SELECT 1 FROM family_request_category AS selection
+  JOIN request_category_catalog AS catalog ON catalog.id = selection.category_id
+  WHERE selection.family_id = request_item.family_id
+    AND selection.category_id = request_item.category_id
+    AND selection.is_selected = 1 AND catalog.is_active = 1
+)`;
 
 export function itemRepository(env: Env) {
   return {
     async list(family: string, actor: string, categoryId: string) {
       return (await env.DB.prepare(`SELECT id, family_id AS familyId, category_id AS categoryId, title, default_unit AS defaultUnit
-        FROM request_item WHERE family_id = ? AND category_id = ? AND ${member} ORDER BY title`)
+        FROM request_item WHERE family_id = ? AND category_id = ? AND ${member}
+          AND ${selectedCategory} ORDER BY title`)
         .bind(family, categoryId, family, actor).all<RequestItem>()).results;
     },
     async listPage(
@@ -31,7 +38,7 @@ export function itemRepository(env: Env) {
       const searchClause = search
         ? "AND instr(lower(title), lower(?)) > 0"
         : "";
-      const filter = `family_id = ? AND category_id = ? AND ${member} ${searchClause}`;
+      const filter = `family_id = ? AND category_id = ? AND ${member} AND ${selectedCategory} ${searchClause}`;
       const bindings = [
         family,
         categoryId,
@@ -61,13 +68,25 @@ export function itemRepository(env: Env) {
     async create(family: string, actor: string, input: RequestItemInput, fromRequest = false) {
       const id = crypto.randomUUID();
       const result = await env.DB.prepare(`INSERT OR IGNORE INTO request_item (id, family_id, category_id, title, default_unit)
-        SELECT ?, ?, ?, ?, ? WHERE ${fromRequest ? member : manager} AND ${category}`)
+        SELECT ?, ?, ?, ?, ? WHERE ${fromRequest ? member : manager}
+          AND EXISTS (
+            SELECT 1 FROM family_request_category AS selection
+            JOIN request_category_catalog AS catalog ON catalog.id = selection.category_id
+            WHERE selection.family_id = ? AND selection.category_id = ?
+              AND selection.is_selected = 1 AND catalog.is_active = 1
+          )`)
         .bind(id, family, input.categoryId, input.title, input.defaultUnit, family, actor, family, input.categoryId).run();
       return result.meta.changes === 1 ? id : null;
     },
     async update(family: string, actor: string, id: string, input: RequestItemInput) {
       return (await env.DB.prepare(`UPDATE OR IGNORE request_item SET category_id = ?, title = ?, default_unit = ?
-        WHERE family_id = ? AND id = ? AND ${manager} AND ${category}`)
+        WHERE family_id = ? AND id = ? AND ${manager}
+          AND EXISTS (
+            SELECT 1 FROM family_request_category AS selection
+            JOIN request_category_catalog AS catalog ON catalog.id = selection.category_id
+            WHERE selection.family_id = ? AND selection.category_id = ?
+              AND selection.is_selected = 1 AND catalog.is_active = 1
+          )`)
         .bind(input.categoryId, input.title, input.defaultUnit, family, id, family, actor, family, input.categoryId).run()).meta.changes === 1;
     },
     async remove(family: string, actor: string, id: string) {

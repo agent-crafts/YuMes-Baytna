@@ -4,11 +4,11 @@
 
 Configure the existing Worker in Cloudflare Workers Builds:
 
-| Setting | Value |
-| --- | --- |
-| Production branch | main |
-| Build command | npm run build |
-| Deploy command | npm run db:migrate:remote && npx wrangler deploy |
+| Setting           | Value                                            |
+| ----------------- | ------------------------------------------------ |
+| Production branch | main                                             |
+| Build command     | npm run build                                    |
+| Deploy command    | npm run db:migrate:remote && npx wrangler deploy |
 
 The build must succeed before the deploy command runs. Wrangler applies pending
 D1 migrations using the DB binding and records them in its migration history.
@@ -42,6 +42,38 @@ Never edit a migration after it has been applied. Add a new numbered SQL file
 for subsequent schema changes. Prefer backward-compatible changes because
 the previous Worker version remains live while migrations run.
 
+## Request categories and requests
+
+Migration `0003_request_categories.sql` creates the shared flat category
+catalog, its icon key, and separate home-category selections.
+Migration `0004_request_items.sql` creates both the item catalog and requests
+with category snapshots. These migrations define schema only: they do not seed
+categories, items, requests, or home selections. New homes therefore start
+without selected categories; app admins add shared categories and home
+responsible members select the categories they need.
+
+To populate the shared catalog in local development, run this optional seed
+after applying migrations:
+
+```powershell
+npm run db:seed -- categories.sql
+```
+
+The Arabic starter catalog uses everyday names for common household requests,
+such as groceries, cleaning supplies, and bakery goods. Rerunning the seed does
+not overwrite existing names or restore archived categories. It fills seeded
+icon keys only when the current key is `general`, preserving admin-selected
+icons. It creates no home selections, items, or requests. App admins choose a
+built-in icon when creating or editing any category; only the key is stored in
+D1, while the icons ship with the client bundle. The database does not constrain
+icon keys to a fixed list.
+
+Global catalog administration is restricted to app admins through
+`/api/admin/request-categories`; home responsible members can select or
+deselect global entries and customize their home display name through the
+family-scoped request-category endpoints. Archiving a shared category does not
+delete its home associations, items, or request history.
+
 ## Verification
 
 Check build and deployment logs, confirm the D1 migration history and tables,
@@ -61,32 +93,24 @@ Authenticated pages, API responses and OAuth requests are never cached.
 Offline navigation displays the reconnect page. Bump the cache version in
 public/sw.js when changing its precached assets or offline page.
 
-
 ## Application roles
 
-The `user.app_role` column defaults to `user` for new and existing accounts.
+The `user.app_role` column defaults to `user` for new accounts.
 Application roles (`admin`, `user`) are independent of family membership roles.
 An app admin has no automatic access to family data.
 
-Deploy migration `0003_app_roles.sql` before the new Worker. The production
-migration command above does this when the build configuration is followed.
+The app-role and account-activation schema is included in
+`0001_identity.sql`, so new databases create it with the identity tables.
 
 The first admin must be provisioned by a trusted operator after verifying the
 account identity. Replace the email in the following SQL and run it against
 the intended D1 database using Wrangler. It only bootstraps when no admin exists.
 
 ```sql
-INSERT INTO app_role_audit
-  (id, actor_user_id, target_user_id, previous_role, new_role, created_at)
-SELECT 'bootstrap-first-admin', 'operator:bootstrap', id, app_role, 'admin', unixepoch() * 1000
-FROM "user"
-WHERE email = 'REPLACE_WITH_VERIFIED_EMAIL' AND app_role = 'user'
-  AND NOT EXISTS (SELECT 1 FROM "user" WHERE app_role = 'admin');
-
 UPDATE "user" SET app_role = 'admin', updated_at = unixepoch() * 1000
-WHERE email = 'REPLACE_WITH_VERIFIED_EMAIL'
-  AND EXISTS (SELECT 1 FROM app_role_audit
-    WHERE id = 'bootstrap-first-admin' AND target_user_id = "user".id);
+WHERE email = 'REPLACE_WITH_VERIFIED_EMAIL' AND email_verified = 1
+  AND is_active = 1 AND app_role = 'user'
+  AND NOT EXISTS (SELECT 1 FROM "user" WHERE app_role = 'admin');
 ```
 
 Use `npx wrangler d1 execute DB --remote --file <reviewed-sql-file>` for an
@@ -94,20 +118,18 @@ authorized production bootstrap. Review the target database and email first.
 
 Admin-only endpoints include `GET /api/admin/users` (see pagination below),
 `PATCH /api/admin/users/:id/role` with JSON `{"role":"admin"}` or
-`{"role":"user"}`, and `GET /api/admin/role-audit` (latest 100 entries).
-Administrators cannot change their own role. Role changes are audited in the
-same D1 batch as the update. Never expose session tokens or OAuth credentials
-when inspecting these records.
+`{"role":"user"}`. Administrators cannot change their own role. Role changes
+are not retained in a separate audit log. Never expose session tokens or OAuth
+credentials when inspecting user records.
 
 ## Account activation
 
-The same migration, `0003_app_roles.sql`, defaults existing and new accounts to active.
+The `user.is_active` column in `0001_identity.sql` defaults new accounts to active.
 Admin-only `PATCH /api/admin/users/:id/active` accepts `{"isActive":false}`
 or `{"isActive":true}`. Administrators cannot change their own status.
 Deactivation revokes existing sessions; activation allows a fresh sign-in.
-Changes are recorded in `user_status_audit` and can be read through
-`GET /api/admin/status-audit`. The database also rejects new sessions for
-inactive users and revokes sessions on direct deactivation.
+Status changes are not retained in an audit log. The database rejects new
+sessions for inactive users and revokes sessions on direct deactivation.
 
 ## User list pagination
 

@@ -5,8 +5,8 @@ import type { AppRole } from '../../../../shared/app-role';
 import type { D1Database } from '@cloudflare/workers-types';
 import { drizzle } from 'drizzle-orm/d1';
 import { user } from '../../../core/db/auth.schema';
-import { INSERT_ROLE_AUDIT, UPDATE_APP_ROLE } from './app-role.sql';
-import { INSERT_STATUS_AUDIT, UPDATE_USER_STATUS } from './user-status.sql';
+import { UPDATE_APP_ROLE } from './app-role.sql';
+import { UPDATE_USER_STATUS } from './user-status.sql';
 
 import type { UserFilters } from '../application/user-queries.service';
 
@@ -42,14 +42,11 @@ export async function findAppUser(database: D1Database, id: string) {
 }
 
 export async function changeAppRole(database: D1Database, actorId: string, targetId: string, role: AppRole) {
-  const auditId = crypto.randomUUID();
   const now = Date.now();
-  // D1 batch runs transactionally. Recheck the actor's role in the write itself.
-  const results = await database.batch([
-    database.prepare(INSERT_ROLE_AUDIT).bind(auditId, role, now, targetId, actorId, role),
-    database.prepare(UPDATE_APP_ROLE).bind(role, now, targetId, auditId),
-  ]);
-  return results[1].meta.changes === 1;
+  const result = await database.prepare(UPDATE_APP_ROLE)
+    .bind(role, now, targetId, role, actorId, actorId)
+    .run();
+  return result.meta.changes === 1;
 }
 
 export async function getUserSummary(database: D1Database): Promise<Summary> {
@@ -63,14 +60,11 @@ export async function getUserSummary(database: D1Database): Promise<Summary> {
 }
 
 export async function changeUserStatus(database: D1Database, actorId: string, targetId: string, isActive: boolean) {
-  const auditId = crypto.randomUUID();
   const now = Date.now();
   const value = isActive ? 1 : 0;
-  const results = await database.batch([
-    database.prepare(INSERT_STATUS_AUDIT).bind(auditId, value, now, targetId, actorId, value),
-    // The database trigger revokes sessions on deactivation in this transaction.
-    database.prepare(UPDATE_USER_STATUS).bind(value, now, targetId, auditId),
-  ]);
-  return results[1].meta.changes === 1;
+  const result = await database.prepare(UPDATE_USER_STATUS)
+    .bind(value, now, targetId, value, actorId, actorId)
+    .run();
+  return result.meta.changes === 1;
 }
 

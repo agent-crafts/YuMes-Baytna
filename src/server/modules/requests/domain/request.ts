@@ -40,7 +40,6 @@ export function normalizeInput(raw: unknown) {
       'kg',
       'g',
       'liter',
-      'ml',
       'pack',
       'tray',
       'box',

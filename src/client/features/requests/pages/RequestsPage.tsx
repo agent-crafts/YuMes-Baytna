@@ -4,9 +4,9 @@ import { CategorySelector } from '../../../components/CategorySelector';
 import { PAGE_SIZES } from '../../../../shared/pagination';
 import { catalogApi } from '../../request-categories/api/catalog-api';
 import type { RequestCategory } from '../../../../shared/contracts/request-categories';
-import { units } from '../request-copy';
+import { formatRequestCategoryPath, units } from '../request-copy';
 import '../../families/family.css';
-import { ClipboardList, Plus, Search } from 'lucide-react';
+import { Plus, Search, ShoppingCart } from 'lucide-react';
 import type { FamilyRequest } from '../../../../shared/contracts/requests';
 import { requestApi } from '../api/request-api';
 import { RequestForm, type RequestFormSubmission } from '../components/RequestForm';
@@ -89,9 +89,6 @@ export function EntityRequests({
     { key: 'open', label: t('New', 'جديد') },
     { key: 'purchased', label: t('Purchased', 'تم الشراء') },
   ] as const;
-  const categoryNames = new Map(
-    categories.map((category) => [category.id, category.name] as const),
-  );
   const searchToggleLabel = filtersOpen
     ? t('Hide search', 'إخفاء البحث')
     : t('Show search', 'إظهار البحث');
@@ -138,15 +135,15 @@ export function EntityRequests({
       key: 'quantity',
       header: t('Quantity', 'الكمية'),
       cell: (item) => {
-        const categoryName = categoryNames.get(item.categoryId);
+        const categoryLabel = formatRequestCategoryPath(item.categoryPath, item.categoryName);
         return (
           <div className="request-quantity-meta">
             <span className="family-role request-quantity-badge">
               {item.quantity}{' '}
               {units.find((unit) => unit[0] === item.unit)?.[locale === 'ar' ? 2 : 1] ?? item.unit}
             </span>
-            {categoryName && (
-              <span className="family-role request-category-badge">{categoryName}</span>
+            {categoryLabel && (
+              <span className="family-role request-category-badge">{categoryLabel}</span>
             )}
           </div>
         );
@@ -167,7 +164,6 @@ export function EntityRequests({
       cell: (item) => (
         <RequestCard
           {...{ item, currentUserId, locale, busy, t }}
-          categoryName={categoryNames.get(item.categoryId)}
           onAction={() => setPurchasing(item)}
           onEdit={() => setEditing(item)}
           onConfirmDelete={() => setDeleting(item)}
@@ -202,7 +198,7 @@ export function EntityRequests({
             onClick={() => setEditing(null)}
           >
             <span className="add-action-icon" aria-hidden="true">
-              <ClipboardList size={18} />
+              <ShoppingCart size={18} />
               <Plus size={11} className="add-action-icon-plus" />
             </span>
             <span className="family-action-label">{t('New request', 'طلب جديد')}</span>
@@ -257,9 +253,14 @@ export function EntityRequests({
           <p className="family-error" role="alert">
             {error === 'conflict'
               ? t('Request changed. Try again.', 'تم تغيير الطلب. حاول مجدداً.')
-              : error === 'load'
-                ? t('Unable to load requests.', 'تعذر تحميل الطلبات.')
-                : t('Request operation failed.', 'تعذر تنفيذ العملية.')}
+              : error === 'quantity_limit'
+                ? t(
+                    'A combined quantity cannot exceed 999,999. Reduce the cart quantity and try again.',
+                    'لا يمكن أن تتجاوز الكمية الإجمالية 999,999. قلّل كمية السلة وحاول مرة أخرى.',
+                  )
+                : error === 'load'
+                  ? t('Unable to load requests.', 'تعذر تحميل الطلبات.')
+                  : t('Request operation failed.', 'تعذر تنفيذ العملية.')}
           </p>
         )}
         <ResponsiveTable

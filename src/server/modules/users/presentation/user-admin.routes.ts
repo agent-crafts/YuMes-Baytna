@@ -47,8 +47,6 @@ appAdminRoutes.patch('/users/:id/role', requireUserWriteRequest, async (c) => {
   return c.json<ChangeUserRoleResponse>(result.value);
 });
 
-appAdminRoutes.get('/role-audit', async (c) => c.json({ entries: await dependencies.queries(c.env.DB).roleAudit() }));
-
 appAdminRoutes.patch('/users/:id/active', requireUserWriteRequest, async (c) => {
   const body: unknown = await c.req.json().catch(() => null);
   const isActive = body && typeof body === 'object' && 'isActive' in body ? body.isActive : undefined;
@@ -63,8 +61,6 @@ appAdminRoutes.patch('/users/:id/active', requireUserWriteRequest, async (c) => 
   }
   return c.json<ChangeUserStatusResponse>(result.value);
 });
-
-appAdminRoutes.get('/status-audit', async (c) => c.json({ entries: await dependencies.queries(c.env.DB).statusAudit() }));
 
 return appAdminRoutes;
 }

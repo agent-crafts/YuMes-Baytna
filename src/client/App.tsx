@@ -1,27 +1,23 @@
-import { useEffect, useState } from "react";
-import { Route, Routes, Link, useLocation } from "react-router-dom";
-import { Menu } from "lucide-react";
+import { useEffect, useState } from 'react';
+import { Route, Routes, Link, useLocation } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 
-import { AvatarMenu, type AccountProfile } from "./components/AvatarMenu";
-import { CatalogPage } from "./features/request-categories";
-import { RequestsPage, QuickRequestDialog } from "./features/requests";
-import { FamilyPage } from "./pages/family/FamilyPage";
-import { useFamilyWorkspace } from "./families/useFamilyWorkspace";
-import { LoadingIndicator } from "./components/LoadingIndicator";
-import { SettingsPage } from "./pages/settings/SettingsPage";
-import { ProfilePage } from "./pages/profile/ProfilePage";
-import { Sidebar } from "./components/Sidebar";
-import { MobileBottomNav } from "./components/MobileBottomNav";
-import { MobileHeader } from "./components/MobileHeader";
-import { messages, type Locale } from "./i18n";
-import { routes } from "./routes";
-import { EmptyState, Metric } from "./components/ui";
-import {
-  AdminUsersPage,
-  userProfileApi,
-  type UserProfile,
-} from "./features/users";
-import { isAppRole, type AppRole } from "../shared/app-role";
+import { AvatarMenu, type AccountProfile } from './components/AvatarMenu';
+import { AdminCategoriesPage, CatalogPage } from './features/request-categories';
+import { RequestsPage, QuickRequestDialog } from './features/requests';
+import { FamilyPage } from './pages/family/FamilyPage';
+import { useFamilyWorkspace } from './families/useFamilyWorkspace';
+import { LoadingIndicator } from './components/LoadingIndicator';
+import { SettingsPage } from './pages/settings/SettingsPage';
+import { ProfilePage } from './pages/profile/ProfilePage';
+import { Sidebar } from './components/Sidebar';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileHeader } from './components/MobileHeader';
+import { messages, type Locale } from './i18n';
+import { routes } from './routes';
+import { EmptyState, Metric } from './components/ui';
+import { AdminUsersPage, userProfileApi, type UserProfile } from './features/users';
+import { isAppRole, type AppRole } from '../shared/app-role';
 
 export function App({
   locale,
@@ -35,19 +31,22 @@ export function App({
   onSignOut: () => Promise<void>;
 }) {
   const [viewer, setViewer] = useState<
-    {
-      id: string;
-      appRole: AppRole;
-      displayName: string | null;
-      phone: string | null;
-    } | null | undefined
+    | {
+        id: string;
+        appRole: AppRole;
+        displayName: string | null;
+        phone: string | null;
+      }
+    | null
+    | undefined
   >(undefined);
   useEffect(() => {
     const controller = new AbortController();
     setViewer(undefined);
-    userProfileApi.current(controller.signal)
+    userProfileApi
+      .current(controller.signal)
       .then(({ user: account }) => {
-        if (!isAppRole(account.appRole)) throw new Error("Invalid app role");
+        if (!isAppRole(account.appRole)) throw new Error('Invalid app role');
         if (!controller.signal.aborted)
           setViewer({
             id: account.id,
@@ -73,7 +72,7 @@ export function App({
   const [expanded, setExpanded] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      return localStorage.getItem("baytna.sidebar.collapsed") === "true";
+      return localStorage.getItem('baytna.sidebar.collapsed') === 'true';
     } catch {
       return false;
     }
@@ -81,29 +80,31 @@ export function App({
 
   useEffect(() => {
     try {
-      localStorage.setItem("baytna.sidebar.collapsed", String(collapsed));
+      localStorage.setItem('baytna.sidebar.collapsed', String(collapsed));
     } catch {}
   }, [collapsed]);
 
   const location = useLocation();
   const t = messages[locale];
   const accountLabel =
-    location.pathname === "/admin/users"
-      ? locale === "ar"
-        ? "إدارة المستخدمين"
-        : "User management"
-      : location.pathname === "/profile"
-        ? locale === "ar"
-          ? "الملف الشخصي"
-          : "Profile"
-        : undefined;
+    location.pathname === '/admin/users'
+      ? locale === 'ar'
+        ? 'إدارة المستخدمين'
+        : 'User management'
+      : location.pathname === '/admin/categories'
+        ? t.sharedCategoryCatalog
+        : location.pathname === '/profile'
+          ? locale === 'ar'
+            ? 'الملف الشخصي'
+            : 'Profile'
+          : undefined;
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
 
     try {
-      localStorage.setItem("baytna.locale", locale);
+      localStorage.setItem('baytna.locale', locale);
     } catch {}
   }, [locale]);
 
@@ -116,12 +117,12 @@ export function App({
   useEffect(() => {
     document.title =
       (accountLabel ?? (current ? t[current.label] : t.notFound)) +
-      " | YuMes " +
-      (locale === "ar" ? "بيتنا" : "Baytna");
+      ' | YuMes ' +
+      (locale === 'ar' ? 'بيتنا' : 'Baytna');
   }, [current, t, locale, accountLabel]);
 
   return (
-    <div className={"app" + (collapsed ? " sidebar-collapsed" : "")}>
+    <div className={'app' + (collapsed ? ' sidebar-collapsed' : '')}>
       <a className="skip" href="#content">
         {t.skip}
       </a>
@@ -129,7 +130,7 @@ export function App({
       <Sidebar
         workspace={familyWorkspace}
         locale={locale}
-        isAppAdmin={viewer?.appRole === "admin"}
+        isAppAdmin={viewer?.appRole === 'admin'}
         collapsed={collapsed}
         onToggle={() => setCollapsed((value) => !value)}
         onNavigate={() => setExpanded(false)}
@@ -138,7 +139,7 @@ export function App({
       <div className="shell">
         <MobileHeader
           workspace={familyWorkspace}
-          isAppAdmin={viewer?.appRole === "admin"}
+          isAppAdmin={viewer?.appRole === 'admin'}
           locale={locale}
           accountMenu={
             <AvatarMenu
@@ -181,19 +182,27 @@ export function App({
               path="/admin/users"
               element={
                 viewer === undefined ? (
-                  <p role="status">
-                    {locale === "ar" ? "جاري التحميل…" : "Loading…"}
-                  </p>
-                ) : viewer?.appRole === "admin" ? (
+                  <p role="status">{locale === 'ar' ? 'جاري التحميل…' : 'Loading…'}</p>
+                ) : viewer?.appRole === 'admin' ? (
                   <AdminUsersPage
                     locale={locale}
                     currentUserId={viewer.id}
                     subtitle={t.userManagementSubtitle}
                   />
                 ) : (
-                  <p role="alert">
-                    {locale === "ar" ? "غير مصرح بالوصول." : "Access denied."}
-                  </p>
+                  <p role="alert">{locale === 'ar' ? 'غير مصرح بالوصول.' : 'Access denied.'}</p>
+                )
+              }
+            />
+            <Route
+              path="/admin/categories"
+              element={
+                viewer === undefined ? (
+                  <LoadingIndicator locale={locale} />
+                ) : viewer?.appRole === 'admin' ? (
+                  <AdminCategoriesPage locale={locale} subtitle={t.sharedCategoryCatalogSubtitle} />
+                ) : (
+                  <p role="alert">{locale === 'ar' ? 'غير مصرح بالوصول.' : 'Access denied.'}</p>
                 )
               }
             />
@@ -216,9 +225,7 @@ export function App({
                   locale={locale}
                   subtitle={t.profileSubtitle}
                   onProfileUpdated={(profile: UserProfile) => {
-                    setViewer((current) =>
-                      current ? { ...current, ...profile } : current,
-                    );
+                    setViewer((current) => (current ? { ...current, ...profile } : current));
                   }}
                 />
               }
@@ -238,9 +245,9 @@ export function App({
                   />
                 ) : (
                   <p role="alert">
-                    {locale === "ar"
-                      ? "تعذر تحميل الحساب. أعد تحميل الصفحة."
-                      : "Unable to load your account. Refresh the page."}
+                    {locale === 'ar'
+                      ? 'تعذر تحميل الحساب. أعد تحميل الصفحة.'
+                      : 'Unable to load your account. Refresh the page.'}
                   </p>
                 )
               }
@@ -252,19 +259,15 @@ export function App({
                   <LoadingIndicator locale={locale} />
                 ) : viewer && familyWorkspace.selected ? (
                   <CatalogPage
-                    key={viewer.id + ":" + familyWorkspace.selected.id}
+                    key={viewer.id + ':' + familyWorkspace.selected.id}
                     familyId={familyWorkspace.selected.id}
-                    responsible={
-                      familyWorkspace.selected.role === "responsible"
-                    }
+                    responsible={familyWorkspace.selected.role === 'responsible'}
                     locale={locale}
                     subtitle={t.requestCatalogSubtitle}
                   />
                 ) : (
                   <p role="status">
-                    {locale === "ar"
-                      ? "اختر بيتاً أولاً."
-                      : "Select a home first."}{" "}
+                    {locale === 'ar' ? 'اختر بيتاً أولاً.' : 'Select a home first.'}{' '}
                     <Link to="/family">{t.myFamilies}</Link>
                   </p>
                 )
@@ -273,12 +276,11 @@ export function App({
             <Route
               path="/requests"
               element={
-                viewer === undefined ||
-                (viewer && familyWorkspace.loading) ? (
+                viewer === undefined || (viewer && familyWorkspace.loading) ? (
                   <LoadingIndicator locale={locale} />
                 ) : viewer && familyWorkspace.selected ? (
                   <RequestsPage
-                    key={viewer.id + ":" + familyWorkspace.selected.id}
+                    key={viewer.id + ':' + familyWorkspace.selected.id}
                     familyId={familyWorkspace.selected.id}
                     currentUserId={viewer.id}
                     locale={locale}
@@ -287,9 +289,7 @@ export function App({
                   />
                 ) : (
                   <p role="status">
-                    {locale === "ar"
-                      ? "اختر بيتاً أولاً."
-                      : "Select a home first."}{" "}
+                    {locale === 'ar' ? 'اختر بيتاً أولاً.' : 'Select a home first.'}{' '}
                     <Link to="/family">{t.myFamilies}</Link>
                   </p>
                 )
@@ -311,17 +311,12 @@ export function App({
                   </section>
 
                   <div className="metrics">
-                    {[t.requests, t.expenses, t.payments, t.balance].map(
-                      (label) => (
-                        <Metric key={label} label={label} />
-                      ),
-                    )}
+                    {[t.requests, t.expenses, t.payments, t.balance].map((label) => (
+                      <Metric key={label} label={label} />
+                    ))}
                   </div>
 
-                  <EmptyState
-                    title={t.activity}
-                    description={t.activityDescription}
-                  />
+                  <EmptyState title={t.activity} description={t.activityDescription} />
                 </>
               }
             />
@@ -329,9 +324,11 @@ export function App({
             {routes
               .filter(
                 (route) =>
-                  route.path !== "/" &&
-                  route.path !== "/settings" &&
-                  route.path !== "/family" && route.path !== "/requests" && route.path !== "/request-catalog",
+                  route.path !== '/' &&
+                  route.path !== '/settings' &&
+                  route.path !== '/family' &&
+                  route.path !== '/requests' &&
+                  route.path !== '/request-catalog',
               )
               .map((route) => (
                 <Route
@@ -361,11 +358,27 @@ export function App({
           </Routes>
         </main>
 
-        <MobileBottomNav locale={locale} canCreateRequest={!!viewer && !!familyWorkspace.selected && !familyWorkspace.loading && !familyWorkspace.failed} onNewRequest={() => setQuickFamilyId(familyWorkspace.selected?.id ?? null)} />
+        <MobileBottomNav
+          locale={locale}
+          canCreateRequest={
+            !!viewer &&
+            !!familyWorkspace.selected &&
+            !familyWorkspace.loading &&
+            !familyWorkspace.failed
+          }
+          onNewRequest={() => setQuickFamilyId(familyWorkspace.selected?.id ?? null)}
+        />
         {viewer && quickFamilyId && quickFamilyId === familyWorkspace.selected?.id && (
-          <QuickRequestDialog key={viewer.id + ":" + quickFamilyId} familyId={quickFamilyId} locale={locale}
+          <QuickRequestDialog
+            key={viewer.id + ':' + quickFamilyId}
+            familyId={quickFamilyId}
+            locale={locale}
             onClose={() => setQuickFamilyId(null)}
-            onSaved={() => { setQuickFamilyId(null); setRequestRevision(value => value + 1); }} />
+            onSaved={() => {
+              setQuickFamilyId(null);
+              setRequestRevision((value) => value + 1);
+            }}
+          />
         )}
       </div>
     </div>

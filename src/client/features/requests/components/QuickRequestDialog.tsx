@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '../../../i18n';
-import { requestApi } from '../api/request-api';
+import { requestApi, RequestApiError } from '../api/request-api';
 import { RequestForm, type RequestFormSubmission } from './RequestForm';
 import '../../families/family.css';
 import '../requests.css';
@@ -39,8 +39,17 @@ export function QuickRequestDialog({
     try {
       await requestApi.createMany(familyId, { requests: submission.inputs });
       if (active.current) onSaved();
-    } catch {
-      if (active.current) setError(t('Unable to save requests.', 'تعذر حفظ الطلبات.'));
+    } catch (failure) {
+      if (active.current) {
+        setError(
+          failure instanceof RequestApiError && failure.code === 'quantity_limit'
+            ? t(
+                'A combined quantity cannot exceed 999,999. Reduce the cart quantity and try again.',
+                'لا يمكن أن تتجاوز الكمية الإجمالية 999,999. قلّل كمية السلة وحاول مرة أخرى.',
+              )
+            : t('Unable to save requests.', 'تعذر حفظ الطلبات.'),
+        );
+      }
     } finally {
       lock.current = false;
       if (active.current) setBusy(false);

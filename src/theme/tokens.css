@@ -18,6 +18,14 @@
   --color-text-muted: var(--palette-muted);
   --color-border: var(--palette-line);
   --color-primary: var(--palette-green);
+  --color-category-groceries: #2e7d5b;
+  --color-category-spices: #a35d13;
+  --color-category-meat-poultry: #b03a34;
+  --color-category-cleaning: #326ab0;
+  --color-category-bakery: #9a6527;
+  --color-category-fish: #247b83;
+  --color-category-produce: #45823f;
+  --color-category-packaging: #7046a3;
   --color-action: var(--palette-button);
   --color-brand-background: var(--palette-dark);
   --color-brand-mark: var(--palette-lime);
@@ -159,6 +167,14 @@
   --color-text-muted: #b2c3b7;
   --color-border: #3b5043;
   --color-primary: #a9d78b;
+  --color-category-groceries: #8ed6b4;
+  --color-category-spices: #e5b25f;
+  --color-category-meat-poultry: #f09a91;
+  --color-category-cleaning: #91bfff;
+  --color-category-bakery: #edc184;
+  --color-category-fish: #80d5d8;
+  --color-category-produce: #a5d781;
+  --color-category-packaging: #c0a0eb;
   --color-action: #315c42;
   --color-header: #1c2c23;
   --color-hero: #193b2a;
@@ -169,7 +185,9 @@
 
 :root {
   --color-request-new: #326ab0;
+  --color-warning: #8a5a00;
 }
 :root[data-theme="dark"] {
   --color-request-new: #91bfff;
+  --color-warning: #f0c36d;
 }

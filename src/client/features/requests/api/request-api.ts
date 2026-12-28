@@ -7,9 +7,11 @@ import type {
 } from '../../../../shared/contracts/requests';
 export class RequestApiError extends Error {
   readonly status: number;
-  constructor(status: number) {
+  readonly code: string | null;
+  constructor(status: number, code: string | null = null) {
     super('Request failed: ' + status);
     this.status = status;
+    this.code = code;
   }
 }
 async function send<T>(
@@ -31,7 +33,14 @@ async function send<T>(
         : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }),
     },
   );
-  if (!response.ok) throw new RequestApiError(response.status);
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    const code =
+      body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
+        ? body.error
+        : null;
+    throw new RequestApiError(response.status, code);
+  }
   return response.json() as Promise<T>;
 }
 const id = (value: string) => '/' + encodeURIComponent(value);

@@ -17,16 +17,12 @@ export function createRequestService(repository: RequestRepository) {
     async create(familyId: string, actorId: string, raw: unknown) {
       const input = normalizeInput(raw);
       if (!input) return 'invalid_request' as const;
-      return (await repository.create(familyId, actorId, input))
-        ? ('ok' as const)
-        : ('forbidden' as const);
+      return repository.create(familyId, actorId, input);
     },
     async createMany(familyId: string, actorId: string, raw: unknown) {
       const inputs = normalizeInputs(raw);
       if (!inputs) return 'invalid_request' as const;
-      return (await repository.createMany(familyId, actorId, inputs))
-        ? ('ok' as const)
-        : ('forbidden' as const);
+      return repository.createMany(familyId, actorId, inputs);
     },
     async transition(
       familyId: string,

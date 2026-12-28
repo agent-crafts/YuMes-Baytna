@@ -1,9 +1,26 @@
 import type { Env } from '../../../env';
-import type { FamilyRequest, RequestPageResponse } from '../../../../shared/contracts/requests';
+import type {
+  FamilyRequest,
+  RequestInput,
+  RequestPageResponse,
+} from '../../../../shared/contracts/requests';
 import type { RequestRepository } from '../application/request.repository';
-import { resolvePagination, type Pagination } from '../../../../shared/pagination';
-import * as sql from './request.sql';
+import { resolvePagination, type Pagination } from '../../../../shared/pagination.ts';
+import * as sql from './request.sql.ts';
 export function createD1RequestRepository(env: Env): RequestRepository {
+  async function writeResult(
+    changes: number,
+    familyId: string,
+    actorId: string,
+    inputs: RequestInput[],
+  ) {
+    if (changes === inputs.length) return 'ok' as const;
+    const overflow = await env.DB.prepare(sql.REQUEST_QUANTITY_OVERFLOW)
+      .bind(JSON.stringify(inputs), familyId, familyId, actorId)
+      .first();
+    return overflow ? ('quantity_limit' as const) : ('forbidden' as const);
+  }
+
   return {
     async list(familyId, actorId, status, categoryId) {
       return (
@@ -45,6 +62,7 @@ export function createD1RequestRepository(env: Env): RequestRepository {
     async create(familyId, actorId, input) {
       const result = await env.DB.prepare(sql.CREATE_LINKED_REQUEST)
         .bind(
+          familyId,
           crypto.randomUUID(),
           actorId,
           input.quantity,
@@ -55,7 +73,7 @@ export function createD1RequestRepository(env: Env): RequestRepository {
           actorId,
         )
         .run();
-      return result.meta.changes === 1;
+      return writeResult(result.meta.changes, familyId, actorId, [input]);
     },
     async createMany(familyId, actorId, inputs) {
       const requested = inputs.map((input) => ({
@@ -65,9 +83,17 @@ export function createD1RequestRepository(env: Env): RequestRepository {
         unit: input.unit,
       }));
       const result = await env.DB.prepare(sql.CREATE_LINKED_REQUESTS)
-        .bind(JSON.stringify(requested), familyId, actorId, familyId, actorId)
+        .bind(
+          JSON.stringify(requested),
+          familyId,
+          familyId,
+          actorId,
+          familyId,
+          actorId,
+          familyId,
+        )
         .run();
-      return result.meta.changes === inputs.length;
+      return writeResult(result.meta.changes, familyId, actorId, inputs);
     },
     async transition(familyId, actorId, id, action, input) {
       const scope = [id, familyId, familyId, actorId];
@@ -78,14 +104,25 @@ export function createD1RequestRepository(env: Env): RequestRepository {
           case 'edit':
             if (!input) throw new Error('Missing request input');
             return env.DB.prepare(sql.EDIT_LINKED_REQUEST).bind(
+              familyId,
               input.itemId,
               input.itemId,
               familyId,
               input.quantity,
               input.unit,
               input.itemId,
+              input.itemId,
+              input.itemId,
+              familyId,
+              input.itemId,
+              input.itemId,
+              familyId,
+              input.itemId,
+              input.itemId,
+              familyId,
               ...scope,
               actorId,
+              input.itemId,
               input.itemId,
               familyId,
             );

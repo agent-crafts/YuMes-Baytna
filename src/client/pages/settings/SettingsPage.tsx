@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { createAuthClient } from 'better-auth/react';
 import { Download, LogOut, Monitor, Shield, Smartphone, UserRound, Palette, Globe, Sun, Moon, CalendarDays, Coins } from 'lucide-react';
+import { auth } from '../../auth/api/auth.client';
 import { SettingsSelect, CountryFlag } from '../../components/SettingsSelect';
 import { SignOutDialog } from '../../components/SignOutDialog';
 import { Link } from 'react-router-dom';
@@ -10,7 +10,6 @@ import { updatePreferences, usePreferences, type Preferences } from '../../theme
 import type { Locale } from '../../i18n';
 import './settings.css';
 
-const auth = createAuthClient();
 type SessionRow = { id: string; createdAt: string | Date; userAgent?: string | null };
 
 export function SettingsPage({ locale, setLocale, onSignOut, subtitle }: {
@@ -35,10 +34,9 @@ export function SettingsPage({ locale, setLocale, onSignOut, subtitle }: {
   async function loadSessions() {
     setSessionsFailed(false);
     try {
-      const [list, current] = await Promise.all([auth.listSessions(), auth.getSession()]);
-      if (list.error || current.error || !list.data || !current.data) throw new Error('Session request failed');
-      setSessions(list.data.map(({ id, createdAt, userAgent }) => ({ id, createdAt, userAgent })));
-      setCurrentId(current.data.session.id);
+      const result = await auth.listSessions();
+      setSessions(result.sessions);
+      setCurrentId(result.currentSessionId);
     } catch {
       setSessionsFailed(true);
     }
@@ -50,8 +48,7 @@ export function SettingsPage({ locale, setLocale, onSignOut, subtitle }: {
     if (busy || !window.confirm(ar ? 'إنهاء جميع الجلسات الأخرى؟' : 'End all other sessions?')) return;
     setBusy(true);
     try {
-      const result = await auth.revokeOtherSessions();
-      if (result.error) throw new Error('Revoke failed');
+      await auth.revokeOtherSessions();
       await loadSessions();
       setNotice(ar ? 'تم إنهاء الجلسات الأخرى.' : 'Other sessions ended.');
     } catch {

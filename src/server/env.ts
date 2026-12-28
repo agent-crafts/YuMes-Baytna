@@ -3,8 +3,7 @@ import type { D1Database } from '@cloudflare/workers-types';
 
 export interface Env {
   DB: D1Database;
-  BETTER_AUTH_SECRET: string;
-  BETTER_AUTH_URL: string;
+  APP_ORIGIN: string;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
 }
@@ -18,6 +17,15 @@ export type AppEnv = {
 };
 
 export function isAuthConfigured(env: Env) {
-  return Boolean(env.DB && env.BETTER_AUTH_SECRET && env.BETTER_AUTH_URL &&
-    env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+  if (!env.DB || !env.APP_ORIGIN || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return false;
+  }
+
+  try {
+    const origin = new URL(env.APP_ORIGIN);
+    return (origin.protocol === 'https:' || origin.protocol === 'http:') &&
+      origin.pathname === '/' && !origin.search && !origin.hash;
+  } catch {
+    return false;
+  }
 }

@@ -53,6 +53,7 @@ export function createRequestRoutes(deps: {
       .create(c.get('tenant').familyId, c.get('user').id, await input(c.req.raw));
     if (result === 'invalid_request') return c.json({ error: result }, 400);
     if (result === 'forbidden') return c.json({ error: result }, 403);
+    if (result === 'quantity_limit') return c.json({ error: result }, 409);
     return c.json({ created: true }, 201);
   });
   routes.post(base + '/batch', deps.authenticate, requireWriteRequest, deps.tenant, async (c) => {
@@ -61,6 +62,7 @@ export function createRequestRoutes(deps: {
       .createMany(c.get('tenant').familyId, c.get('user').id, await input(c.req.raw));
     if (result === 'invalid_request') return c.json({ error: result }, 400);
     if (result === 'forbidden') return c.json({ error: result }, 403);
+    if (result === 'quantity_limit') return c.json({ error: result }, 409);
     return c.json({ created: true }, 201);
   });
   const mutate =

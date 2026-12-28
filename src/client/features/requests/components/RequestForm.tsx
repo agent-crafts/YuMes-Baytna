@@ -5,11 +5,11 @@ import { CatalogDialog, catalogApi } from '../../request-categories';
 import { CategorySelector } from '../../../components/CategorySelector';
 import type { RequestCategory } from '../../../../shared/contracts/request-categories';
 import type { RequestItem } from '../../../../shared/contracts/request-items';
+import { requestApi } from '../api/request-api';
 import { units } from '../request-copy';
 import type { Locale } from '../../../i18n';
 
 type CartItem = Omit<RequestInput, 'quantity'> & { quantity: string };
-type RequestStep = 'items' | 'cart';
 export type RequestFormSubmission =
   | { type: 'create'; inputs: RequestInput[] }
   | { type: 'edit'; input: RequestInput };
@@ -41,7 +41,10 @@ export function RequestForm({
   const [itemId, setItemId] = useState(item?.itemId ?? '');
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [requestStep, setRequestStep] = useState<RequestStep>('items');
+  const [existingRequests, setExistingRequests] = useState<FamilyRequest[]>([]);
+  const [checkingExisting, setCheckingExisting] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [existingRequestsRevision, setExistingRequestsRevision] = useState(0);
   const [categoryLoading, setCategoryLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -55,53 +58,104 @@ export function RequestForm({
       value.categoryId === categoryId &&
       value.title.toLocaleLowerCase(locale).includes(search.trim().toLocaleLowerCase(locale)),
   );
+  const selectedCart = cart.filter((entry) => {
+    const quantity = Number(entry.quantity);
+    return Number.isFinite(quantity) && quantity > 0;
+  });
+  const cartQuantityTotal = selectedCart.reduce(
+    (total, entry) => total + Number(entry.quantity),
+    0,
+  );
+  const formattedCartQuantity = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 6,
+  }).format(cartQuantityTotal);
   const validCart =
-    cart.length > 0 &&
-    cart.every((value) => {
+    selectedCart.length > 0 &&
+    selectedCart.every((value) => {
       const quantity = Number(value.quantity);
       return Number.isFinite(quantity) && quantity > 0 && quantity <= 999999;
     });
+  const quantityLimitExceeded = selectedCart.some((entry) => {
+    const currentQuantity = existingRequests
+      .filter((request) => request.itemId === entry.itemId && request.unit === entry.unit)
+      .reduce((total, request) => total + request.quantity, 0);
+    return currentQuantity + Number(entry.quantity) > 999999;
+  });
+  function updateCartItem(value: RequestItem, update: Partial<CartItem>) {
+    setCart((previous) => {
+      const existing = previous.find((entry) => entry.itemId === value.id);
+      const nextEntry: CartItem = {
+        itemId: value.id,
+        title: value.title,
+        quantity: update.quantity ?? existing?.quantity ?? '0',
+        unit: update.unit ?? existing?.unit ?? value.defaultUnit,
+      };
+      if (existing) {
+        return previous.map((entry) => (entry.itemId === value.id ? nextEntry : entry));
+      }
+      return [...previous, nextEntry];
+    });
+  }
   function addToCart(value: RequestItem) {
     setCart((previous) => {
       const existing = previous.find((entry) => entry.itemId === value.id);
+      const current = Number(existing?.quantity ?? 0);
+      const quantity = Number.isFinite(current) ? current : 0;
+      const nextEntry: CartItem = {
+        itemId: value.id,
+        title: value.title,
+        quantity: String(Math.min(quantity + 1, 999999)),
+        unit: existing?.unit ?? value.defaultUnit,
+      };
       if (existing) {
-        return previous.map((entry) =>
-          entry.itemId === value.id
-            ? { ...entry, quantity: String(Math.min(Number(entry.quantity) + 1, 999999)) }
-            : entry,
-        );
+        return previous.map((entry) => (entry.itemId === value.id ? nextEntry : entry));
       }
-      return [
-        ...previous,
-        {
-          itemId: value.id,
-          title: value.title,
-          quantity: '1',
-          unit: value.defaultUnit,
-        },
-      ];
+      return [...previous, nextEntry];
     });
   }
-  function updateCart(itemId: string, update: Partial<CartItem>) {
-    setCart((previous) =>
-      previous.map((entry) => (entry.itemId === itemId ? { ...entry, ...update } : entry)),
-    );
+  function adjustCartQuantity(value: RequestItem, step: -1 | 1) {
+    setCart((previous) => {
+      const existing = previous.find((entry) => entry.itemId === value.id);
+      const current = Number(existing?.quantity ?? 0);
+      const quantity = Number.isFinite(current) ? current : 0;
+      const nextEntry: CartItem = {
+        itemId: value.id,
+        title: value.title,
+        quantity: String(Math.min(999999, Math.max(0, quantity + step))),
+        unit: existing?.unit ?? value.defaultUnit,
+      };
+      if (existing) {
+        return previous.map((entry) => (entry.itemId === value.id ? nextEntry : entry));
+      }
+      return [...previous, nextEntry];
+    });
   }
-  function adjustCartQuantity(itemId: string, step: -1 | 1) {
-    setCart((previous) =>
-      previous.map((entry) => {
-        if (entry.itemId !== itemId) return entry;
-
-        const current = Number(entry.quantity);
-        const quantity = Number.isFinite(current) ? current : 0;
-
-        return {
-          ...entry,
-          quantity: String(Math.min(999999, Math.max(1, quantity + step))),
-        };
-      }),
-    );
+  function removeCartItem(itemId: string) {
+    setCart((previous) => previous.filter((entry) => entry.itemId !== itemId));
   }
+  useEffect(() => {
+    if (item) return;
+    const controller = new AbortController();
+    let active = true;
+    setCheckingExisting(true);
+    setCheckFailed(false);
+    setExistingRequests([]);
+    void requestApi
+      .list(familyId, 'open', controller.signal)
+      .then((result) => {
+        if (active) setExistingRequests(result.requests);
+      })
+      .catch(() => {
+        if (active) setCheckFailed(true);
+      })
+      .finally(() => {
+        if (active) setCheckingExisting(false);
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [familyId, item, existingRequestsRevision]);
   useEffect(() => {
     const controller = new AbortController();
     setCategoryLoading(true);
@@ -207,16 +261,7 @@ export function RequestForm({
   }
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || creating || newItem) return;
-    if (!item) {
-      const submitter =
-        event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
-      if (
-        requestStep !== 'cart' ||
-        submitter?.getAttribute('data-request-action') !== 'save'
-      )
-        return;
-    }
+    if (busy || creating || newItem || checkingExisting || checkFailed) return;
     if (item) {
       if (selected && !loading && !failed && Number(quantity) > 0 && Number(quantity) <= 999999) {
         onSave({
@@ -224,10 +269,10 @@ export function RequestForm({
           input: { itemId: selected.id, title: selected.title, quantity: Number(quantity), unit },
         });
       }
-    } else if (validCart) {
+    } else if (validCart && !quantityLimitExceeded) {
       onSave({
         type: 'create',
-        inputs: cart.map((value) => ({ ...value, quantity: Number(value.quantity) })),
+        inputs: selectedCart.map((value) => ({ ...value, quantity: Number(value.quantity) })),
       });
     }
   }
@@ -242,51 +287,29 @@ export function RequestForm({
         aria-labelledby={id}
         onCancel={(e) => {
           e.preventDefault();
-          if (!busy && !creating) onClose();
+          if (!busy && !creating && !checkingExisting) onClose();
         }}
       >
         <form className="family-dialog-form" onSubmit={submit}>
           <header className="request-dialog-heading">
             <h2 id={id}>
-              {item ? t('Edit request', 'تعديل الطلب') : t('New request', 'طلب جديد')}
+              {item ? t('Edit request', 'تعديل الطلب') : t('Request cart', 'سلة الطلبات')}
             </h2>
             {!item && (
-              <div
-                className="request-step-navigation"
-                role="group"
-                aria-label={t('Request steps', 'خطوات الطلب')}
+              <output
+                className="request-cart-summary"
+                aria-label={t(
+                  `Total quantity ${formattedCartQuantity}`,
+                  `إجمالي الكميات ${formattedCartQuantity}`,
+                )}
               >
-                <button
-                  type="button"
-                  className="request-step-button"
-                  aria-label={t('Choose items', 'اختيار الأصناف')}
-                  title={t('Choose items', 'اختيار الأصناف')}
-                  aria-pressed={requestStep === 'items'}
-                  disabled={busy || creating}
-                  onClick={() => setRequestStep('items')}
-                >
-                  <Package size={20} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="request-step-button"
-                  aria-label={t(
-                    `Open cart, ${cart.length} items`,
-                    `فتح السلة، ${cart.length} أصناف`,
-                  )}
-                  title={t('Open cart', 'فتح السلة')}
-                  aria-pressed={requestStep === 'cart'}
-                  disabled={busy || creating || cart.length === 0}
-                  onClick={() => setRequestStep('cart')}
-                >
+                <span className="request-cart-summary-icon">
                   <ShoppingCart size={20} aria-hidden="true" />
-                  {cart.length > 0 && (
-                    <span className="request-step-count" aria-hidden="true">
-                      {cart.length}
-                    </span>
-                  )}
-                </button>
-              </div>
+                  <strong className="request-cart-summary-count">
+                    {formattedCartQuantity}
+                  </strong>
+                </span>
+              </output>
             )}
           </header>
           {item ? (
@@ -352,223 +375,127 @@ export function RequestForm({
                   </button>
                 )}
               </div>
-              <div className="request-fields">
-                <label className="family-field">
-                  {t('Quantity', 'الكمية المطلوبة')}
-                  <input
-                    type="number"
-                    min="0.001"
-                    max="999999"
-                    step="any"
-                    required
-                    value={quantity}
-                    disabled={busy}
-                    onChange={(e) => setQuantity(e.target.value)}
+              {selected && !loading && !failed && (
+                <div
+                  className="request-cart request-item-list"
+                  role="group"
+                  aria-label={t('Request item', 'صنف الطلب')}
+                >
+                  <RequestItemRow
+                    item={selected}
+                    entry={{
+                      itemId: selected.id,
+                      title: selected.title,
+                      quantity,
+                      unit,
+                    }}
+                    existingRequests={[]}
+                    locale={locale}
+                    t={t}
+                    disabled={busy || creating}
+                    onQuantityChange={setQuantity}
+                    onUnitChange={setUnit}
+                    onAdjustQuantity={(step) =>
+                      setQuantity((current) => {
+                        const value = Number(current);
+                        const safeValue = Number.isFinite(value) ? value : 0;
+                        return String(Math.min(999999, Math.max(0, safeValue + step)));
+                      })
+                    }
                   />
-                </label>
-                <label className="family-field">
-                  {t('Unit', 'وحدة القياس')}
-                  <select value={unit} disabled={busy} onChange={(e) => setUnit(e.target.value)}>
-                    {units.map(([key, en, ar]) => (
-                      <option key={key} value={key}>
-                        {t(en, ar)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+                </div>
+              )}
             </>
           ) : (
             <>
-              {requestStep === 'items' ? (
-                <>
-                  <div className="family-field">
-                    {categoryLoading ? (
-                      <p>{t('Loading categories...', 'جاري تحميل الأقسام...')}</p>
-                    ) : categories.length > 0 ? (
-                      <CategorySelector
-                        categories={categories}
-                        selectedId={categoryId}
-                        ariaLabel={t('Category', 'القسم')}
-                        disabled={busy || creating}
-                        onSelect={selectCategory}
-                      />
-                    ) : !failed ? (
-                      <p>{t('No categories available', 'لا توجد أقسام متاحة')}</p>
-                    ) : null}
-                  </div>
-                  <div className="request-product-toolbar">
-                    <label className="family-field">
-                      <input
-                        type="search"
-                        aria-label={t('Search items', 'ابحث عن صنف')}
-                        value={search}
-                        disabled={busy || creating || !categoryId}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder={t('Search by item name', 'ابحث باسم الصنف')}
-                      />
-                    </label>
-                    {categoryId && !loading && !failed && !newItem && (
-                      <button
-                        type="button"
-                        className="family-primary request-add-item"
-                        aria-label={t('Create catalog item', 'إضافة صنف للكتالوج')}
-                        title={t('Create catalog item', 'إضافة صنف للكتالوج')}
-                        disabled={busy || creating}
-                        onClick={() => {
-                          setNewItem(true);
-                          setCreateError(false);
-                        }}
-                      >
-                        <span className="add-action-icon" aria-hidden="true">
-                          <Package size={17} />
-                          <Plus size={11} className="add-action-icon-plus" />
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                  <div className="request-items-scroll">
-                    {categoryId && !loading && !failed && !newItem && (
+              <div className="family-field">
+                {categoryLoading ? (
+                  <p>{t('Loading categories...', 'جاري تحميل الأقسام...')}</p>
+                ) : categories.length > 0 ? (
+                  <CategorySelector
+                    categories={categories}
+                    selectedId={categoryId}
+                    ariaLabel={t('Category', 'القسم')}
+                    disabled={busy || creating}
+                    onSelect={selectCategory}
+                  />
+                ) : !failed ? (
+                  <p>{t('No categories available', 'لا توجد أقسام متاحة')}</p>
+                ) : null}
+              </div>
+              <div className="request-product-toolbar">
+                <label className="family-field">
+                  <input
+                    type="search"
+                    aria-label={t('Search items', 'ابحث عن صنف')}
+                    value={search}
+                    disabled={busy || creating || !categoryId}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={t('Search by item name', 'ابحث باسم الصنف')}
+                  />
+                </label>
+              </div>
+              <div className="request-items-scroll">
+                {checkingExisting && (
+                  <p role="status">
+                    {t('Checking open requests...', 'جاري التحقق من الطلبات المفتوحة...')}
+                  </p>
+                )}
+                {categoryId && loading && (
+                  <p role="status">{t('Loading items...', 'جاري تحميل الأصناف...')}</p>
+                )}
+                {categoryId && !loading && !failed && !newItem && (
+                  <>
+                    {visibleItems.length > 0 ? (
                       <div
-                        className="request-product-grid"
+                        className="request-cart request-item-list"
                         role="group"
                         aria-label={t('Items', 'الأصناف')}
                       >
-                        {visibleItems.length > 0 ? (
-                          visibleItems.map((value) => (
-                            <button
+                        {visibleItems.map((value) => {
+                          const entry = cart.find((current) => current.itemId === value.id) ?? {
+                            itemId: value.id,
+                            title: value.title,
+                            quantity: '0',
+                            unit: value.defaultUnit,
+                          };
+
+                          return (
+                            <RequestItemRow
                               key={value.id}
-                              type="button"
-                              className="request-product-card"
-                              aria-pressed={cart.some((entry) => entry.itemId === value.id)}
+                              item={value}
+                              entry={entry}
+                              existingRequests={existingRequests}
+                              locale={locale}
+                              t={t}
                               disabled={busy || creating}
-                              onClick={() => addToCart(value)}
-                            >
-                              <span className="request-product-identity">
-                                <Package
-                                  className="request-product-icon"
-                                  size={20}
-                                  aria-hidden="true"
-                                />
-                                <span className="request-product-title">
-                                  <bdi>{value.title}</bdi>
-                                </span>
-                              </span>
-                              <Plus className="request-product-add" size={18} aria-hidden="true" />
-                            </button>
-                          ))
-                        ) : (
-                          <p className="request-empty-products">
-                            {t('No matching items', 'لا توجد أصناف مطابقة')}
-                          </p>
-                        )}
+                              onQuantityChange={(quantity) =>
+                                updateCartItem(value, { quantity })
+                              }
+                              onUnitChange={(nextUnit) =>
+                                updateCartItem(value, { unit: nextUnit })
+                              }
+                              onAdjustQuantity={(step) => adjustCartQuantity(value, step)}
+                              onRemove={() => removeCartItem(value.id)}
+                            />
+                          );
+                        })}
                       </div>
+                    ) : (
+                      <p className="request-empty-products">
+                        {t('No matching items', 'لا توجد أصناف مطابقة')}
+                      </p>
                     )}
-                  </div>
-                </>
-              ) : (
-                <section
-                  className="request-items-scroll request-cart-review-scroll"
-                  aria-label={t('Selected items', 'الأصناف المختارة')}
-                >
-                  {cart.length > 0 ? (
-                    <div className="request-cart request-cart-review">
-                      <div className="request-cart-heading">
-                        <strong>{t('Cart', 'السلة')}</strong>
-                        <span>
-                          {cart.length} {t('items', 'أصناف')}
-                        </span>
-                      </div>
-                      {cart.map((entry) => {
-                        const quantityValue = Number(entry.quantity);
-                        return (
-                          <div className="request-cart-line" key={entry.itemId}>
-                            <strong className="request-cart-title" title={entry.title}>
-                              <bdi>{entry.title}</bdi>
-                            </strong>
-                            <div className="request-cart-quantity">
-                              <button
-                                type="button"
-                                className="request-cart-step"
-                                aria-label={t(
-                                  `Increase quantity for ${entry.title}`,
-                                  `زيادة كمية ${entry.title}`,
-                                )}
-                                title={t('Increase quantity', 'زيادة الكمية')}
-                                disabled={busy || creating || quantityValue >= 999999}
-                                onClick={() => adjustCartQuantity(entry.itemId, 1)}
-                              >
-                                <Plus size={13} aria-hidden="true" />
-                              </button>
-                              <input
-                                type="number"
-                                min="0.001"
-                                max="999999"
-                                step="any"
-                                required
-                                aria-label={t(`Quantity for ${entry.title}`, `كمية ${entry.title}`)}
-                                value={entry.quantity}
-                                disabled={busy || creating}
-                                onChange={(event) =>
-                                  updateCart(entry.itemId, { quantity: event.target.value })
-                                }
-                              />
-                              <button
-                                type="button"
-                                className="request-cart-step"
-                                aria-label={t(
-                                  `Decrease quantity for ${entry.title}`,
-                                  `تقليل كمية ${entry.title}`,
-                                )}
-                                title={t('Decrease quantity', 'تقليل الكمية')}
-                                disabled={
-                                  busy ||
-                                  creating ||
-                                  !Number.isFinite(quantityValue) ||
-                                  quantityValue <= 1
-                                }
-                                onClick={() => adjustCartQuantity(entry.itemId, -1)}
-                              >
-                                <Minus size={13} aria-hidden="true" />
-                              </button>
-                            </div>
-                            <select
-                              aria-label={t(`Unit for ${entry.title}`, `وحدة ${entry.title}`)}
-                              value={entry.unit}
-                              disabled={busy || creating}
-                              onChange={(event) =>
-                                updateCart(entry.itemId, { unit: event.target.value })
-                              }
-                            >
-                              {units.map(([key, en, ar]) => (
-                                <option key={key} value={key}>
-                                  {t(en, ar)}
-                                </option>
-                              ))}
-                            </select>
-                            <button
-                              type="button"
-                              className="request-cart-remove"
-                              aria-label={t(`Remove ${entry.title}`, `حذف ${entry.title}`)}
-                              disabled={busy || creating}
-                              onClick={() =>
-                                setCart((previous) =>
-                                  previous.filter((value) => value.itemId !== entry.itemId),
-                                )
-                              }
-                            >
-                              <Trash2 size={16} aria-hidden="true" />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="request-empty-products">
-                      {t('No items selected', 'لم يتم اختيار أصناف')}
-                    </p>
+                  </>
+                )}
+              </div>
+              {quantityLimitExceeded && (
+                <p className="family-error" role="alert">
+                  {t(
+                    'A combined quantity cannot exceed 999,999. Reduce the item quantity before saving.',
+                    'لا يمكن أن تتجاوز الكمية الإجمالية 999,999. قلّل كمية الصنف قبل الحفظ.',
                   )}
-                </section>
+                </p>
               )}
             </>
           )}
@@ -585,38 +512,60 @@ export function RequestForm({
               {error}
             </p>
           )}
+          {checkFailed && (
+            <p className="family-error" role="alert">
+              {t(
+                'Unable to check the open requests. Retry before saving.',
+                'تعذر التحقق من الطلبات المفتوحة. أعد المحاولة قبل الحفظ.',
+              )}
+              {' '}
+              <button
+                type="button"
+                disabled={checkingExisting}
+                onClick={() => setExistingRequestsRevision((value) => value + 1)}
+              >
+                {t('Retry', 'إعادة المحاولة')}
+              </button>
+            </p>
+          )}
           <div className="family-dialog-actions">
-            <button type="button" disabled={busy} onClick={onClose}>
+            <button type="button" disabled={busy || creating || checkingExisting} onClick={onClose}>
               {t('Cancel', 'إلغاء')}
             </button>
             {item ? (
               <button
                 className="family-primary"
-                disabled={busy || creating || loading || failed || !selected}
+                disabled={
+                  busy ||
+                  creating ||
+                  loading ||
+                  failed ||
+                  !selected ||
+                  !Number.isFinite(Number(quantity)) ||
+                  Number(quantity) <= 0 ||
+                  Number(quantity) > 999999
+                }
                 type="submit"
               >
                 {t('Save', 'حفظ')}
               </button>
-            ) : requestStep === 'items' ? (
-              <button
-                type="button"
-                className="family-primary"
-                disabled={busy || creating || newItem || !validCart}
-                onClick={(event) => {
-                  event.preventDefault();
-                  setRequestStep('cart');
-                }}
-              >
-                {t('View cart', 'عرض السلة')} ({cart.length})
-              </button>
             ) : (
               <button
                 className="family-primary"
-                data-request-action="save"
-                disabled={busy || creating || newItem || !validCart}
                 type="submit"
+                disabled={
+                  busy ||
+                  creating ||
+                  checkingExisting ||
+                  checkFailed ||
+                  newItem ||
+                  !validCart ||
+                  quantityLimitExceeded
+                }
               >
-                {t('Save requests', 'حفظ الطلبات')}
+                {checkingExisting
+                  ? t('Checking requests...', 'جاري التحقق من الطلبات...')
+                  : t('Save requests', 'حفظ الطلبات')}
               </button>
             )}
           </div>
@@ -633,5 +582,151 @@ export function RequestForm({
         />
       )}
     </>
+  );
+}
+
+function RequestItemRow({
+  item,
+  entry,
+  existingRequests,
+  locale,
+  t,
+  disabled,
+  onQuantityChange,
+  onUnitChange,
+  onAdjustQuantity,
+  onRemove,
+}: {
+  item: RequestItem;
+  entry: CartItem;
+  existingRequests: FamilyRequest[];
+  locale: Locale;
+  t: (en: string, ar: string) => string;
+  disabled: boolean;
+  onQuantityChange: (quantity: string) => void;
+  onUnitChange: (unit: string) => void;
+  onAdjustQuantity: (step: -1 | 1) => void;
+  onRemove?: () => void;
+}) {
+  const quantityValue = Number(entry.quantity);
+  const hasQuantity = Number.isFinite(quantityValue) && quantityValue > 0;
+  const hasChanges = hasQuantity || entry.unit !== item.defaultUnit;
+  const existingByUnit = existingRequests
+    .filter((request) => request.itemId === item.id)
+    .reduce((quantities, request) => {
+      quantities.set(
+        request.unit,
+        (quantities.get(request.unit) ?? 0) + request.quantity,
+      );
+      return quantities;
+    }, new Map<string, number>());
+  const sameUnitQuantity = existingByUnit.get(entry.unit) ?? 0;
+  const formatQuantity = (value: number) =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(value);
+  const formatUnit = (value: string) => {
+    const option = units.find(([key]) => key === value);
+    return option ? t(option[1], option[2]) : value;
+  };
+  const existingUnitSummary = [...existingByUnit.entries()]
+    .map(
+      ([existingUnit, quantity]) =>
+        `${formatQuantity(quantity)} ${formatUnit(existingUnit)}`,
+    )
+    .join(locale === 'ar' ? '، ' : ', ');
+
+  return (
+    <div className="request-cart-line" role="group" aria-label={item.title}>
+      <div className="request-cart-main">
+        <div className="request-cart-copy">
+          <strong className="request-cart-title" title={item.title}>
+            <bdi>{item.title}</bdi>
+          </strong>
+        </div>
+        <div className="request-cart-quantity">
+          <button
+            type="button"
+            className="request-cart-step"
+            aria-label={t(`Increase quantity for ${item.title}`, `زيادة كمية ${item.title}`)}
+            title={t('Increase quantity', 'زيادة الكمية')}
+            disabled={disabled || quantityValue >= 999999}
+            onClick={() => onAdjustQuantity(1)}
+          >
+            <Plus size={13} aria-hidden="true" />
+          </button>
+          <input
+            type="number"
+            min="0"
+            max="999999"
+            step="any"
+            aria-label={t(`Quantity for ${item.title}`, `كمية ${item.title}`)}
+            value={entry.quantity}
+            disabled={disabled}
+            onChange={(event) => onQuantityChange(event.target.value)}
+            onBlur={(event) => {
+              if (event.currentTarget.value === '') onQuantityChange('0');
+            }}
+          />
+          <button
+            type="button"
+            className="request-cart-step"
+            aria-label={t(`Decrease quantity for ${item.title}`, `تقليل كمية ${item.title}`)}
+            title={t('Decrease quantity', 'تقليل الكمية')}
+            disabled={disabled || !Number.isFinite(quantityValue) || quantityValue <= 0}
+            onClick={() => onAdjustQuantity(-1)}
+          >
+            <Minus size={13} aria-hidden="true" />
+          </button>
+        </div>
+        <select
+          className="request-cart-unit-select"
+          aria-label={t(`Unit for ${item.title}`, `وحدة ${item.title}`)}
+          value={entry.unit}
+          disabled={disabled}
+          onChange={(event) => onUnitChange(event.target.value)}
+        >
+          {units.map(([key, en, ar]) => (
+            <option key={key} value={key}>
+              {t(en, ar)}
+            </option>
+          ))}
+        </select>
+        {onRemove && (
+          <button
+            type="button"
+            className="request-cart-remove"
+            aria-label={t(`Remove ${item.title}`, `حذف ${item.title}`)}
+            title={t('Remove item', 'حذف الصنف')}
+            disabled={disabled || !hasChanges}
+            onClick={onRemove}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {sameUnitQuantity > 0 ? (
+        <div className="request-cart-duplicate-alert" role="note">
+          <span>
+            {hasQuantity
+              ? t(
+                  `Requested: ${formatQuantity(sameUnitQuantity)} ${formatUnit(entry.unit)}; after saving: ${formatQuantity(sameUnitQuantity + quantityValue)} ${formatUnit(entry.unit)}.`,
+                  `مطلوب: ${formatQuantity(sameUnitQuantity)} ${formatUnit(entry.unit)}، وبعد الحفظ هيبقى ${formatQuantity(sameUnitQuantity + quantityValue)} ${formatUnit(entry.unit)}.`,
+                )
+              : t(
+                  `Requested: ${formatQuantity(sameUnitQuantity)} ${formatUnit(entry.unit)}.`,
+                  `مطلوب: ${formatQuantity(sameUnitQuantity)} ${formatUnit(entry.unit)}.`,
+                )}
+          </span>
+        </div>
+      ) : existingByUnit.size > 0 ? (
+        <div className="request-cart-separate-note">
+          <span>
+            {t(
+              `Requested: ${existingUnitSummary}. This request will stay separate because the unit is different.`,
+              `مطلوب: ${existingUnitSummary}، وده هيبقى طلب جديد لاختلاف الوحدة.`,
+            )}
+          </span>
+        </div>
+      ) : null}
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import {
   Plus,
   X,
   House,
-  ClipboardPlus,
+  ShoppingCart,
   Receipt,
   Wallet,
   CreditCard,
@@ -15,7 +15,7 @@ import {
 import { mobileTabs, quickActions } from '../../routes';
 import { messages, type Locale } from '../../i18n';
 
-const actionIcons = [ClipboardPlus, Receipt, Wallet, CreditCard, HandCoins, CalendarPlus] as const;
+const actionIcons = [ShoppingCart, Receipt, Wallet, CreditCard, HandCoins, CalendarPlus] as const;
 
 export function MobileBottomNav({ locale, onNewRequest, canCreateRequest }: { locale: Locale; onNewRequest: () => void; canCreateRequest: boolean }) {
   const t = messages[locale];

@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom';
-import { PanelLeftClose, PanelLeftOpen, UsersRound } from 'lucide-react';
+import { FolderTree, PanelLeftClose, PanelLeftOpen, UsersRound } from 'lucide-react';
 
 import { Brand } from '../../../components/Brand';
 import { VERSION } from '../../../shared/version';
@@ -90,7 +90,9 @@ export function Navigation({ locale, workspace, isAppAdmin, onNavigate }: { loca
         >
           {group && <p className="nav-group-label" aria-hidden="true">{t[group]}</p>}
 
-          {routes.filter((route) => route.group === group).map((route) => (
+          {routes
+            .filter((route) => route.group === group && route.path !== '/shopping')
+            .map((route) => (
             <NavLink
               key={route.path}
               to={route.path}
@@ -104,10 +106,22 @@ export function Navigation({ locale, workspace, isAppAdmin, onNavigate }: { loca
             </NavLink>
           ))}
           {group === 'systemGroup' && isAppAdmin && (
-            <NavLink to="/admin/users" end onClick={onNavigate} title={t.userManagement} aria-label={t.userManagement}>
-              <UsersRound className="nav-icon" aria-hidden="true" />
-              <span className="nav-label">{t.userManagement}</span>
-            </NavLink>
+            <>
+              <NavLink to="/admin/users" end onClick={onNavigate} title={t.userManagement} aria-label={t.userManagement}>
+                <UsersRound className="nav-icon" aria-hidden="true" />
+                <span className="nav-label">{t.userManagement}</span>
+              </NavLink>
+              <NavLink
+                to="/admin/categories"
+                end
+                onClick={onNavigate}
+                title={t.sharedCategoryCatalog}
+                aria-label={t.sharedCategoryCatalog}
+              >
+                <FolderTree className="nav-icon" aria-hidden="true" />
+                <span className="nav-label">{t.sharedCategoryCatalog}</span>
+              </NavLink>
+            </>
           )}
         </div>
       ))}

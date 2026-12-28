@@ -1,12 +1,12 @@
+import { useEffect, useRef } from 'react';
 import { Check, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import type { FamilyRequest } from '../../../../shared/contracts/requests';
 import type { Locale } from '../../../i18n';
 import { formatUserDisplayName } from '../../../utils/format-user-display-name';
-import { units } from '../request-copy';
+import { formatRequestCategoryPath, units } from '../request-copy';
 
 export function RequestCard({
   item,
-  categoryName,
   currentUserId,
   locale,
   busy,
@@ -16,7 +16,6 @@ export function RequestCard({
   onConfirmDelete,
 }: {
   item: FamilyRequest;
-  categoryName?: string;
   currentUserId: string;
   locale: Locale;
   busy: boolean;
@@ -25,15 +24,33 @@ export function RequestCard({
   onEdit: () => void;
   onConfirmDelete: () => void;
 }) {
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
   const canEdit = item.status === 'open' && item.requestedById === currentUserId;
   const statusLabel = item.status === 'open' ? t('New', 'جديد') : t('Purchased', 'تم الشراء');
   const unitLabel =
     units.find((unit) => unit[0] === item.unit)?.[locale === 'ar' ? 2 : 1] ?? item.unit;
+  const categoryLabel = formatRequestCategoryPath(item.categoryPath, item.categoryName);
   const requesterName = formatUserDisplayName({ name: item.requestedByName });
   const createdDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
     item.createdAt * 1000,
   );
   const moreLabel = t('More actions', 'المزيد');
+
+  useEffect(() => {
+    function closeOnOutsideClick(event: PointerEvent) {
+      const menu = mobileMenu.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
+  }, []);
+
+  function closeMobileMenu() {
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }
 
   return (
     <>
@@ -47,7 +64,7 @@ export function RequestCard({
             title={t('Mark as purchased', 'اشتريته')}
             onClick={() => onAction('purchase')}
           >
-            <Check size={18} aria-hidden="true" />
+            <Check size={24} strokeWidth={3} aria-hidden="true" />
           </button>
         )}
         {canEdit && (
@@ -85,8 +102,8 @@ export function RequestCard({
               <strong>{item.quantity}</strong>
               <span>{unitLabel}</span>
             </span>
-            {categoryName && (
-              <span className="family-role request-mobile-category">{categoryName}</span>
+            {categoryLabel && (
+              <span className="family-role request-mobile-category">{categoryLabel}</span>
             )}
           </div>
         </div>
@@ -106,16 +123,23 @@ export function RequestCard({
                 title={t('Mark as purchased', 'اشتريته')}
                 onClick={() => onAction('purchase')}
               >
-                <Check size={16} aria-hidden="true" />
+                <Check size={22} strokeWidth={3} aria-hidden="true" />
               </button>
             )}
             {canEdit && (
-              <details className="request-mobile-menu">
+              <details ref={mobileMenu} className="request-mobile-menu">
                 <summary aria-label={moreLabel} title={moreLabel}>
                   <MoreVertical size={18} aria-hidden="true" />
                 </summary>
                 <div className="request-mobile-menu-list">
-                  <button type="button" disabled={busy} onClick={onEdit}>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      closeMobileMenu();
+                      onEdit();
+                    }}
+                  >
                     <Pencil size={15} aria-hidden="true" />
                     <span>{t('Edit', 'تعديل')}</span>
                   </button>
@@ -123,7 +147,10 @@ export function RequestCard({
                     type="button"
                     className="family-remove"
                     disabled={busy}
-                    onClick={onConfirmDelete}
+                    onClick={() => {
+                      closeMobileMenu();
+                      onConfirmDelete();
+                    }}
                   >
                     <Trash2 size={15} aria-hidden="true" />
                     <span>{t('Delete', 'حذف')}</span>
