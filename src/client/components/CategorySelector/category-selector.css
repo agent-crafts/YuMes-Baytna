@@ -59,7 +59,13 @@
   color: var(--color-primary);
 }
 
+.category-selector-icon .category-selection-icon {
+  width: 16px;
+  height: 16px;
+}
+
 .category-selector-name {
+  display: grid;
   flex: 0 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -68,4 +74,107 @@
 
 .category-selector-check {
   color: var(--color-primary);
+}
+
+.category-selection-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-2);
+  max-height: min(55vh, 32rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-selection-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  min-height: 7rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  text-align: center;
+  cursor: pointer;
+}
+
+.category-selection-option:has(input:checked) {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+}
+
+.category-selection-option:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.category-selection-option:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.category-selection-option input {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.category-selection-icon {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.category-selection-icon[data-category-icon='groceries'] {
+  stroke: var(--color-category-groceries);
+}
+
+.category-selection-icon[data-category-icon='spices'] {
+  stroke: var(--color-category-spices);
+}
+
+.category-selection-icon[data-category-icon='meat-poultry'] {
+  stroke: var(--color-category-meat-poultry);
+}
+
+.category-selection-icon[data-category-icon='cleaning'] {
+  stroke: var(--color-category-cleaning);
+}
+
+.category-selection-icon[data-category-icon='bakery'] {
+  stroke: var(--color-category-bakery);
+}
+
+.category-selection-icon[data-category-icon='fish'] {
+  stroke: var(--color-category-fish);
+}
+
+.category-selection-icon[data-category-icon='produce'] {
+  stroke: var(--color-category-produce);
+}
+
+.category-selection-icon[data-category-icon='packaging'] {
+  stroke: var(--color-category-packaging);
+}
+
+.category-selection-copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+  justify-items: center;
+  overflow-wrap: anywhere;
+}
+
+.category-selection-copy small {
+  color: var(--color-text-muted);
 }

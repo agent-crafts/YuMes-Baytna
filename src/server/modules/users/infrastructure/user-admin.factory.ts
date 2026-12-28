@@ -11,13 +11,9 @@ export function userAdminService(database: D1Database) {
 }
 
 import { createUserQueries } from '../application/user-queries.service';
-import { listRoleAudit, listStatusAudit } from './d1-user-audit.repository';
-
 export function userQueries(database: D1Database) {
   return createUserQueries({
     list: (pagination, filters) => listAppUsers(database, pagination, filters),
     summary: () => getUserSummary(database),
-    roleAudit: () => listRoleAudit(database),
-    statusAudit: () => listStatusAudit(database),
   });
 }

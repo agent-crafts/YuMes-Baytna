@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
 import { VERSION } from '../shared/version';
-import { isAuthConfigured, type AppEnv } from './env';
-import { createAuth } from './core/auth/auth';
+import type { AppEnv } from './env';
+import { googleAuthRoutes } from './core/auth/presentation/google-auth.routes';
 import { requireAuth } from './core/middleware/require-auth';
 import { familyRoutes } from './modules/families/family.routes';
 import { itemRoutes } from './modules/request-items';
-import { categoryRoutes } from './modules/request-categories';
+import { adminCategoryRoutes, categoryRoutes } from './modules/request-categories';
 import { requestRoutes } from './modules/requests';
 import { userRoutes, appAdminRoutes } from './modules/users';
 import { listUserFamilies } from './modules/families/family.repository';
@@ -14,13 +14,11 @@ export const app = new Hono<AppEnv>();
 
 app.get('/api/health', (c) => c.json({ status: 'ok', version: VERSION }));
 
-app.on(['GET', 'POST'], '/api/auth/*', (c) => {
-  if (!isAuthConfigured(c.env)) return c.json({ error: 'auth_not_configured' }, 503);
-  return createAuth(c.env).handler(c.req.raw);
-});
+app.route('/api/auth', googleAuthRoutes);
 
 app.route('/api/users', userRoutes);
 app.route('/api/admin', appAdminRoutes);
+app.route('/api/admin', adminCategoryRoutes);
 app.route('/api/families', categoryRoutes);
 app.route('/api/families', itemRoutes);
 app.route('/api/families', requestRoutes);

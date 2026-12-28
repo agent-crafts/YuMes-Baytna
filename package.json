@@ -14,27 +14,26 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "verify": "npm run typecheck && npm run build",
-    "db:seed:local": "wrangler d1 execute DB --local --file scripts/testing/seed-users.sql"
+    "db:seed": "node scripts/seed.mjs"
   },
   "dependencies": {
+    "@fontsource/tajawal": "^5.2.0",
+    "drizzle-orm": "^0.44.7",
+    "hono": "^4.7.0",
+    "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "hono": "^4.7.0",
-    "react-router-dom": "^7.6.0",
-    "lucide-react": "^0.468.0",
-    "@fontsource/tajawal": "^5.2.0",
-    "better-auth": "1.3.34",
-    "drizzle-orm": "^0.44.7"
+    "react-router-dom": "^7.6.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.0.0",
-    "@vitejs/plugin-react": "^4.4.0",
+    "@cloudflare/workers-types": "^4.20251101.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.4.0",
+    "prettier": "3.5.3",
     "typescript": "~5.8.3",
     "vite": "^6.3.0",
-    "wrangler": "^4.0.0",
-    "prettier": "3.5.3",
-    "@cloudflare/workers-types": "^4.20251101.0"
+    "wrangler": "^4.0.0"
   }
 }

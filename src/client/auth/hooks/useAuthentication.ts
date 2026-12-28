@@ -1,32 +1,41 @@
-import { useState } from "react";
-import { auth, returnUrl } from "../api/auth.client";
+import { useCallback, useEffect, useState } from 'react';
+import { auth, returnUrl } from '../api/auth.client';
 
 export function useAuthentication() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const { data, isPending, error, refetch } = auth.useSession();
-  async function signIn() {
+  const [data, setData] = useState<Awaited<ReturnType<typeof auth.session>> | null>(null);
+  const [isPending, setIsPending] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const refetch = useCallback(async () => {
+    setError(null);
+    try {
+      setData(await auth.session());
+    } catch (cause) {
+      setError(cause instanceof Error ? cause : new Error('Unable to check session'));
+    } finally {
+      setIsPending(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refetch();
+  }, [refetch]);
+
+  function signIn() {
     setBusy(true);
     setFailed(false);
-
     try {
-      const result = await auth.signIn.social({
-        provider: "google",
-        callbackURL: returnUrl(false),
-        errorCallbackURL: returnUrl(true),
-      });
-
-      if (result.error) setFailed(true);
+      auth.beginGoogleSignIn(returnUrl(false));
     } catch {
       setFailed(true);
-    } finally {
       setBusy(false);
     }
   }
 
   async function signOut() {
-    const result = await auth.signOut();
-    if (result.error) throw new Error("Sign out failed");
+    await auth.signOut();
     await refetch();
   }
 

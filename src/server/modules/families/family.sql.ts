@@ -13,10 +13,6 @@ export const CREATE_PARENT = `
   INSERT INTO family_member (id, family_id, user_id, role)
   SELECT ?, id, ?, 'responsible' FROM family WHERE id = ?
 `;
-export const CREATE_REQUEST_CATEGORY = `
-  INSERT OR IGNORE INTO request_category (id, family_id, name)
-  SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM family WHERE id = ?)
-`;
 export const RENAME_FAMILY = `
   UPDATE family SET name = ? WHERE id = ? AND ${parent}
 `;

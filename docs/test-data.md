@@ -4,7 +4,7 @@ Apply migrations and load the fixtures into the local D1 database.
 
 ```sh
 npm run db:migrate:local
-npm run db:seed:local
+npx wrangler d1 execute DB --local --file .\scripts\testing\seed-users.sql
 ```
 
 The single seed file is `scripts/testing/seed-users.sql`. It inserts 20 users,

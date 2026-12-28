@@ -5,7 +5,6 @@ import {
   CHANGE_MEMBER_ROLE,
   CREATE_FAMILY,
   CREATE_PARENT,
-  CREATE_REQUEST_CATEGORY,
   DELETE_FAMILY,
   FAMILY_EXISTS,
   FIND_MEMBER_BY_EMAIL,
@@ -22,33 +21,13 @@ import type {
   FamilyRole,
 } from "../domain/family";
 
-const DEFAULT_REQUEST_CATEGORIES = [
-  "بقالة",
-  "عطارة",
-  "خضار وفاكهة",
-  "لحوم ودواجن",
-  "أسماك",
-  "ألبان",
-  "مخبوزات",
-  "منظفات",
-  "صيدلية",
-] as const;
-
 export async function createFamily(env: Env, userId: string, name: string) {
   const id = crypto.randomUUID();
   const results = await env.DB.batch([
     env.DB.prepare(CREATE_FAMILY).bind(id, name, userId),
     env.DB.prepare(CREATE_PARENT).bind(crypto.randomUUID(), userId, id),
-    ...DEFAULT_REQUEST_CATEGORIES.map(category =>
-      env.DB.prepare(CREATE_REQUEST_CATEGORY).bind(
-        crypto.randomUUID(),
-        id,
-        category,
-        id,
-      ),
-    ),
   ]);
-  // Keep category creation atomic with the family and creator membership.
+  // Keep family creation atomic with the creator membership.
   return results[0].meta.changes > 0 && results[1].meta.changes === 1
     ? { id, name, role: "responsible" as const }
     : null;

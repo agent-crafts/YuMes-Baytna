@@ -7,7 +7,9 @@ CREATE TABLE user (
   email_verified INTEGER NOT NULL,
   image TEXT,
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL,
+  app_role TEXT NOT NULL DEFAULT 'user' CHECK (app_role IN ('admin', 'user')),
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
 );
 
 CREATE TABLE session (
@@ -42,11 +44,15 @@ CREATE TABLE account (
 
 CREATE INDEX account_user_idx ON account(user_id);
 
-CREATE TABLE verification (
-  id TEXT PRIMARY KEY NOT NULL,
-  identifier TEXT NOT NULL,
-  value TEXT NOT NULL,
-  expires_at INTEGER NOT NULL,
-  created_at INTEGER,
-  updated_at INTEGER
-);
+CREATE TRIGGER revoke_inactive_user_sessions
+AFTER UPDATE OF is_active ON "user" WHEN NEW.is_active = 0
+BEGIN
+  DELETE FROM "session" WHERE user_id = NEW.id;
+END;
+
+CREATE TRIGGER reject_inactive_user_session
+BEFORE INSERT ON "session"
+WHEN NOT EXISTS (SELECT 1 FROM "user" WHERE id = NEW.user_id AND is_active = 1)
+BEGIN
+  SELECT RAISE(ABORT, 'account_inactive');
+END;

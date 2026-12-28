@@ -5,6 +5,8 @@ export type FamilyRequest = {
   id: string;
   itemId: string;
   categoryId: string;
+  categoryName: string;
+  categoryPath: string;
   title: string;
   quantity: number;
   unit: string;

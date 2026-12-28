@@ -1,9 +1,12 @@
 import { Check, LayoutGrid } from 'lucide-react';
+import type { CategoryIconKey } from '../../../shared/contracts/request-categories';
+import { CategoryIcon } from '../CategoryIcons';
 import './category-selector.css';
 
 export type CategoryOption = {
   id: string;
   name: string;
+  iconKey: CategoryIconKey;
 };
 
 export function CategorySelector({
@@ -55,7 +58,7 @@ export function CategorySelector({
             onClick={() => onSelect(category.id)}
           >
             <span className="category-selector-icon" aria-hidden="true">
-              <LayoutGrid size={16} />
+              <CategoryIcon iconKey={category.iconKey} />
             </span>
             <span className="category-selector-name">
               <bdi>{category.name}</bdi>
