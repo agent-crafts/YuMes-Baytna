@@ -10,7 +10,6 @@ import { units } from '../request-copy';
 import type { Locale } from '../../../i18n';
 
 type CartItem = Omit<RequestInput, 'quantity'> & { quantity: string };
-type RequestStep = 'items' | 'cart';
 export type RequestFormSubmission =
   | { type: 'create'; inputs: RequestInput[] }
   | { type: 'edit'; input: RequestInput };
