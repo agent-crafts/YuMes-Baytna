@@ -46,27 +46,29 @@ the previous Worker version remains live while migrations run.
 
 Migration `0003_request_categories.sql` creates the shared flat category
 catalog, its icon key, and separate home-category selections.
-Migration `0004_request_items.sql` creates both the item catalog and requests
-with category snapshots. These migrations define schema only: they do not seed
-categories, items, requests, or home selections. New homes therefore start
-without selected categories; app admins add shared categories and home
-responsible members select the categories they need.
+Migration `0004_request_items.sql` creates the shared item catalog and
+home-specific item selections. Migration `0005_family_requests.sql` creates
+requests with item-title snapshots and purchase timestamps. These migrations
+define schema only: they do not seed categories, items, requests, or home
+selections. App admins add shared categories and items; home responsible
+members select the categories and items they need.
 
 To populate the shared catalog in local development, run this optional seed
 after applying migrations:
 
 ```powershell
 npm run db:seed -- categories.sql
+npm run db:seed -- items.sql
 ```
 
-The Arabic starter catalog uses everyday names for common household requests,
-such as groceries, cleaning supplies, and bakery goods. Rerunning the seed does
-not overwrite existing names or restore archived categories. It fills seeded
-icon keys only when the current key is `general`, preserving admin-selected
-icons. It creates no home selections, items, or requests. App admins choose a
-built-in icon when creating or editing any category; only the key is stored in
-D1, while the icons ship with the client bundle. The database does not constrain
-icon keys to a fixed list.
+The Arabic starter catalog includes common household items for the seeded
+categories. Run `categories.sql` before `items.sql`; both are idempotent and do
+not select entries for any home. Rerunning the category seed does not overwrite
+existing names or restore archived categories. It fills seeded icon keys only
+when the current key is `general`, preserving admin-selected icons. App admins
+choose a built-in icon when creating or editing any category; only the key is
+stored in D1, while the icons ship with the client bundle. The database does
+not constrain icon keys to a fixed list.
 
 Global catalog administration is restricted to app admins through
 `/api/admin/request-categories`; home responsible members can select or

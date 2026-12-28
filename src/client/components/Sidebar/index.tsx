@@ -1,5 +1,5 @@
 import { NavLink, Link } from 'react-router-dom';
-import { FolderTree, PanelLeftClose, PanelLeftOpen, UsersRound } from 'lucide-react';
+import { FolderTree, Package, PanelLeftClose, PanelLeftOpen, UsersRound } from 'lucide-react';
 
 import { Brand } from '../../../components/Brand';
 import { VERSION } from '../../../shared/version';
@@ -120,6 +120,16 @@ export function Navigation({ locale, workspace, isAppAdmin, onNavigate }: { loca
               >
                 <FolderTree className="nav-icon" aria-hidden="true" />
                 <span className="nav-label">{t.sharedCategoryCatalog}</span>
+              </NavLink>
+              <NavLink
+                to="/admin/items"
+                end
+                onClick={onNavigate}
+                title={t.sharedItemCatalog}
+                aria-label={t.sharedItemCatalog}
+              >
+                <Package className="nav-icon" aria-hidden="true" />
+                <span className="nav-label">{t.sharedItemCatalog}</span>
               </NavLink>
             </>
           )}

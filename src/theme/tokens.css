@@ -42,6 +42,7 @@
   --font-size-nav: 14px;
   --font-size-bottom-label: 11px;
   --font-size-metric: 28px;
+  --font-size-dashboard-value: clamp(2.5rem, 5vw, 3.25rem);
   --font-size-mobile-brand: 19px;
   --line-height-heading: 1.25;
   --weight-regular: 400;
@@ -56,6 +57,7 @@
   --space-4: 16px;
   --space-5: 24px;
   --radius-panel: 11px;
+  --radius-dashboard-card: 20px;
   --radius-brand: 4px;
   --size-brand-mark: 33px;
 }

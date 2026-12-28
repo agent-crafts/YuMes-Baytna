@@ -2,8 +2,10 @@ import type { RequestCategory } from '../../../../shared/contracts/request-categ
 import type { RequestCategoryCatalogEntry } from '../../../../shared/contracts/request-categories';
 import type { RequestCategorySelectionInput } from '../../../../shared/contracts/request-categories';
 import type {
+  RequestItemCatalogEntry,
   RequestItem,
   RequestItemPageResponse,
+  RequestItemSelectionInput,
 } from '../../../../shared/contracts/request-items';
 
 async function call<T>(family: string, path: string, options?: RequestInit): Promise<T> {
@@ -51,12 +53,19 @@ export const catalogApi = {
     if (search) query.set('search', search);
     return call<RequestItemPageResponse>(family, 'request-items?' + query.toString(), { signal });
   },
-  createFromRequest: (
+  itemSelectionCatalog: (
     family: string,
-    body: { categoryId: string; title: string; defaultUnit: string },
+    categoryId: string,
+    signal: AbortSignal,
   ) =>
-    call<{ id: string }>(family, 'request-items/from-request', {
-      method: 'POST',
+    call<{ items: RequestItemCatalogEntry[] }>(
+      family,
+      'request-items/catalog?categoryId=' + encodeURIComponent(categoryId),
+      { signal },
+    ),
+  saveItemSelection: (family: string, body: RequestItemSelectionInput) =>
+    call<{ selected: boolean }>(family, 'request-items', {
+      method: 'PUT',
       body: JSON.stringify(body),
     }),
   save: (family: string, resource: string, id: string | undefined, body: unknown) =>

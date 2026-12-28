@@ -15,6 +15,7 @@ import { RequestCard } from '../components/RequestCard';
 import { useRequests } from '../hooks/useRequests';
 import type { Locale } from '../../../i18n';
 import { formatUserDisplayName } from '../../../utils/format-user-display-name';
+import { localizeDigits, numberLocale } from '../../../utils/localized-numbers';
 import '../requests.css';
 
 export function EntityRequests({
@@ -31,6 +32,8 @@ export function EntityRequests({
   subtitle: string;
 }) {
   const t = (en: string, ar: string) => (locale === 'ar' ? ar : en);
+  const date = new Intl.DateTimeFormat(numberLocale(locale), { dateStyle: 'medium' });
+  const quantityLimit = new Intl.NumberFormat(numberLocale(locale)).format(999999);
   const filtersId = useId();
   const [filter, setFilter] = useState<FamilyRequest['status']>('open');
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -73,13 +76,6 @@ export function EntityRequests({
   useEffect(() => {
     if (previousRevision.current === revision) return;
     previousRevision.current = revision;
-    if (filter !== 'open' || categoryId || searchQuery) {
-      setFilter('open');
-      setCategoryId('');
-      setSearch('');
-      setSearchQuery('');
-      return;
-    }
     void load();
   }, [categoryId, filter, load, revision, searchQuery]);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
@@ -103,10 +99,12 @@ export function EntityRequests({
       },
       () => {
         setEditing(undefined);
-        setCategoryId('');
-        setFilter('open');
-        setSearch('');
-        setSearchQuery('');
+        if (submission.type === 'create') {
+          setCategoryId('');
+          setFilter('open');
+          setSearch('');
+          setSearchQuery('');
+        }
       },
     );
   }
@@ -123,9 +121,7 @@ export function EntityRequests({
             </strong>
             <small className="request-id">
               <bdi>{formatUserDisplayName({ name: item.requestedByName })}</bdi> ·{' '}
-              {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
-                item.createdAt * 1000,
-              )}
+              {date.format(item.createdAt * 1000)}
             </small>
           </span>
         </div>
@@ -139,7 +135,7 @@ export function EntityRequests({
         return (
           <div className="request-quantity-meta">
             <span className="family-role request-quantity-badge">
-              {item.quantity}{' '}
+              {localizeDigits(String(item.quantity), locale)}{' '}
               {units.find((unit) => unit[0] === item.unit)?.[locale === 'ar' ? 2 : 1] ?? item.unit}
             </span>
             {categoryLabel && (
@@ -255,8 +251,8 @@ export function EntityRequests({
               ? t('Request changed. Try again.', 'تم تغيير الطلب. حاول مجدداً.')
               : error === 'quantity_limit'
                 ? t(
-                    'A combined quantity cannot exceed 999,999. Reduce the cart quantity and try again.',
-                    'لا يمكن أن تتجاوز الكمية الإجمالية 999,999. قلّل كمية السلة وحاول مرة أخرى.',
+                    `A combined quantity cannot exceed ${quantityLimit}. Reduce the cart quantity and try again.`,
+                    `لا يمكن أن تتجاوز الكمية الإجمالية ${quantityLimit}. قلّل كمية السلة وحاول مرة أخرى.`,
                   )
                 : error === 'load'
                   ? t('Unable to load requests.', 'تعذر تحميل الطلبات.')
@@ -301,6 +297,7 @@ export function EntityRequests({
       {purchasing && (
         <PurchaseConfirmation
           item={purchasing}
+          locale={locale}
           busy={busy}
           error={error}
           t={t}
@@ -317,6 +314,7 @@ export function EntityRequests({
         <PurchaseConfirmation
           action="delete"
           item={deleting}
+          locale={locale}
           busy={busy}
           error={error}
           t={t}

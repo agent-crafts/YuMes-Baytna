@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type Key, type ReactNode } from 'react';
 import type { Locale } from '../../i18n';
+import { numberLocale } from '../../utils/localized-numbers';
 import { LoadingIndicator } from '../LoadingIndicator';
 import './responsive-table.css';
 
@@ -167,7 +168,7 @@ export function ResponsiveTable<T>({
 function TablePagination({ locale, pagination, loading }: { locale: Locale; pagination: TablePagination; loading: boolean }) {
   const ar = locale === 'ar';
   const { page, pageSize, totalItems, totalPages, sizes, onPageChange, onPageSizeChange } = pagination;
-  const format = (n: number) => new Intl.NumberFormat(locale).format(n);
+  const format = new Intl.NumberFormat(numberLocale(locale)).format;
   const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, totalItems);
 

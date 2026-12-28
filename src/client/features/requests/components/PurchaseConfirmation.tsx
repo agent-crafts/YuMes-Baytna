@@ -3,9 +3,12 @@ import { Check, ShoppingCart, Trash2 } from "lucide-react";
 import type { FamilyRequest } from "../../../../shared/contracts/requests";
 import { units } from "../request-copy";
 import { formatUserDisplayName } from "../../../utils/format-user-display-name";
+import { localizeDigits } from "../../../utils/localized-numbers";
+import type { Locale } from "../../../i18n";
 
-export function PurchaseConfirmation({ item, busy, error, t, onClose, onConfirm, action = "purchase" }: {
+export function PurchaseConfirmation({ item, locale, busy, error, t, onClose, onConfirm, action = "purchase" }: {
   item: FamilyRequest;
+  locale: Locale;
   action?: "purchase" | "delete";
   busy: boolean;
   error: string | null;
@@ -42,7 +45,9 @@ export function PurchaseConfirmation({ item, busy, error, t, onClose, onConfirm,
         <div className="purchase-confirmation-summary">
           <div className="purchase-confirmation-copy">
             <strong><bdi>{item.title}</bdi></strong>
-            <span className="purchase-confirmation-quantity">{item.quantity} {unitLabel}</span>
+            <span className="purchase-confirmation-quantity">
+              {localizeDigits(String(item.quantity), locale)} {unitLabel}
+            </span>
             <small>{t("Requested by", "طلب بواسطة")} <bdi>{formatUserDisplayName({ name: item.requestedByName })}</bdi></small>
           </div>
         </div>

@@ -408,6 +408,54 @@
   background: var(--color-surface);
 }
 
+.family-dialog.category-selection-dialog .category-selector {
+  flex: 0 0 auto;
+}
+
+.family-dialog.category-selection-dialog .category-selector-card {
+  min-height: var(--size-touch);
+}
+
+.family-dialog.item-selection-dialog .category-selection-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.family-dialog.item-selection-dialog .category-selection-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: var(--size-touch);
+  padding-block: var(--space-2);
+  padding-inline-end: calc(var(--space-3) + 20px);
+  text-align: start;
+}
+
+.family-dialog.item-selection-dialog .category-selection-option input {
+  inset-block-start: 50%;
+  inset-inline-start: auto;
+  inset-inline-end: var(--space-3);
+  transform: translateY(-50%);
+}
+
+.family-dialog.item-selection-dialog .category-selection-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.family-dialog.item-selection-dialog .category-selection-copy {
+  flex: 1 1 auto;
+  justify-items: start;
+  overflow-wrap: normal;
+}
+
+.family-dialog.item-selection-dialog .category-selection-copy strong,
+.family-dialog.item-selection-dialog .category-selection-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 [dir='rtl'] .family-dialog-actions {
   flex-direction: row-reverse;
 }
@@ -511,5 +559,30 @@
   .family-dialog.category-selection-dialog .category-selection-list {
     min-height: 0;
     max-height: none;
+  }
+}
+
+.family-dialog.request-form-dialog.request-edit-dialog {
+  display: block;
+  width: min(420px, calc(100vw - 40px));
+  height: fit-content;
+  min-height: 0;
+  max-height: calc(100dvh - 40px);
+}
+
+.family-dialog.request-form-dialog.request-edit-dialog .family-dialog-form {
+  flex: none;
+  height: auto;
+  min-height: 0;
+}
+
+.family-dialog.request-form-dialog.request-edit-dialog .family-dialog-actions {
+  position: static;
+  margin-block-start: 0;
+}
+
+@media (max-width: 720px) {
+  .family-dialog.request-form-dialog.request-edit-dialog {
+    height: fit-content;
   }
 }
