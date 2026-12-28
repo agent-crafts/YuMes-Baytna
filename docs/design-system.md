@@ -28,3 +28,7 @@ Page titles use 22px mobile / 26px desktop, sections 18px / 20px, card titles 16
 Desktop branding uses a compact 36px header, 33px mark, 27px wordmark and 12px product badge, with independent tokens. Mobile branding is unchanged.
 
 The compact mobile drawer is capped at 240px and 72vw, with reduced internal spacing and 18px navigation icons. The 44px minimum touch target is preserved.
+
+## Catalog item picker
+
+The bulk-selection checkbox stays in the picker footer above the divider that separates it from the Save selection and Cancel buttons. It applies to the entire current category, even during search, and shows a mixed state for partial selection. Checking it adds only active items; unchecking it clears the category's selection. Changes are staged until Save selection.

@@ -16,7 +16,7 @@ export function ItemSelectionDialog({
   busy,
   error,
   onClose,
-  onToggle,
+  onSelectionChange,
   onSave,
 }: {
   categories: readonly RequestCategory[];
@@ -28,7 +28,7 @@ export function ItemSelectionDialog({
   busy: boolean;
   error: boolean;
   onClose: () => void;
-  onToggle: (item: RequestItemCatalogEntry) => void;
+  onSelectionChange: (itemIds: readonly string[], selected: boolean) => void;
   onSave: () => void;
 }) {
   const t = (en: string, ar: string) => (locale === 'ar' ? ar : en);
@@ -39,6 +39,15 @@ export function ItemSelectionDialog({
   const visibleItems = items.filter((item) =>
     item.title.toLocaleLowerCase(locale).includes(query),
   );
+  const hasUnselectedActiveItems = items.some((item) => item.isActive && !item.selected);
+  const hasSelectedItems = items.some((item) => item.selected);
+
+  function changeCategorySelection(selected: boolean) {
+    const affectedItems = items.filter((item) =>
+      selected ? item.isActive && !item.selected : item.selected,
+    );
+    onSelectionChange(affectedItems.map((item) => item.id), selected);
+  }
 
   useEffect(() => {
     setSearch('');
@@ -95,7 +104,7 @@ export function ItemSelectionDialog({
                       type="checkbox"
                       checked={item.selected}
                       disabled={busy || (!item.isActive && !item.selected)}
-                      onChange={() => onToggle(item)}
+                      onChange={(event) => onSelectionChange([item.id], event.currentTarget.checked)}
                     />
                     <Package className="category-selection-icon" aria-hidden="true" />
                     <span className="category-selection-copy">
@@ -121,19 +130,35 @@ export function ItemSelectionDialog({
             {t('Unable to load or save item selection.', 'تعذر تحميل اختيار الأصناف أو حفظه.')}
           </p>
         )}
-        <div className="family-dialog-actions">
-          <button type="button" disabled={busy} onClick={onClose}>
-            {t('Cancel', 'إلغاء')}
-          </button>
-          <button
-            type="button"
-            className="family-primary"
-            disabled={busy || loading || items.length === 0}
-            onClick={onSave}
-          >
-            {t('Save selection', 'حفظ الاختيار')}
-          </button>
-        </div>
+        <footer className="item-selection-footer">
+          <label className="item-selection-bulk-row">
+            <span>{t('Select all in this category', 'تحديد كل أصناف القسم')}</span>
+            <input
+              type="checkbox"
+              ref={(checkbox) => {
+                if (checkbox) {
+                  checkbox.indeterminate = hasSelectedItems && hasUnselectedActiveItems;
+                }
+              }}
+              checked={hasSelectedItems && !hasUnselectedActiveItems}
+              disabled={busy || loading || (!hasUnselectedActiveItems && !hasSelectedItems)}
+              onChange={(event) => changeCategorySelection(event.currentTarget.checked)}
+            />
+          </label>
+          <div className="family-dialog-actions">
+            <button type="button" disabled={busy} onClick={onClose}>
+              {t('Cancel', 'إلغاء')}
+            </button>
+            <button
+              type="button"
+              className="family-primary"
+              disabled={busy || loading || items.length === 0}
+              onClick={onSave}
+            >
+              {t('Save selection', 'حفظ الاختيار')}
+            </button>
+          </div>
+        </footer>
       </div>
     </dialog>
   );
