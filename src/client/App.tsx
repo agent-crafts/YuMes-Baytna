@@ -3,7 +3,7 @@ import { Route, Routes, Link, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 
 import { AvatarMenu, type AccountProfile } from './components/AvatarMenu';
-import { AdminCategoriesPage, CatalogPage } from './features/request-categories';
+import { AdminCategoriesPage, AdminItemsPage, CatalogPage } from './features/request-categories';
 import { RequestsPage, QuickRequestDialog } from './features/requests';
 import { FamilyPage } from './pages/family/FamilyPage';
 import { useFamilyWorkspace } from './families/useFamilyWorkspace';
@@ -93,11 +93,13 @@ export function App({
         : 'User management'
       : location.pathname === '/admin/categories'
         ? t.sharedCategoryCatalog
-        : location.pathname === '/profile'
-          ? locale === 'ar'
-            ? 'الملف الشخصي'
-            : 'Profile'
-          : undefined;
+        : location.pathname === '/admin/items'
+          ? t.sharedItemCatalog
+          : location.pathname === '/profile'
+            ? locale === 'ar'
+              ? 'الملف الشخصي'
+              : 'Profile'
+            : undefined;
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -203,6 +205,18 @@ export function App({
                   <AdminCategoriesPage locale={locale} subtitle={t.sharedCategoryCatalogSubtitle} />
                 ) : (
                   <p role="alert">{locale === 'ar' ? 'غير مصرح بالوصول.' : 'Access denied.'}</p>
+                )
+              }
+            />
+            <Route
+              path="/admin/items"
+              element={
+                viewer === undefined ? (
+                  <LoadingIndicator locale={locale} />
+                ) : viewer?.appRole === 'admin' ? (
+                  <AdminItemsPage locale={locale} subtitle={t.sharedItemCatalogSubtitle} />
+                ) : (
+                  <p role="alert">{locale === 'ar' ? 'غير مصرح للوصول.' : 'Access denied.'}</p>
                 )
               }
             />

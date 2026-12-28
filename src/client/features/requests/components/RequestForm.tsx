@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useId, type FormEvent } from 'react';
-import { Minus, Plus, Package, ShoppingCart, Trash2 } from 'lucide-react';
+import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import type { FamilyRequest, RequestInput } from '../../../../shared/contracts/requests';
-import { CatalogDialog, catalogApi } from '../../request-categories';
+import { catalogApi } from '../../request-categories';
 import { CategorySelector } from '../../../components/CategorySelector';
 import type { RequestCategory } from '../../../../shared/contracts/request-categories';
 import type { RequestItem } from '../../../../shared/contracts/request-items';
@@ -38,26 +38,30 @@ export function RequestForm({
   const [categories, setCategories] = useState<RequestCategory[]>([]);
   const [categoryId, setCategoryId] = useState(item?.categoryId ?? '');
   const [items, setItems] = useState<RequestItem[]>([]);
-  const [itemId, setItemId] = useState(item?.itemId ?? '');
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [existingRequests, setExistingRequests] = useState<FamilyRequest[]>([]);
   const [checkingExisting, setCheckingExisting] = useState(false);
   const [checkFailed, setCheckFailed] = useState(false);
   const [existingRequestsRevision, setExistingRequestsRevision] = useState(0);
-  const [categoryLoading, setCategoryLoading] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [categoryLoading, setCategoryLoading] = useState(!item);
+  const [loading, setLoading] = useState(!item);
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
-  const [newItem, setNewItem] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState(false);
-  const createLock = useRef(false);
   const visibleItems = items.filter(
     (value) =>
       value.categoryId === categoryId &&
       value.title.toLocaleLowerCase(locale).includes(search.trim().toLocaleLowerCase(locale)),
   );
+  const editableItem: RequestItem | null = item
+    ? {
+        id: item.itemId,
+        familyId,
+        categoryId: item.categoryId,
+        title: item.title,
+        defaultUnit: item.unit,
+      }
+    : null;
   const selectedCart = cart.filter((entry) => {
     const quantity = Number(entry.quantity);
     return Number.isFinite(quantity) && quantity > 0;
@@ -157,6 +161,7 @@ export function RequestForm({
     };
   }, [familyId, item, existingRequestsRevision]);
   useEffect(() => {
+    if (item) return;
     const controller = new AbortController();
     setCategoryLoading(true);
     setFailed(false);
@@ -181,8 +186,9 @@ export function RequestForm({
         if (!controller.signal.aborted) setCategoryLoading(false);
       });
     return () => controller.abort();
-  }, [familyId, revision]);
+  }, [familyId, item, revision]);
   useEffect(() => {
+    if (item) return;
     const controller = new AbortController();
     setItems([]);
     setLoading(!!categoryId);
@@ -199,17 +205,12 @@ export function RequestForm({
           if (!controller.signal.aborted) setLoading(false);
         });
     return () => controller.abort();
-  }, [familyId, categoryId, revision]);
-  const selected = items.find((value) => value.id === itemId && value.categoryId === categoryId);
+  }, [familyId, categoryId, item, revision]);
   const [quantity, setQuantity] = useState(String(item?.quantity ?? 1));
   const [unit, setUnit] = useState(item?.unit ?? 'piece');
   function selectCategory(nextCategoryId: string) {
     setCategoryId(nextCategoryId);
-    setItemId('');
     setSearch('');
-    setUnit('piece');
-    setNewItem(false);
-    setCreateError(false);
   }
   useEffect(() => {
     const node = dialog.current;
@@ -225,48 +226,19 @@ export function RequestForm({
     };
   }, []);
 
-  async function createItem(title: string, defaultUnit: string) {
-    if (createLock.current || !categoryId || title.trim().length < 2) return;
-    createLock.current = true;
-    setCreating(true);
-    setCreateError(false);
-    try {
-      const normalizedTitle = title.trim();
-      const result = await catalogApi.createFromRequest(familyId, {
-        categoryId,
-        title: normalizedTitle,
-        defaultUnit,
-      });
-      const createdItem = {
-        id: result.id,
-        familyId,
-        categoryId,
-        title: normalizedTitle,
-        defaultUnit,
-      };
-      setItems((previous) => [...previous, createdItem]);
-      if (item) {
-        setItemId(result.id);
-        setUnit(defaultUnit);
-      } else {
-        addToCart(createdItem);
-      }
-      setNewItem(false);
-    } catch {
-      setCreateError(true);
-    } finally {
-      createLock.current = false;
-      setCreating(false);
-    }
-  }
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || creating || newItem || checkingExisting || checkFailed) return;
+    if (busy || checkingExisting || checkFailed) return;
     if (item) {
-      if (selected && !loading && !failed && Number(quantity) > 0 && Number(quantity) <= 999999) {
+      if (Number(quantity) > 0 && Number(quantity) <= 999999) {
         onSave({
           type: 'edit',
-          input: { itemId: selected.id, title: selected.title, quantity: Number(quantity), unit },
+          input: {
+            itemId: item.itemId,
+            title: item.title,
+            quantity: Number(quantity),
+            unit,
+          },
         });
       }
     } else if (validCart && !quantityLimitExceeded) {
@@ -282,12 +254,12 @@ export function RequestForm({
         ref={dialog}
         className={
           'family-dialog request-dialog request-form-dialog' +
-          (item ? '' : ' request-create-dialog')
+          (item ? ' request-edit-dialog' : ' request-create-dialog')
         }
         aria-labelledby={id}
         onCancel={(e) => {
           e.preventDefault();
-          if (!busy && !creating && !checkingExisting) onClose();
+          if (!busy && !checkingExisting) onClose();
         }}
       >
         <form className="family-dialog-form" onSubmit={submit}>
@@ -314,85 +286,24 @@ export function RequestForm({
           </header>
           {item ? (
             <>
-              <div className="family-field">
-                {categoryLoading ? (
-                  <p>{t('Loading categories...', 'جاري تحميل الأقسام...')}</p>
-                ) : categories.length > 0 ? (
-                  <CategorySelector
-                    categories={categories}
-                    selectedId={categoryId}
-                    ariaLabel={t('Category', 'القسم')}
-                    disabled={busy || creating}
-                    onSelect={selectCategory}
-                  />
-                ) : !failed ? (
-                  <p>{t('No categories available', 'لا توجد أقسام متاحة')}</p>
-                ) : null}
-              </div>
-              <div className="request-item-picker">
-                <label className="family-field">
-                  {t('Item', 'الصنف')}
-                  <select
-                    required
-                    value={itemId}
-                    disabled={busy || creating || loading || !categoryId || newItem}
-                    onChange={(e) => {
-                      setItemId(e.target.value);
-                      const next = items.find((value) => value.id === e.target.value);
-                      if (next) setUnit(next.defaultUnit);
-                    }}
-                  >
-                    <option value="">
-                      {loading
-                        ? t('Loading...', 'جاري التحميل...')
-                        : t('Select item', 'اختر الصنف')}
-                    </option>
-                    {items
-                      .filter((value) => value.categoryId === categoryId)
-                      .map((value) => (
-                        <option key={value.id} value={value.id}>
-                          {value.title}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                {categoryId && !loading && !failed && !newItem && (
-                  <button
-                    type="button"
-                    className="family-primary request-add-item"
-                    aria-label={t('Add new item', 'إضافة صنف جديد')}
-                    title={t('Add new item', 'إضافة صنف جديد')}
-                    disabled={busy || creating}
-                    onClick={() => {
-                      setNewItem(true);
-                      setCreateError(false);
-                    }}
-                  >
-                    <span className="add-action-icon" aria-hidden="true">
-                      <Package size={17} />
-                      <Plus size={11} className="add-action-icon-plus" />
-                    </span>
-                  </button>
-                )}
-              </div>
-              {selected && !loading && !failed && (
+              {editableItem && (
                 <div
                   className="request-cart request-item-list"
                   role="group"
                   aria-label={t('Request item', 'صنف الطلب')}
                 >
                   <RequestItemRow
-                    item={selected}
+                    item={editableItem}
                     entry={{
-                      itemId: selected.id,
-                      title: selected.title,
+                      itemId: item.itemId,
+                      title: item.title,
                       quantity,
                       unit,
                     }}
                     existingRequests={[]}
                     locale={locale}
                     t={t}
-                    disabled={busy || creating}
+                    disabled={busy}
                     onQuantityChange={setQuantity}
                     onUnitChange={setUnit}
                     onAdjustQuantity={(step) =>
@@ -416,7 +327,7 @@ export function RequestForm({
                     categories={categories}
                     selectedId={categoryId}
                     ariaLabel={t('Category', 'القسم')}
-                    disabled={busy || creating}
+                    disabled={busy}
                     onSelect={selectCategory}
                   />
                 ) : !failed ? (
@@ -429,7 +340,7 @@ export function RequestForm({
                     type="search"
                     aria-label={t('Search items', 'ابحث عن صنف')}
                     value={search}
-                    disabled={busy || creating || !categoryId}
+                    disabled={busy || !categoryId}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder={t('Search by item name', 'ابحث باسم الصنف')}
                   />
@@ -444,7 +355,7 @@ export function RequestForm({
                 {categoryId && loading && (
                   <p role="status">{t('Loading items...', 'جاري تحميل الأصناف...')}</p>
                 )}
-                {categoryId && !loading && !failed && !newItem && (
+                {categoryId && !loading && !failed && (
                   <>
                     {visibleItems.length > 0 ? (
                       <div
@@ -468,7 +379,7 @@ export function RequestForm({
                               existingRequests={existingRequests}
                               locale={locale}
                               t={t}
-                              disabled={busy || creating}
+                              disabled={busy}
                               onQuantityChange={(quantity) =>
                                 updateCartItem(value, { quantity })
                               }
@@ -529,7 +440,7 @@ export function RequestForm({
             </p>
           )}
           <div className="family-dialog-actions">
-            <button type="button" disabled={busy || creating || checkingExisting} onClick={onClose}>
+            <button type="button" disabled={busy || checkingExisting} onClick={onClose}>
               {t('Cancel', 'إلغاء')}
             </button>
             {item ? (
@@ -537,10 +448,6 @@ export function RequestForm({
                 className="family-primary"
                 disabled={
                   busy ||
-                  creating ||
-                  loading ||
-                  failed ||
-                  !selected ||
                   !Number.isFinite(Number(quantity)) ||
                   Number(quantity) <= 0 ||
                   Number(quantity) > 999999
@@ -555,10 +462,8 @@ export function RequestForm({
                 type="submit"
                 disabled={
                   busy ||
-                  creating ||
                   checkingExisting ||
                   checkFailed ||
-                  newItem ||
                   !validCart ||
                   quantityLimitExceeded
                 }
@@ -571,16 +476,6 @@ export function RequestForm({
           </div>
         </form>
       </dialog>
-      {newItem && (
-        <CatalogDialog
-          action={{ resource: 'request-items', name: '', unit }}
-          locale={locale}
-          busy={busy || creating}
-          error={createError}
-          onClose={() => setNewItem(false)}
-          onSave={(name, defaultUnit) => void createItem(name, defaultUnit)}
-        />
-      )}
     </>
   );
 }

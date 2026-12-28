@@ -73,13 +73,6 @@ export function EntityRequests({
   useEffect(() => {
     if (previousRevision.current === revision) return;
     previousRevision.current = revision;
-    if (filter !== 'open' || categoryId || searchQuery) {
-      setFilter('open');
-      setCategoryId('');
-      setSearch('');
-      setSearchQuery('');
-      return;
-    }
     void load();
   }, [categoryId, filter, load, revision, searchQuery]);
   const [editing, setEditing] = useState<FamilyRequest | null | undefined>(undefined);
@@ -103,10 +96,12 @@ export function EntityRequests({
       },
       () => {
         setEditing(undefined);
-        setCategoryId('');
-        setFilter('open');
-        setSearch('');
-        setSearchQuery('');
+        if (submission.type === 'create') {
+          setCategoryId('');
+          setFilter('open');
+          setSearch('');
+          setSearchQuery('');
+        }
       },
     );
   }

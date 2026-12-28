@@ -7,13 +7,17 @@ import { CategorySelector } from '../../../components/CategorySelector';
 import { PAGE_SIZES } from '../../../../shared/pagination';
 import type { RequestCategory } from '../../../../shared/contracts/request-categories';
 import type { RequestCategoryCatalogEntry } from '../../../../shared/contracts/request-categories';
-import type { RequestItem } from '../../../../shared/contracts/request-items';
+import type {
+  RequestItem,
+  RequestItemCatalogEntry,
+} from '../../../../shared/contracts/request-items';
 import type { PaginationMetadata } from '../../../../shared/pagination';
 import { messages, type Locale } from '../../../i18n';
 import { units } from '../../requests/request-copy';
 import { catalogApi } from '../api/catalog-api';
 import { CatalogDialog, type CatalogAction } from '../components/CatalogDialog';
 import { CategorySelectionDialog } from '../components/CategorySelectionDialog';
+import { ItemSelectionDialog } from '../components/ItemSelectionDialog';
 import '../../families/family.css';
 
 export function CatalogPage({
@@ -33,6 +37,13 @@ export function CatalogPage({
   const [selectionOpen, setSelectionOpen] = useState(false);
   const [selectionLoading, setSelectionLoading] = useState(false);
   const [selectionError, setSelectionError] = useState(false);
+  const [selectionItemsByCategory, setSelectionItemsByCategory] = useState<
+    Record<string, RequestItemCatalogEntry[]>
+  >({});
+  const [itemSelectionCategoryId, setItemSelectionCategoryId] = useState('');
+  const [itemSelectionOpen, setItemSelectionOpen] = useState(false);
+  const [itemSelectionLoading, setItemSelectionLoading] = useState(false);
+  const [itemSelectionError, setItemSelectionError] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [items, setItems] = useState<RequestItem[]>([]);
   const [itemPagination, setItemPagination] = useState<PaginationMetadata | null>(null);
@@ -53,6 +64,7 @@ export function CatalogPage({
   const lock = useRef(false);
   const loadMoreLock = useRef(false);
   const itemController = useRef<AbortController | null>(null);
+  const itemSelectionController = useRef<AbortController | null>(null);
   const selected = categories.find((category) => category.id === selectedId) ?? categories[0];
   const categoryId = selected?.id;
   const loadItems = useCallback(
@@ -199,6 +211,82 @@ export function CatalogPage({
       ),
     );
   }
+  async function loadItemSelection(categoryId: string, reset = false) {
+    itemSelectionController.current?.abort();
+    const controller = new AbortController();
+    itemSelectionController.current = controller;
+    setItemSelectionLoading(true);
+    setItemSelectionError(false);
+    try {
+      const result = await catalogApi.itemSelectionCatalog(
+        familyId,
+        categoryId,
+        controller.signal,
+      );
+      if (!controller.signal.aborted) {
+        setSelectionItemsByCategory((previous) =>
+          reset ? { [categoryId]: result.items } : { ...previous, [categoryId]: result.items },
+        );
+      }
+    } catch {
+      if (!controller.signal.aborted) setItemSelectionError(true);
+    } finally {
+      if (!controller.signal.aborted) setItemSelectionLoading(false);
+    }
+  }
+  async function openItemSelection() {
+    if (!categoryId) return;
+    setItemSelectionOpen(true);
+    setItemSelectionCategoryId(categoryId);
+    setSelectionItemsByCategory({});
+    await loadItemSelection(categoryId, true);
+  }
+  function selectItemSelectionCategory(nextCategoryId: string) {
+    setItemSelectionCategoryId(nextCategoryId);
+    setItemSelectionError(false);
+    if (selectionItemsByCategory[nextCategoryId]) {
+      itemSelectionController.current?.abort();
+      setItemSelectionLoading(false);
+      return;
+    }
+    void loadItemSelection(nextCategoryId);
+  }
+  function toggleItemSelection(item: RequestItemCatalogEntry) {
+    if (lock.current || (!item.isActive && !item.selected)) return;
+    setItemSelectionError(false);
+    setSelectionItemsByCategory((previous) => ({
+      ...previous,
+      [itemSelectionCategoryId]: (previous[itemSelectionCategoryId] ?? []).map((entry) =>
+        entry.id === item.id ? { ...entry, selected: !item.selected } : entry,
+      ),
+    }));
+  }
+  async function saveItemSelection() {
+    if (lock.current || itemSelectionLoading || !itemSelectionCategoryId) return;
+    lock.current = true;
+    setBusy(true);
+    setItemSelectionError(false);
+    try {
+      for (const [selectedCategoryId, categoryItems] of Object.entries(
+        selectionItemsByCategory,
+      )) {
+        await catalogApi.saveItemSelection(familyId, {
+          categoryId: selectedCategoryId,
+          itemIds: categoryItems
+            .filter((item) => item.selected && item.isActive)
+            .map((item) => item.id),
+        });
+      }
+      setItemSelectionOpen(false);
+      setSelectedId(itemSelectionCategoryId);
+      setRevision((value) => value + 1);
+    } catch {
+      setItemSelectionError(true);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   async function saveCategorySelection() {
     if (lock.current || selectionLoading || selectionCategories.length === 0) return;
     lock.current = true;
@@ -219,7 +307,7 @@ export function CatalogPage({
       setBusy(false);
     }
   }
-  async function save(name: string, unit: string) {
+  async function save(name: string) {
     if (!action || lock.current) return;
     lock.current = true;
     setBusy(true);
@@ -233,7 +321,7 @@ export function CatalogPage({
           action.id,
           action.resource === 'request-categories'
             ? { name }
-            : { title: name, defaultUnit: unit, categoryId },
+            : { title: name },
         );
       setAction(null);
       setRevision((value) => value + 1);
@@ -287,7 +375,6 @@ export function CatalogPage({
                 resource: 'request-items',
                 id: item.id,
                 name: item.title,
-                unit: item.defaultUnit,
               })
             }
           >
@@ -429,15 +516,15 @@ export function CatalogPage({
                 <button
                   type="button"
                   className="family-primary"
-                  aria-label={t('New item', 'صنف جديد')}
-                  disabled={busy}
-                  onClick={() => open({ resource: 'request-items', name: '' })}
+                  aria-label={t('Add items', 'إضافة أصناف')}
+                  disabled={busy || itemSelectionLoading}
+                  onClick={() => void openItemSelection()}
                 >
                   <span className="add-action-icon" aria-hidden="true">
                     <Package size={17} />
                     <Plus size={11} className="add-action-icon-plus" />
                   </span>
-                  <span className="family-action-label">{t('New item', 'صنف جديد')}</span>
+                  <span className="family-action-label">{t('Add items', 'إضافة أصناف')}</span>
                 </button>
               )}
             </div>
@@ -513,7 +600,7 @@ export function CatalogPage({
           busy={busy}
           error={error}
           onClose={() => setAction(null)}
-          onSave={(name, unit) => void save(name, unit)}
+          onSave={(name) => void save(name)}
         />
       )}
       {selectionOpen && (
@@ -526,6 +613,25 @@ export function CatalogPage({
           onClose={() => setSelectionOpen(false)}
           onToggle={toggleCategorySelection}
           onSave={() => void saveCategorySelection()}
+        />
+      )}
+      {itemSelectionOpen && (
+        <ItemSelectionDialog
+          categories={categories}
+          selectedCategoryId={itemSelectionCategoryId}
+          onSelectCategory={selectItemSelectionCategory}
+          items={selectionItemsByCategory[itemSelectionCategoryId] ?? []}
+          locale={locale}
+          loading={itemSelectionLoading}
+          busy={busy}
+          error={itemSelectionError}
+          onClose={() => {
+            itemSelectionController.current?.abort();
+            setItemSelectionLoading(false);
+            setItemSelectionOpen(false);
+          }}
+          onToggle={toggleItemSelection}
+          onSave={() => void saveItemSelection()}
         />
       )}
     </div>

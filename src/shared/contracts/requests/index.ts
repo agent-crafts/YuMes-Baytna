@@ -12,6 +12,7 @@ export type FamilyRequest = {
   unit: string;
   createdAt: number;
   status: RequestStatus;
+  purchasedAt: number | null;
   requestedById: string;
   requestedByName: string;
   purchasedById: string | null;
