@@ -456,6 +456,12 @@
   white-space: nowrap;
 }
 
+@media (max-width: 720px) {
+  .family-dialog.item-selection-dialog .category-selection-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 [dir='rtl'] .family-dialog-actions {
   flex-direction: row-reverse;
 }
