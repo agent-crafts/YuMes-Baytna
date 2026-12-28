@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '../../../i18n';
+import { numberLocale } from '../../../utils/localized-numbers';
 import { requestApi, RequestApiError } from '../api/request-api';
 import { RequestForm, type RequestFormSubmission } from './RequestForm';
 import '../../families/family.css';
@@ -17,6 +18,7 @@ export function QuickRequestDialog({
   onSaved: () => void;
 }) {
   const t = (en: string, ar: string) => (locale === 'ar' ? ar : en);
+  const quantityLimit = new Intl.NumberFormat(numberLocale(locale)).format(999999);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lock = useRef(false);
@@ -44,8 +46,8 @@ export function QuickRequestDialog({
         setError(
           failure instanceof RequestApiError && failure.code === 'quantity_limit'
             ? t(
-                'A combined quantity cannot exceed 999,999. Reduce the cart quantity and try again.',
-                'لا يمكن أن تتجاوز الكمية الإجمالية 999,999. قلّل كمية السلة وحاول مرة أخرى.',
+                `A combined quantity cannot exceed ${quantityLimit}. Reduce the cart quantity and try again.`,
+                `لا يمكن أن تتجاوز الكمية الإجمالية ${quantityLimit}. قلّل كمية السلة وحاول مرة أخرى.`,
               )
             : t('Unable to save requests.', 'تعذر حفظ الطلبات.'),
         );

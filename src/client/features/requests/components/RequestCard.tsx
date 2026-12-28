@@ -3,6 +3,7 @@ import { Check, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import type { FamilyRequest } from '../../../../shared/contracts/requests';
 import type { Locale } from '../../../i18n';
 import { formatUserDisplayName } from '../../../utils/format-user-display-name';
+import { localizeDigits, numberLocale } from '../../../utils/localized-numbers';
 import { formatRequestCategoryPath, units } from '../request-copy';
 
 export function RequestCard({
@@ -31,7 +32,7 @@ export function RequestCard({
     units.find((unit) => unit[0] === item.unit)?.[locale === 'ar' ? 2 : 1] ?? item.unit;
   const categoryLabel = formatRequestCategoryPath(item.categoryPath, item.categoryName);
   const requesterName = formatUserDisplayName({ name: item.requestedByName });
-  const createdDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+  const createdDate = new Intl.DateTimeFormat(numberLocale(locale), { dateStyle: 'medium' }).format(
     item.createdAt * 1000,
   );
   const moreLabel = t('More actions', 'المزيد');
@@ -99,7 +100,7 @@ export function RequestCard({
           </div>
           <div className="request-mobile-meta">
             <span className="family-role request-quantity-badge request-mobile-quantity">
-              <strong>{item.quantity}</strong>
+              <strong>{localizeDigits(String(item.quantity), locale)}</strong>
               <span>{unitLabel}</span>
             </span>
             {categoryLabel && (

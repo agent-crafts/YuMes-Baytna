@@ -8,6 +8,7 @@ import type { RequestItem } from '../../../../shared/contracts/request-items';
 import { requestApi } from '../api/request-api';
 import { units } from '../request-copy';
 import type { Locale } from '../../../i18n';
+import { numberLocale } from '../../../utils/localized-numbers';
 
 type CartItem = Omit<RequestInput, 'quantity'> & { quantity: string };
 export type RequestFormSubmission =
@@ -70,9 +71,11 @@ export function RequestForm({
     (total, entry) => total + Number(entry.quantity),
     0,
   );
-  const formattedCartQuantity = new Intl.NumberFormat(locale, {
+  const formatNumber = new Intl.NumberFormat(numberLocale(locale), {
     maximumFractionDigits: 6,
-  }).format(cartQuantityTotal);
+  }).format;
+  const formattedCartQuantity = formatNumber(cartQuantityTotal);
+  const quantityLimit = formatNumber(999999);
   const validCart =
     selectedCart.length > 0 &&
     selectedCart.every((value) => {
@@ -403,8 +406,8 @@ export function RequestForm({
               {quantityLimitExceeded && (
                 <p className="family-error" role="alert">
                   {t(
-                    'A combined quantity cannot exceed 999,999. Reduce the item quantity before saving.',
-                    'لا يمكن أن تتجاوز الكمية الإجمالية 999,999. قلّل كمية الصنف قبل الحفظ.',
+                    `A combined quantity cannot exceed ${quantityLimit}. Reduce the item quantity before saving.`,
+                    `لا يمكن أن تتجاوز الكمية الإجمالية ${quantityLimit}. قلّل كمية الصنف قبل الحفظ.`,
                   )}
                 </p>
               )}
@@ -516,8 +519,9 @@ function RequestItemRow({
       return quantities;
     }, new Map<string, number>());
   const sameUnitQuantity = existingByUnit.get(entry.unit) ?? 0;
-  const formatQuantity = (value: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(value);
+  const formatQuantity = new Intl.NumberFormat(numberLocale(locale), {
+    maximumFractionDigits: 6,
+  }).format;
   const formatUnit = (value: string) => {
     const option = units.find(([key]) => key === value);
     return option ? t(option[1], option[2]) : value;
@@ -550,6 +554,7 @@ function RequestItemRow({
           </button>
           <input
             type="number"
+            lang={numberLocale(locale, locale === 'ar' ? 'ar-EG' : 'en')}
             min="0"
             max="999999"
             step="any"

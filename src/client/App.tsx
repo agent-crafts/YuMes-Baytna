@@ -15,9 +15,11 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileHeader } from './components/MobileHeader';
 import { messages, type Locale } from './i18n';
 import { routes } from './routes';
-import { EmptyState, Metric } from './components/ui';
+import { EmptyState } from './components/ui';
 import { AdminUsersPage, userProfileApi, type UserProfile } from './features/users';
 import { isAppRole, type AppRole } from '../shared/app-role';
+import { HomePage } from './pages/home/HomePage';
+import { formatUserDisplayName } from './utils/format-user-display-name';
 
 export function App({
   locale,
@@ -86,6 +88,7 @@ export function App({
 
   const location = useLocation();
   const t = messages[locale];
+  const selectedFamily = familyWorkspace.selected;
   const accountLabel =
     location.pathname === '/admin/users'
       ? locale === 'ar'
@@ -115,13 +118,13 @@ export function App({
   }, [location.pathname]);
 
   const current = routes.find((route) => route.path === location.pathname);
+  const pageLabel =
+    (location.pathname === '/' ? selectedFamily?.name : accountLabel) ??
+    (current ? t[current.label] : t.notFound);
 
   useEffect(() => {
-    document.title =
-      (accountLabel ?? (current ? t[current.label] : t.notFound)) +
-      ' | YuMes ' +
-      (locale === 'ar' ? 'بيتنا' : 'Baytna');
-  }, [current, t, locale, accountLabel]);
+    document.title = pageLabel + ' | YuMes ' + (locale === 'ar' ? 'بيتنا' : 'Baytna');
+  }, [pageLabel, locale]);
 
   return (
     <div className={'app' + (collapsed ? ' sidebar-collapsed' : '')}>
@@ -168,7 +171,7 @@ export function App({
             <Menu size={20} aria-hidden="true" />
           </button>
           <span className="breadcrumb">
-            {accountLabel ?? (current ? t[current.label] : t.notFound)}
+            <bdi>{pageLabel}</bdi>
           </span>
           <AvatarMenu
             user={accountProfile}
@@ -312,26 +315,60 @@ export function App({
             <Route
               path="/"
               element={
-                <>
-                  <p className="kicker">{t.workspace}</p>
-                  <div className="page-heading-copy">
-                    <h1>{t.overview}</h1>
-                    <p className="page-subtitle">{t.overviewSubtitle}</p>
+                viewer === undefined || (viewer && familyWorkspace.loading) ? (
+                  <LoadingIndicator locale={locale} />
+                ) : viewer === null ? (
+                  <EmptyState
+                    title={locale === 'ar' ? 'تعذر تحميل الحساب' : 'Unable to load your account'}
+                    description={
+                      locale === 'ar'
+                        ? 'أعد تحميل الصفحة للمحاولة مرة أخرى.'
+                        : 'Refresh the page to try again.'
+                    }
+                  />
+                ) : familyWorkspace.failed ? (
+                  <div className="home-family-state">
+                    <EmptyState
+                      title={locale === 'ar' ? 'تعذر تحميل البيوت' : 'Unable to load homes'}
+                      description={
+                        locale === 'ar'
+                          ? 'حاول مرة أخرى لعرض لوحة متابعة البيت.'
+                          : 'Try again to load your household overview.'
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="home-action-link"
+                      onClick={() => familyWorkspace.refresh()}
+                    >
+                      {locale === 'ar' ? 'إعادة المحاولة' : 'Retry'}
+                    </button>
                   </div>
-
-                  <section className="hero">
-                    <h2>{t.welcome}</h2>
-                    <p>{t.description}</p>
-                  </section>
-
-                  <div className="metrics">
-                    {[t.requests, t.expenses, t.payments, t.balance].map((label) => (
-                      <Metric key={label} label={label} />
-                    ))}
+                ) : selectedFamily ? (
+                  <HomePage
+                    key={viewer.id + ':' + selectedFamily.id}
+                    familyId={selectedFamily.id}
+                    familyName={selectedFamily.name}
+                    displayName={formatUserDisplayName(accountProfile)}
+                    locale={locale}
+                    requestRevision={requestRevision}
+                    onNewRequest={() => setQuickFamilyId(selectedFamily.id)}
+                  />
+                ) : (
+                  <div className="home-family-state">
+                    <EmptyState
+                      title={locale === 'ar' ? 'ابدأ باختيار بيتك' : 'Choose your home'}
+                      description={
+                        locale === 'ar'
+                          ? 'اختر بيتًا أو أنشئ بيتًا جديدًا لعرض طلباته.'
+                          : 'Select or create a home to see its requests.'
+                      }
+                    />
+                    <Link className="home-action-link" to="/family">
+                      {t.myFamilies}
+                    </Link>
                   </div>
-
-                  <EmptyState title={t.activity} description={t.activityDescription} />
-                </>
+                )
               }
             />
 

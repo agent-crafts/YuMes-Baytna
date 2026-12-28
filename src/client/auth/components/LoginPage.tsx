@@ -1,5 +1,6 @@
 import { Globe, ArrowRight } from "lucide-react";
 import type { Locale } from "../../i18n";
+import { localizeDigits } from "../../utils/localized-numbers";
 import { Brand } from "../../../components/Brand";
 
 export function LoginPage({ locale, setLocale, busy, failed, signIn }: {
@@ -19,7 +20,7 @@ export function LoginPage({ locale, setLocale, busy, failed, signIn }: {
 
           <div className="auth-identity-copy">
             <p className="auth-kicker">
-              {ar ? "01 / إدارة البيت" : "01 / HOME MANAGEMENT"}
+              {localizeDigits("01", locale)} / {ar ? "إدارة البيت" : "HOME MANAGEMENT"}
             </p>
             <h2 id="auth-identity-heading">
               {ar

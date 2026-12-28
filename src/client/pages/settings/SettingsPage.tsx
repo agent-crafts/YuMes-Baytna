@@ -8,6 +8,7 @@ import { VERSION } from '../../../shared/version';
 import { openInstallDialog, useInstallState } from '../../pwa';
 import { updatePreferences, usePreferences, type Preferences } from '../../theme';
 import type { Locale } from '../../i18n';
+import { localizeDigits, numberLocale } from '../../utils/localized-numbers';
 import './settings.css';
 
 type SessionRow = { id: string; createdAt: string | Date; userAgent?: string | null };
@@ -62,8 +63,14 @@ export function SettingsPage({ locale, setLocale, onSignOut, subtitle }: {
     catch { setNotice(ar ? 'تعذر طلب إذن الإشعارات.' : 'Unable to request notification permission.'); }
   }
 
-  const dateSample = prefs.date === 'iso' ? '2026-01-15' : new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-GB').format(new Date(2026, 0, 15));
-  const currencySample = new Intl.NumberFormat(prefs.currency === 'USD' ? 'en-US' : ar ? 'ar-EG' : 'en-GB', {
+  const regionalLocale = ar ? 'ar-EG' : 'en-GB';
+  const dateLocale = numberLocale(locale, regionalLocale);
+  const dateSample = prefs.date === 'iso'
+    ? localizeDigits('2026-01-15', locale)
+    : new Intl.DateTimeFormat(dateLocale).format(new Date(2026, 0, 15));
+  const formatSessionDate = new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium' }).format;
+  const currencyLocale = numberLocale(locale, prefs.currency === 'USD' ? 'en-US' : regionalLocale);
+  const currencySample = new Intl.NumberFormat(currencyLocale, {
     style: 'currency',
     currency: prefs.currency,
     minimumFractionDigits: 2,
@@ -135,7 +142,11 @@ export function SettingsPage({ locale, setLocale, onSignOut, subtitle }: {
               {sessions.map((session) => (
                 <li key={session.id}>
                   <span>{session.id === currentId ? (ar ? 'الجلسة الحالية' : 'Current session') : (ar ? 'جلسة أخرى' : 'Other session')}</span>
-                  <small>{prefs.date === 'iso' ? new Date(String(session.createdAt)).toISOString().slice(0, 10) : new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-GB', { dateStyle: 'medium' }).format(new Date(String(session.createdAt)))}</small>
+                  <small>
+                    {prefs.date === 'iso'
+                      ? localizeDigits(new Date(String(session.createdAt)).toISOString().slice(0, 10), locale)
+                      : formatSessionDate(new Date(String(session.createdAt)))}
+                  </small>
                 </li>
               ))}
             </ul>

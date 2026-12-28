@@ -13,6 +13,7 @@ import type {
 } from '../../../../shared/contracts/request-items';
 import type { PaginationMetadata } from '../../../../shared/pagination';
 import { messages, type Locale } from '../../../i18n';
+import { numberLocale } from '../../../utils/localized-numbers';
 import { units } from '../../requests/request-copy';
 import { catalogApi } from '../api/catalog-api';
 import { CatalogDialog, type CatalogAction } from '../components/CatalogDialog';
@@ -507,7 +508,9 @@ export function CatalogPage({
                 <h2>
                   <Package size={18} aria-hidden="true" style={{ verticalAlign: 'middle' }} />{' '}
                   {t('Items', 'الأصناف')} (
-                  {new Intl.NumberFormat(locale).format(itemPagination?.totalItems ?? items.length)}
+                  {new Intl.NumberFormat(numberLocale(locale)).format(
+                    itemPagination?.totalItems ?? items.length,
+                  )}
                   )
                 </h2>
                 <p className="page-subtitle">{messages[locale].catalogItemsSubtitle}</p>

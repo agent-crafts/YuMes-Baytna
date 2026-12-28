@@ -20,6 +20,7 @@ import { type FamilyMember } from "../api/family-api";
 import type { FamilyWorkspace } from "../hooks/useFamilyWorkspace";
 import { messages, type Locale } from "../../../i18n";
 import { formatUserDisplayName } from "../../../utils/format-user-display-name";
+import { numberLocale } from "../../../utils/localized-numbers";
 import { FamilyDialog, type FamilyAction } from "../components/FamilyDialog";
 import { entityCopy } from "../family-copy";
 import "../family.css";
@@ -56,7 +57,7 @@ export function FamilyPage({
 
   const isParent = selected?.role === "responsible";
   const parents = members?.responsibleCount ?? 0;
-  const number = (value: number) => new Intl.NumberFormat(locale).format(value);
+  const number = new Intl.NumberFormat(numberLocale(locale)).format;
 
   const columns: TableColumn<FamilyMember>[] = [
     {
